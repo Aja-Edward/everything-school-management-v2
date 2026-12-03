@@ -32,6 +32,14 @@ Usage
   # Also recalculate class positions (subject + term report) — slower,
   # since it iterates every (exam_session, class) combination:
   python manage.py recalculate_results --with-positions
+
+  # Nursery marks saved as 0 beside a real total (the component-score save
+  # paths left mark_obtained/max_marks_obtainable out of update_fields),
+  # for one school, ranking only the groups that have no positions yet.
+  # Dry run first; it lists each changed result:
+  python manage.py recalculate_all_results --level NURSERY \\
+      --tenant-slug gods-treasure-schools --with-positions \\
+      --empty-positions-only --statuses DRAFT APPROVED PUBLISHED --dry-run
 """
 
 from decimal import Decimal
@@ -73,9 +81,27 @@ class Command(BaseCommand):
         )
         parser.add_argument(
             "--tenant-id",
+            help="Only recalculate results for this tenant's primary key "
+                 "(a UUID). Default: all tenants.",
+        )
+        parser.add_argument(
+            "--tenant-slug",
+            help="Only recalculate results for the tenant with this slug, "
+                 "e.g. gods-treasure-schools.",
+        )
+        parser.add_argument(
+            "--empty-positions-only",
+            action="store_true",
+            help="With --with-positions: only rank the subject groups (and "
+                 "term report classes) that have a pupil with no position, "
+                 "leaving groups that are already ranked alone.",
+        )
+        parser.add_argument(
+            "--show",
             type=int,
-            help="Only recalculate results for this tenant's primary key. "
-                 "Default: all tenants.",
+            default=50,
+            help="How many changed subject results to list, before and after. "
+                 "Default 50; 0 lists none.",
         )
         parser.add_argument(
             "--dry-run",
@@ -99,8 +125,16 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         level_filter = options.get("level")
         tenant_id = options.get("tenant_id")
+        if options.get("tenant_slug"):
+            from tenants.models import Tenant
+            try:
+                tenant_id = Tenant.objects.get(slug=options["tenant_slug"]).pk
+            except Tenant.DoesNotExist:
+                raise CommandError(f"No tenant with slug {options['tenant_slug']!r}.")
         dry_run = options.get("dry_run")
         with_positions = options.get("with_positions")
+        self.empty_positions_only = options.get("empty_positions_only")
+        self.show = options.get("show") or 0
         statuses = tuple(s.upper() for s in options["statuses"])
 
         levels = [level_filter] if level_filter else list(
@@ -196,17 +230,12 @@ class Command(BaseCommand):
                 )
 
                 if changed and not dry_run:
-                    update_fields = [
-                        "total_score", "ca_total", "percentage",
-                        "grade", "grade_point", "is_passed", "updated_at",
-                    ]
-                    if level == "NURSERY":
-                        update_fields += ["mark_obtained",
-                                          "max_marks_obtainable"]
-                    result.save(update_fields=update_fields)
+                    result.save(update_fields=list(result.SCORE_FIELDS))
 
                 if changed:
                     result_count += 1
+                    if result_count <= self.show:
+                        self._describe_change(level, result, before)
             except Exception as exc:
                 error_count += 1
                 self.stderr.write(
@@ -264,17 +293,32 @@ class Command(BaseCommand):
         self.stdout.write(f"  Term reports recalculated: {report_count}")
 
         # ── Step 3 (optional): recalculate positions ────────────────────────
-        if with_positions and not dry_run:
+        if with_positions:
             pos_count = self._recalculate_positions(
-                ResultModel, TermReportModel, tenant_id, statuses)
-            self.stdout.write(f"  Position groups recalculated: {pos_count}")
+                ResultModel, TermReportModel, tenant_id, statuses, dry_run)
+            verb = "that would be ranked" if dry_run else "recalculated"
+            self.stdout.write(f"  Position groups {verb}: {pos_count}")
 
         return result_count, report_count, error_count
 
-    def _recalculate_positions(self, ResultModel, TermReportModel, tenant_id, statuses):
+    def _describe_change(self, level, result, before):
+        fields = ["total_score", "percentage", "grade"]
+        if level == "NURSERY":
+            fields = ["mark_obtained", "max_marks_obtainable"] + fields
+        diffs = ", ".join(
+            f"{f} {before[f]} -> {getattr(result, f)}"
+            for f in fields if before[f] != getattr(result, f)
+        )
+        self.stdout.write(
+            f"    {result.student} | {result.subject} | {result.exam_session} "
+            f"[{result.status}]: {diffs}")
+
+    def _recalculate_positions(self, ResultModel, TermReportModel, tenant_id, statuses, dry_run=False):
         """
         Recalculate subject_position (per exam_session+subject+class) and
-        class_position (per exam_session+class) for every group found.
+        class_position (per exam_session+class) for every group found, or
+        only the groups with an empty position under --empty-positions-only.
+        On a dry run, count the groups without ranking them.
         """
         groups_done = 0
 
@@ -282,13 +326,19 @@ class Command(BaseCommand):
         subj_qs = ResultModel.objects.filter(status__in=statuses)
         if tenant_id:
             subj_qs = subj_qs.filter(tenant_id=tenant_id)
+        if self.empty_positions_only:
+            subj_qs = subj_qs.filter(subject_position__isnull=True)
         subject_groups = (
             subj_qs.values_list("exam_session_id",
                                 "subject_id", "student__student_class_id")
+            .order_by()  # the default ordering would defeat distinct()
             .distinct()
         )
         for exam_session_id, subject_id, class_id in subject_groups:
             if not (exam_session_id and subject_id and class_id):
+                continue
+            groups_done += 1
+            if dry_run:
                 continue
             qs = ResultModel.objects.filter(
                 exam_session_id=exam_session_id,
@@ -297,19 +347,24 @@ class Command(BaseCommand):
                 status__in=statuses,
             )
             ResultModel.bulk_recalculate_positions(qs)
-            groups_done += 1
 
         # Term-report-level class positions.
         report_qs = TermReportModel.objects.filter(status__in=statuses)
         if tenant_id:
             report_qs = report_qs.filter(tenant_id=tenant_id)
+        if self.empty_positions_only:
+            report_qs = report_qs.filter(class_position__isnull=True)
         report_groups = (
             report_qs.values_list(
                 "exam_session_id", "student__student_class_id")
+            .order_by()
             .distinct()
         )
         for exam_session_id, class_id in report_groups:
             if not (exam_session_id and class_id):
+                continue
+            groups_done += 1
+            if dry_run:
                 continue
             from result.models import ExamSession
             exam_session = ExamSession.objects.get(pk=exam_session_id)
@@ -318,6 +373,5 @@ class Command(BaseCommand):
                 student_class=class_id,
                 statuses=statuses,
             )
-            groups_done += 1
 
         return groups_done

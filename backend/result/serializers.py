@@ -707,17 +707,7 @@ class ResultComponentScoresSerializer(serializers.Serializer):
 
         result_instance.calculate_scores()
         result_instance.determine_grade()
-        result_instance.save(
-            update_fields=[
-                "total_score",
-                "ca_total",
-                "percentage",
-                "grade",
-                "grade_point",
-                "is_passed",
-                "updated_at",
-            ]
-        )
+        result_instance.save(update_fields=list(result_instance.SCORE_FIELDS))
         return result_instance
 
 

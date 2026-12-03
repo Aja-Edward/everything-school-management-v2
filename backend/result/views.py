@@ -1697,17 +1697,7 @@ class BaseResultViewSetMixin:
                         result.grade, result.total_score, result.grading_system_id
                     )
                     result.save(
-                        update_fields=[
-                            "total_score",
-                            "ca_total",
-                            "percentage",
-                            "grade",
-                            "grade_point",
-                            "is_passed",
-                            "teacher_remark",
-                            "updated_at",
-                        ]
-                    )
+                        update_fields=[*result.SCORE_FIELDS, "teacher_remark"])
 
                     saved_results.append(result)
 

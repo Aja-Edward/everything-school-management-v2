@@ -1329,6 +1329,14 @@ class BaseResult(models.Model):
     # Subclasses set this to their ComponentScore FK name, e.g. "senior_result"
     RESULT_FK_NAME: str = ""
 
+    # Fields calculate_scores() + determine_grade() set. Every targeted save
+    # after them must write all of these, or a level whose calculate_scores()
+    # sets more (Nursery's marks) keeps the old values on disk.
+    SCORE_FIELDS = (
+        "total_score", "ca_total", "percentage",
+        "grade", "grade_point", "is_passed", "updated_at",
+    )
+
     objects = ResultQuerySet.as_manager()
 
     total_score = models.DecimalField(
@@ -1426,17 +1434,7 @@ class BaseResult(models.Model):
         self.calculate_scores()
         self.determine_grade()
         # 3. One targeted UPDATE — avoids a full second save.
-        super().save(
-            update_fields=[
-                "total_score",
-                "ca_total",
-                "percentage",
-                "grade",
-                "grade_point",
-                "is_passed",
-                "updated_at",
-            ]
-        )
+        super().save(update_fields=list(self.SCORE_FIELDS))
 
     # ── Permission helpers ────────────────────────────────────────────────
 
@@ -3107,6 +3105,8 @@ class NurseryResult(TenantMixin, BaseResult, models.Model):
     """
 
     RESULT_FK_NAME = "nursery_result"
+    # calculate_scores() also sums the component scores into the marks.
+    SCORE_FIELDS = BaseResult.SCORE_FIELDS + ("mark_obtained", "max_marks_obtainable")
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     student = models.ForeignKey(
