@@ -42,6 +42,8 @@ export interface AttendanceSettings {
   minimum_attendance_percentage: number;
   enable_attendance_tracking: boolean;
   allow_late_arrival: boolean;
+  /** 2: the report counts a morning and an afternoon register each school day; 1: each day once. */
+  attendance_registers_per_day: 1 | 2;
 }
 
 export interface CurriculumSettings {
@@ -87,6 +89,7 @@ const DEFAULTS: AllAcademicSettings = {
   minimum_attendance_percentage: 75,
   enable_attendance_tracking: true,
   allow_late_arrival: true,
+  attendance_registers_per_day: 2,
   enable_cross_cutting_subjects: true,
   enable_subject_prerequisites: true,
   allow_subject_changes: true,
@@ -131,6 +134,7 @@ class AcademicSettingsService {
         minimum_attendance_percentage:  response.minimum_attendance_percentage  ?? DEFAULTS.minimum_attendance_percentage,
         enable_attendance_tracking:     response.enable_attendance_tracking     ?? DEFAULTS.enable_attendance_tracking,
         allow_late_arrival:             response.allow_late_arrival             ?? DEFAULTS.allow_late_arrival,
+        attendance_registers_per_day:   response.attendance_registers_per_day   ?? DEFAULTS.attendance_registers_per_day,
         enable_cross_cutting_subjects:              response.enable_cross_cutting_subjects              ?? DEFAULTS.enable_cross_cutting_subjects,
         enable_subject_prerequisites:               response.enable_subject_prerequisites               ?? DEFAULTS.enable_subject_prerequisites,
         allow_subject_changes:                      response.allow_subject_changes                      ?? DEFAULTS.allow_subject_changes,
@@ -176,6 +180,7 @@ class AcademicSettingsService {
           minimum_attendance_percentage:  response.minimum_attendance_percentage  ?? DEFAULTS.minimum_attendance_percentage,
           enable_attendance_tracking:     response.enable_attendance_tracking     ?? DEFAULTS.enable_attendance_tracking,
           allow_late_arrival:             response.allow_late_arrival             ?? DEFAULTS.allow_late_arrival,
+          attendance_registers_per_day:   response.attendance_registers_per_day   ?? DEFAULTS.attendance_registers_per_day,
           enable_cross_cutting_subjects:              response.enable_cross_cutting_subjects              ?? DEFAULTS.enable_cross_cutting_subjects,
           enable_subject_prerequisites:               response.enable_subject_prerequisites               ?? DEFAULTS.enable_subject_prerequisites,
           allow_subject_changes:                      response.allow_subject_changes                      ?? DEFAULTS.allow_subject_changes,

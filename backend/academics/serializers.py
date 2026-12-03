@@ -10,6 +10,7 @@ from .models import (
     Curriculum,
     AcademicCalendar,
 )
+from .closures import CLOSURE_KINDS, closure_type
 
 from subject.models import Subject
 
@@ -408,3 +409,52 @@ class AcademicCalendarSerializer(serializers.ModelSerializer):
             )
 
         return data
+
+
+class SchoolClosureSerializer(serializers.ModelSerializer):
+    """
+    A mid-term break, public holiday or other holiday on a term's calendar:
+    an AcademicCalendar event of one of academics.closures.CLOSURE_KINDS.
+    The report card leaves its days out of "Times School Opened".
+    """
+
+    kind = serializers.ChoiceField(choices=[], source="event_type.code")
+    kind_name = serializers.CharField(source="event_type.name", read_only=True)
+    term = serializers.PrimaryKeyRelatedField(queryset=Term.objects.all())
+
+    class Meta:
+        model = AcademicCalendar
+        fields = ["id", "kind", "kind_name", "title", "term", "start_date", "end_date"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["kind"].choices = list(CLOSURE_KINDS.items())
+        tenant = self.context.get("tenant")
+        if tenant is not None:
+            self.fields["term"].queryset = Term.objects.filter(tenant=tenant)
+
+    def validate(self, data):
+        term = data.get("term") or getattr(self.instance, "term", None)
+        start = data.get("start_date") or getattr(self.instance, "start_date", None)
+        end = data.get("end_date") or getattr(self.instance, "end_date", None) or start
+        if end < start:
+            raise serializers.ValidationError({"end_date": "The last day cannot be before the first."})
+        if term and (start < term.start_date or end > term.end_date):
+            raise serializers.ValidationError(
+                {"start_date": f"Pick days within the term ({term.start_date} to {term.end_date})."})
+        data["end_date"] = end
+        return data
+
+    def _with_type(self, data):
+        kind = data.pop("event_type", {}).get("code")
+        if kind:
+            data["event_type"] = closure_type(self.context["tenant"], kind)
+        if data.get("term"):
+            data["academic_session"] = data["term"].academic_session
+        return data
+
+    def create(self, validated_data):
+        return super().create(self._with_type(validated_data))
+
+    def update(self, instance, validated_data):
+        return super().update(instance, self._with_type(validated_data))

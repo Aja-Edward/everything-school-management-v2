@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import api, {API_BASE_URL}  from '@/services/api';
+import TermClosures from './TermClosures';
 
 // TypeScript interfaces
 interface AcademicSession {
@@ -940,6 +941,7 @@ const loadData = async () => {
                             Next term: {formatDate(term.next_term_begins)}
                           </p>
                         )}
+                        <TermClosures termId={term.id} termStart={term.start_date} termEnd={term.end_date} />
                       </div>
 
                       {/* Actions */}

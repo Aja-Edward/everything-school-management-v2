@@ -130,6 +130,7 @@ const DEFAULT_SETTINGS: AllAcademicSettings = {
   minimum_attendance_percentage: 75,
   enable_attendance_tracking: true,
   allow_late_arrival: true,
+  attendance_registers_per_day: 2,
   enable_cross_cutting_subjects: true,
   enable_subject_prerequisites: true,
   allow_subject_changes: true,
@@ -260,6 +261,7 @@ const AcademicTabContent: React.FC = () => {
             minimum_attendance_percentage: settings.minimum_attendance_percentage,
             enable_attendance_tracking: settings.enable_attendance_tracking,
             allow_late_arrival: settings.allow_late_arrival,
+            attendance_registers_per_day: settings.attendance_registers_per_day,
           });
           break;
 
@@ -593,6 +595,13 @@ const AcademicTabContent: React.FC = () => {
                     onChange={(checked) => updateSetting('allow_late_arrival', checked)}
                     label="Allow Late Arrival"
                     description="Mark students as late instead of absent"
+                  />
+                  <ToggleSwitch
+                    id="attendance-registers-per-day"
+                    checked={settings.attendance_registers_per_day === 2}
+                    onChange={(checked) => updateSetting('attendance_registers_per_day', checked ? 2 : 1)}
+                    label="Count Two Registers a Day"
+                    description="On: Times School Opened on report cards is school days × 2 (morning and afternoon). Off: each school day counts once. A pupil is present when marked at the morning register or tapped in at the gate; the afternoon only catches pupils who left early. Mid-term breaks and holidays added to each term in the Academic Calendar are not counted."
                   />
                 </div>
               </div>

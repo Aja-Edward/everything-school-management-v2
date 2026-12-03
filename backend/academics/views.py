@@ -6,6 +6,8 @@ from rest_framework.filters import SearchFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from django.db.models import Q
 from rest_framework.permissions import IsAuthenticated
+from common.admin_access import IsSchoolAdminOrReadOnly
+from .closures import CLOSURE_KINDS
 from django.db import transaction
 from datetime import date
 
@@ -36,6 +38,7 @@ from .serializers import (
     SubjectAllocationSerializer,
     CurriculumSerializer,
     AcademicCalendarSerializer,
+    SchoolClosureSerializer,
 )
 
 
@@ -693,3 +696,27 @@ class AcademicCalendarViewSet(TenantAwareMixin, viewsets.ModelViewSet):
         # UPDATED: filter via FK traversal
         queryset = self.get_queryset().filter(event_type__code=code)
         return Response(self.get_serializer(queryset, many=True).data)
+
+
+class SchoolClosureViewSet(TenantAwareMixin, viewsets.ModelViewSet):
+    """
+    Mid-term break, public holidays and other holidays on a term's calendar
+    (?term=<id>). The report card leaves their days out of "Times School
+    Opened". Staff read; whole-school admins change.
+    """
+
+    queryset = (
+        AcademicCalendar.objects.filter(event_type__code__in=CLOSURE_KINDS)
+        .select_related("event_type")
+        .order_by("start_date")
+    )
+    serializer_class = SchoolClosureSerializer
+    permission_classes = [IsSchoolAdminOrReadOnly]
+    filter_backends = [DjangoFilterBackend]
+    filterset_fields = ["term"]
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        context["tenant"] = self.get_tenant()
+        return context
+
