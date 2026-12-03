@@ -97,8 +97,30 @@ def _sync_to_student_result(instance):
 
 
 def _delete_from_student_result(instance):
-    """Remove the corresponding StudentResult when a grade-level result is deleted."""
-    from result.models import StudentResult
+    """
+    Remove the corresponding StudentResult when a grade-level result is deleted.
+
+    StudentResult has one row per pupil, subject and exam session, whatever
+    the level. When the pupil still has that subject under another level --
+    e.g. a duplicate recorded under the wrong level is being removed -- the
+    row is refreshed from the result that remains instead of deleted, so
+    dashboards and parents don't lose a score that still exists.
+    """
+    from result.models import (
+        JuniorSecondaryResult, NurseryResult, PrimaryResult, SeniorSecondaryResult,
+        StudentResult,
+    )
+
+    # Runs on post_delete, so the deleted row is already gone from these queries.
+    for model in (SeniorSecondaryResult, JuniorSecondaryResult, PrimaryResult, NurseryResult):
+        remaining = model.objects.filter(
+            tenant_id=instance.tenant_id, student_id=instance.student_id,
+            subject_id=instance.subject_id, exam_session_id=instance.exam_session_id,
+            status__in=("APPROVED", "PUBLISHED"),
+        ).first()
+        if remaining is not None:
+            _sync_to_student_result(remaining)
+            return
 
     deleted, _ = StudentResult.objects.filter(
         tenant_id=instance.tenant_id,
