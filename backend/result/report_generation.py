@@ -852,7 +852,9 @@ class ReportGenerator:
                 if self.request
                 else getattr(settings, "WEASYPRINT_BASEURL", "")
             )
-            pdf = WeasyHTML(string=html_string, base_url=base_url).write_pdf()
+            from .report_fit import render_fitted
+
+            pdf = render_fitted(html_string, base_url=base_url)
             response = HttpResponse(pdf, content_type="application/pdf")
             response["Content-Disposition"] = f'attachment; filename="{filename}"'
             return response
