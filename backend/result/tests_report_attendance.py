@@ -8,20 +8,22 @@ counted twice a day or once as the school chooses. A pupil came to school
 on a day if the morning register (or the gate) says so; in a twice-a-day
 school the afternoon counts too unless they left early.
 """
-from datetime import date, time
+from datetime import date, datetime, time
+from zoneinfo import ZoneInfo
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 
 from academics.closures import closure_type
 from academics.models import AcademicCalendar
-from attendance.models import Attendance
+from attendance.models import Attendance, GateScan
 
 from .report_generation import PrimaryReportGenerator
 from . import tests_section_ranking as ranking
 
 # Term starts Mon 7 Sep 2026. Printed on Fri 18 Sep: two weeks, 10 weekdays.
 PRINTED_ON = date(2026, 9, 18)
+LAGOS = ZoneInfo("Africa/Lagos")
 WEEKDAYS = [date(2026, 9, d) for d in (7, 8, 9, 10, 11, 14, 15, 16, 17, 18)]
 
 
@@ -167,16 +169,38 @@ class ReportAttendanceTest(ranking.SectionRankingTest):
 
         self.assertEqual(self.attendance("ade"), (20, 20, 0))
 
-    def test_tapping_out_before_dismissal_is_leaving_early(self):
-        # Default dismissal: 2pm.
+    def tap(self, name, day, direction, hour, minute=0):
+        pupil = self.pupils[name]
+        when = datetime.combine(day, time(hour, minute), tzinfo=LAGOS)
+        session = "morning" if hour < 12 else "afternoon"
+        row, _ = Attendance.objects.get_or_create(
+            tenant=self.tenant, student=pupil, section=pupil.section, date=day,
+            session=session, defaults={"status": "P"})
+        GateScan.objects.create(
+            tenant=self.tenant, student=pupil, uid="TAG1", direction=direction,
+            scanned_at=when, attendance=row)
+
+    def test_tapping_out_at_the_gate_before_dismissal_is_leaving_early(self):
+        # Default dismissal: 2pm, Lagos time.
         for day in WEEKDAYS:
-            self.mark("ade", day, time_in=time(7, 30))
-        Attendance.objects.filter(student=self.pupils["ade"], date=date(2026, 9, 10)) \
-            .update(time_out=time(11, 0))
-        self.mark("ade", date(2026, 9, 11), "afternoon", time_out=time(13, 0))
-        self.mark("ade", date(2026, 9, 14), "afternoon", time_out=time(14, 30))
+            self.tap("ade", day, "in", 7, 30)
+        self.tap("ade", date(2026, 9, 10), "out", 11)      # left at 11am
+        self.tap("ade", date(2026, 9, 11), "out", 13)      # left at 1pm
+        self.tap("ade", date(2026, 9, 14), "out", 14, 30)  # after dismissal
+        self.tap("ade", date(2026, 9, 15), "out", 10)      # out at 10am...
+        self.tap("ade", date(2026, 9, 15), "in", 10, 40)   # ...and back
 
         self.assertEqual(self.attendance("ade"), (20, 18, 2))
+
+    def test_the_registers_default_time_out_is_not_leaving_early(self):
+        # The teacher's register page saves 12:30 as every morning's time out
+        # and 15:00 as the afternoon's. Saad lost 33 afternoons to it.
+        for day in WEEKDAYS:
+            self.mark("ade", day, "morning", time_in=time(7, 20), time_out=time(12, 30))
+        for day in WEEKDAYS[:6]:
+            self.mark("ade", day, "afternoon", time_in=time(13, 0), time_out=time(15, 0))
+
+        self.assertEqual(self.attendance("ade"), (20, 20, 0))
 
     def test_once_a_day_ignores_the_afternoon(self):
         self.once_a_day()
