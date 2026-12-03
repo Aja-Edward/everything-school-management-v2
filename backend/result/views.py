@@ -2334,6 +2334,7 @@ class SeniorSecondaryTermReportViewSet(
     # it sends ?term=<id>, and DjangoFilterBackend silently ignores
     # unknown params, so the term selector was a no-op.
     filterset_fields = ["student", "exam_session", "exam_session__term",
+                        "exam_session__academic_session",
                         "status", "is_published", "stream"]
     search_fields = ["student__user__first_name", "student__user__last_name"]
 
@@ -2789,6 +2790,7 @@ class JuniorSecondaryTermReportViewSet(
     # it sends ?term=<id>, and DjangoFilterBackend silently ignores
     # unknown params, so the term selector was a no-op.
     filterset_fields = ["student", "exam_session", "exam_session__term",
+                        "exam_session__academic_session",
                         "status", "is_published"]
     search_fields = ["student__user__first_name", "student__user__last_name"]
 
@@ -3211,6 +3213,7 @@ class PrimaryTermReportViewSet(
     # it sends ?term=<id>, and DjangoFilterBackend silently ignores
     # unknown params, so the term selector was a no-op.
     filterset_fields = ["student", "exam_session", "exam_session__term",
+                        "exam_session__academic_session",
                         "status", "is_published"]
     search_fields = ["student__user__first_name", "student__user__last_name"]
 
@@ -3693,6 +3696,7 @@ class NurseryTermReportViewSet(
     # it sends ?term=<id>, and DjangoFilterBackend silently ignores
     # unknown params, so the term selector was a no-op.
     filterset_fields = ["student", "exam_session", "exam_session__term",
+                        "exam_session__academic_session",
                         "status", "is_published"]
     search_fields = ["student__user__first_name", "student__user__last_name"]
 

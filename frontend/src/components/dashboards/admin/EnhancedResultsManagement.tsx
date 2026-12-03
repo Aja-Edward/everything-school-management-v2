@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Eye, Edit, Trash2, CheckCircle, Award, FileText,
   Search, User, AlertCircle, Plus, ChevronLeft,
@@ -14,6 +14,7 @@ import ResultService, {
   TermReportParams,
   PaginatedTermReports,
 } from '@/services/ResultService';
+import academicsService, { AcademicSession, Term } from '@/services/AcademicsService';
 import AddResultForm from './AddResultForm';
 import EditResultForm from './EditResultForm';
 
@@ -87,9 +88,12 @@ interface TrFilters {
   search: string;
   status: ResultStatus | 'all';
   level:  EducationLevelType | 'all';
-  session: string;
-  term:    string;
 }
+
+/** A term in the order the school runs them: by term type, then start date. */
+const termOrder = (a: Term, b: Term) =>
+  ((a as any).term_type?.display_order ?? 0) - ((b as any).term_type?.display_order ?? 0)
+  || String(a.start_date).localeCompare(String(b.start_date));
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPERS
@@ -553,12 +557,18 @@ const EnhancedResultsManagement: React.FC = () => {
   const [trPublishedCount, setTrPublishedCount] = useState(0);
 
   const [trFilters, setTrFilters] = useState<TrFilters>({
-    search: '', status: 'all', level: 'all', session: 'all', term: 'all',
+    search: '', status: 'all', level: 'all',
   });
   const [trSelectedIds, setTrSelectedIds] = useState<string[]>([]);
   const [trCurrentPage, setTrCurrentPage] = useState(1);
   const [trPageSize, setTrPageSize]       = useState(20);
-  const [trTermTab, setTrTermTab]         = useState<TermTab>('FIRST');
+  // The session and term whose reports are listed: the current ones unless
+  // the admin picks others. trTermId is null while the session's terms load,
+  // so reports are never fetched with a term from another session.
+  const [trSessions, setTrSessions] = useState<AcademicSession[]>([]);
+  const [trSessionId, setTrSessionId] = useState<number | null>(null);
+  const [trTerms, setTrTerms]       = useState<Term[]>([]);
+  const [trTermId, setTrTermId]     = useState<number | 'ALL' | null>(null);
 
   // Modals
   const [detailReport, setDetailReport] = useState<EnrichedReport | null>(null);
@@ -606,34 +616,53 @@ const EnhancedResultsManagement: React.FC = () => {
   const trTotalPages = Math.ceil(trTotalCount / trPageSize);
   const srTotalPages = Math.ceil(srTotalCount / srPageSize);
 
-  // Unique session/term values derived from the current page (used for SESSION dropdowns)
-  const uniqueTrSessions = useMemo(
-    () => Array.from(new Set(reports.map((r) => r.exam_session?.academic_session?.name).filter(Boolean) as string[])),
-    [reports],
-  );
-  const uniqueTrTerms = useMemo(
-    () => Array.from(new Set(reports.map((r) => r.exam_session?.term_name).filter(Boolean) as string[])),
-    [reports],
-  );
+  // ── Session and term for the Term Reports tab ─────────────────────────────
+
+  useEffect(() => {
+    academicsService.getAcademicSessions()
+      .then((sessions) => {
+        const latestFirst = [...sessions].sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)));
+        setTrSessions(latestFirst);
+        const pick = latestFirst.find((s) => s.is_current) ?? latestFirst[0];
+        if (pick) setTrSessionId(pick.id);
+        else setTrTermId('ALL'); // no sessions set up: list every report
+      })
+      .catch(() => setTrTermId('ALL'));
+  }, []);
+
+  useEffect(() => {
+    if (trSessionId === null) return;
+    let cancelled = false;
+    academicsService.getTerms({ academic_session: trSessionId })
+      .then((terms) => {
+        if (cancelled) return;
+        const ordered = [...terms].sort(termOrder);
+        setTrTerms(ordered);
+        const current = ordered.find((t) => t.is_current);
+        setTrTermId(current?.id ?? ordered[0]?.id ?? 'ALL');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setTrTerms([]);
+        setTrTermId('ALL');
+      });
+    return () => { cancelled = true; };
+  }, [trSessionId]);
 
   // ── Load Term Reports ─────────────────────────────────────────────────────
 
   const loadTermReports = useCallback(async (silent = false) => {
+    if (trTermId === null) return; // the session's terms are still loading
     if (silent) setTrRefreshing(true);
     else setTrLoading(true);
     setTrError(null);
-
-    const termNameMap: Record<string, string> = {
-      FIRST: 'First', SECOND: 'Second', THIRD: 'Third',
-    };
 
     const baseParams = {
       ...(trFilters.status !== 'all' && { status: trFilters.status as ResultStatus }),
       ...(trFilters.search  !== ''   && { search: trFilters.search }),
       ...(trFilters.level   !== 'all' && { level: trFilters.level as EducationLevelType }),
-      ...(trTermTab !== 'SESSION'    && { term_name: termNameMap[trTermTab] }),
-      ...(trTermTab === 'SESSION' && trFilters.session !== 'all' && { session_name: trFilters.session }),
-      ...(trTermTab === 'SESSION' && trFilters.term    !== 'all' && { term_name:    trFilters.term }),
+      ...(trSessionId !== null && { exam_session__academic_session: trSessionId }),
+      ...(typeof trTermId === 'number' && { exam_session__term: trTermId }),
     };
 
     try {
@@ -655,12 +684,12 @@ const EnhancedResultsManagement: React.FC = () => {
       setTrLoading(false);
       setTrRefreshing(false);
     }
-  }, [trCurrentPage, trPageSize, trFilters, trTermTab]);
+  }, [trCurrentPage, trPageSize, trFilters, trSessionId, trTermId]);
 
   useEffect(() => { loadTermReports(); }, [loadTermReports]);
 
-  // Reset to page 1 when filters or term tab changes
-  useEffect(() => { setTrCurrentPage(1); }, [trFilters, trTermTab, trPageSize]);
+  // Reset to page 1 when filters, session or term change
+  useEffect(() => { setTrCurrentPage(1); }, [trFilters, trSessionId, trTermId, trPageSize]);
 
   // ── Load Subject Results ──────────────────────────────────────────────────
 
@@ -1532,61 +1561,56 @@ const EnhancedResultsManagement: React.FC = () => {
         {activeTab === 'term-reports' && (
           <div className="space-y-4">
 
-            {/* Term tabs */}
-            <div className="flex gap-1 bg-white rounded-2xl border border-slate-200 p-1 w-fit">
-              {(['FIRST', 'SECOND', 'THIRD'] as const).map((t, i) => {
-                  const label = ['1st Term', '2nd Term', '3rd Term'][i];
-                  return (
-                    <button
-                      key={t}
-                      onClick={() => setTrTermTab(t)}
-                      className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-2 ${
-                        trTermTab === t ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              <button
-                onClick={() => setTrTermTab('SESSION')}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  trTermTab === 'SESSION'
-                    ? 'bg-violet-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                By Session
-              </button>
-            </div>
-
-            {/* Session/term dropdowns (only when By Session is active) */}
-            {trTermTab === 'SESSION' && (
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap gap-4 items-end">
-                <div className="flex-1 min-w-[200px]">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">Academic Session</label>
+            {/* Session picker and that session's term tabs */}
+            <div className="flex flex-wrap items-center gap-3">
+              {trSessions.length > 0 && (
+                <label className="flex items-center gap-2 text-sm text-slate-600">
+                  <span className="font-semibold">Session</span>
                   <select
-                    value={trFilters.session}
-                    onChange={(e) => setTrFilters((f) => ({ ...f, session: e.target.value }))}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                    value={trSessionId ?? ''}
+                    onChange={(e) => {
+                      setTrTermId(null); // wait for the new session's terms
+                      setTrSessionId(Number(e.target.value));
+                    }}
+                    className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
                   >
-                    <option value="all">— All sessions —</option>
-                    {uniqueTrSessions.map((s) => <option key={s} value={s}>{s}</option>)}
+                    {trSessions.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}{s.is_current ? ' (current)' : ''}
+                      </option>
+                    ))}
                   </select>
-                </div>
-                <div className="flex-1 min-w-[180px]">
-                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">Term</label>
-                  <select
-                    value={trFilters.term}
-                    onChange={(e) => setTrFilters((f) => ({ ...f, term: e.target.value }))}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                </label>
+              )}
+              <div className="flex flex-wrap gap-1 bg-white rounded-2xl border border-slate-200 p-1 w-fit">
+                {trTerms.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => setTrTermId(t.id)}
+                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                      trTermId === t.id ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                    }`}
                   >
-                    <option value="all">— All terms —</option>
-                    {uniqueTrTerms.map((t) => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </div>
+                    {t.name}
+                    {t.is_current && (
+                      <span className={`text-[10px] font-semibold uppercase ${trTermId === t.id ? 'text-violet-100' : 'text-violet-500'}`}>
+                        current
+                      </span>
+                    )}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setTrTermId('ALL')}
+                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                    trTermId === 'ALL'
+                      ? 'bg-violet-600 text-white shadow-sm'
+                      : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {trSessions.length > 0 ? 'Whole session' : 'All reports'}
+                </button>
               </div>
-            )}
+            </div>
 
             {/* Stats — counts come from server, accurate across all pages */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1630,7 +1654,7 @@ const EnhancedResultsManagement: React.FC = () => {
               </div>
               {(trFilters.status !== 'all' || trFilters.level !== 'all' || trFilters.search) && (
                 <button
-                  onClick={() => setTrFilters({ search: '', status: 'all', level: 'all', session: 'all', term: 'all' })}
+                  onClick={() => setTrFilters({ search: '', status: 'all', level: 'all' })}
                   className="mt-3 text-xs text-violet-600 hover:underline"
                 >
                   Clear filters
