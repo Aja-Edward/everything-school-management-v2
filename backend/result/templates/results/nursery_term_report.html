@@ -487,6 +487,20 @@
             font-weight: 700;
             color: #2c3e50;
         }
+        /* Affective domain / psychomotor ratings (TRAITS block) */
+        .trait-grid th, .trait-grid td {
+            text-align: center !important;
+            padding: 3px 4px;
+            font-size: 8px;
+        }
+        .trait-grid td:first-child {
+            text-align: left !important;
+            font-weight: 600;
+            width: 45%;
+        }
+        .dev-box .trait-grid td:last-child {
+            text-align: center !important;
+        }
     </style>
 </head>
 
@@ -563,25 +577,27 @@
             <table>
                 <thead>
                     <tr>
-                        <th style="text-align: left; width: 30%;">SUBJECT</th>
-                        <th style="width: 12%;">MARKS</th>
-                        <th style="width: 12%;">MAX</th>
-                        <th style="width: 12%;">%</th>
-                        <th style="width: 10%;">GRADE</th>
-                        <th style="width: 12%;">POSITION</th>
-                        <th style="width: 12%;">REMARK</th>
+                        <th style="text-align: left; width: 28%;">SUBJECT</th>
+                        <th style="width: 11%;">MARKS<br>OBTAINABLE</th>
+                        <th style="width: 10%;">MARKS<br>OBTAINED</th>
+                        <th style="width: 9%;">CLASS<br>HIGHEST</th>
+                        <th style="width: 9%;">%</th>
+                        <th style="width: 8%;">GRADE</th>
+                        <th style="width: 10%;">POSITION</th>
+                        <th style="width: 15%;">REMARK</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for subject in subjects %}
                     <tr>
                         <td class="subject-name">{{ subject.name }}</td>
-                        <td class="score-value">{{ subject.mark_obtained|floatformat:0 }}</td>
                         <td>{{ subject.max_obtainable|floatformat:0 }}</td>
+                        <td class="score-value">{{ subject.mark_obtained|floatformat:"-1" }}</td>
+                        <td>{{ subject.class_max|floatformat:"-1" }}</td>
                         <td class="score-value">{{ subject.percentage|floatformat:1 }}%</td>
                         <td class="score-value">{{ subject.grade }}</td>
                         <td>{{ subject.position }}</td>
-                        <td style="font-size: 7px;">{{ subject.remark|truncatewords:3 }}</td>
+                        <td style="font-size: 7px;">{{ subject.remark|truncatewords:4 }}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -609,6 +625,26 @@
                     </div>
                 </div>
 
+                {% if developmental_block == "TRAITS" %}
+                <div class="dev-box">
+                    <div class="dev-title">Affective Domain</div>
+                    {% if has_affective_domain %}
+                    <table class="trait-grid">
+                        <thead>
+                            <tr><th></th>{% for n in trait_rating_scale %}<th>{{ n }}</th>{% endfor %}</tr>
+                        </thead>
+                        <tbody>
+                            {% for trait in affective_domain %}
+                            <tr>
+                                <td>{{ trait.name }}</td>
+                                {% for n in trait_rating_scale %}<td>{% if trait.value == n %}&#10003;{% endif %}</td>{% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% endif %}
+                </div>
+                {% else %}
                 <div class="dev-box">
                     <div class="dev-title">Development &amp; Conduct</div>
                     <table>
@@ -632,6 +668,7 @@
                         </tbody>
                     </table>
                 </div>
+                {% endif %}
             </div>
 
             <!-- Attendance -->
@@ -642,6 +679,27 @@
                 </div>
             </div>
 
+            {% if developmental_block == "TRAITS" %}
+            <!-- Psychomotor Skills -->
+            {% if has_psychomotor_skills %}
+            <div class="hw-box">
+                <div class="hw-title">Psychomotor Skills</div>
+                <table class="trait-grid">
+                    <thead>
+                        <tr><th></th>{% for n in trait_rating_scale %}<th>{{ n }}</th>{% endfor %}</tr>
+                    </thead>
+                    <tbody>
+                        {% for trait in psychomotor_skills %}
+                        <tr>
+                            <td>{{ trait.name }}</td>
+                            {% for n in trait_rating_scale %}<td>{% if trait.value == n %}&#10003;{% endif %}</td>{% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            {% else %}
             <!-- Height & Weight -->
             <div class="hw-box">
                 <div class="hw-title">Height &amp; Weight Record</div>
@@ -668,6 +726,7 @@
                     </tbody>
                 </table>
             </div>
+            {% endif %}
 
             <!-- Remarks Section -->
             <div class="section-header">💬 Teacher's Remarks</div>

@@ -351,6 +351,7 @@ class NurseryReportStyleSerializer(serializers.ModelSerializer):
         fields = [
             "nursery_report_style",
             "nursery_report_style_display",
+            "nursery_developmental_block",
         ]
 
 
