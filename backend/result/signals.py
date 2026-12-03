@@ -35,13 +35,32 @@ Design principles:
      was dead code.
 """
 
+import contextvars
 import logging
+from contextlib import contextmanager
 from decimal import Decimal
 from django.db.models.signals import post_save, post_delete, pre_save
 from django.dispatch import receiver
 from django.db import transaction
 
 logger = logging.getLogger(__name__)
+
+_quiet_deletes = contextvars.ContextVar("quiet_result_deletes", default=False)
+
+
+@contextmanager
+def quiet_result_deletes():
+    """
+    Skip the per-row work of the result post_delete handlers below (re-ranking
+    the class and syncing StudentResult) for deletes made inside the block.
+    The caller must re-sync StudentResult and re-rank itself; this is for bulk
+    repairs, where doing it once per row costs minutes against a remote DB.
+    """
+    token = _quiet_deletes.set(True)
+    try:
+        yield
+    finally:
+        _quiet_deletes.reset(token)
 
 
 # ---------------------------------------------------------------------------
@@ -173,6 +192,8 @@ def handle_senior_secondary_result_delete(sender, instance, **kwargs):
     Note: calculate_class_position() does not exist on any term report model.
     Position recalculation uses the classmethod bulk_recalculate_positions().
     """
+    if _quiet_deletes.get():
+        return
     exam_session_id = instance.exam_session_id
     subject_id = instance.subject_id
     student_class_id = instance.student.student_class_id
@@ -243,6 +264,8 @@ def handle_junior_secondary_result_save(sender, instance, created, **kwargs):
 
 @receiver(post_delete, sender="result.JuniorSecondaryResult")
 def handle_junior_secondary_result_delete(sender, instance, **kwargs):
+    if _quiet_deletes.get():
+        return
     exam_session_id = instance.exam_session_id
     subject_id = instance.subject_id
     student_class_id = instance.student.student_class_id
@@ -312,6 +335,8 @@ def handle_primary_result_save(sender, instance, created, **kwargs):
 
 @receiver(post_delete, sender="result.PrimaryResult")
 def handle_primary_result_delete(sender, instance, **kwargs):
+    if _quiet_deletes.get():
+        return
     exam_session_id = instance.exam_session_id
     subject_id = instance.subject_id
     student_class_id = instance.student.student_class_id
@@ -428,6 +453,8 @@ def handle_nursery_result_delete(sender, instance, **kwargs):
     Position recalculation uses NurseryTermReport.bulk_recalculate_positions()
     (classmethod, SQL RANK).
     """
+    if _quiet_deletes.get():
+        return
     exam_session_id = instance.exam_session_id
     subject_id = instance.subject_id
     student_class_id = instance.student.student_class_id

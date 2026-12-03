@@ -1162,7 +1162,7 @@ _LEVEL_BY_RESULT_FK = {
 }
 
 
-def fill_missing_component_scores(result_model, result_ids):
+def fill_missing_component_scores(result_model, result_ids, dry_run=False):
     """
     Give every result in `result_ids` a score of 0 for each active component
     of its level that has none yet, so a component a teacher left blank
@@ -1173,7 +1173,7 @@ def fill_missing_component_scores(result_model, result_ids):
     sum component scores; a Nursery result's max marks then count the
     blank component too, as they would had the teacher typed 0.
 
-    Returns how many rows were created.
+    Returns how many rows were created (with dry_run, would be; none are).
     """
     fk = getattr(result_model, "RESULT_FK_NAME", "")
     level = _LEVEL_BY_RESULT_FK.get(fk)
@@ -1202,7 +1202,7 @@ def fill_missing_component_scores(result_model, result_ids):
         for component_id in components_by_tenant.get(tenant_id, ())
         if (pk, component_id) not in existing
     ]
-    if missing:
+    if missing and not dry_run:
         # ignore_conflicts: a score saved by a concurrent request wins.
         ComponentScore.objects.bulk_create(missing, ignore_conflicts=True, batch_size=500)
     return len(missing)
