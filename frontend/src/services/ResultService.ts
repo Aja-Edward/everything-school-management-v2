@@ -907,6 +907,9 @@ async getAllSubjectResultsPaginated(
     search?: string;
     term_name?: string;
     session_name?: string;
+    /** One academic session and term, by id. */
+    exam_session__academic_session?: number;
+    exam_session__term?: number;
     /** Narrow to one subject id. Server-side, so it composes with paging. */
     subject?: string | number;
   }

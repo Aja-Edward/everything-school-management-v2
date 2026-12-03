@@ -73,7 +73,6 @@ type EnrichedReport = AnyTermReport & { education_level: EducationLevelType };
  */
 type ReportSummary = { subject_count?: number; list_average?: string | number | null };
 
-type TermTab = 'FIRST' | 'SECOND' | 'THIRD' | 'SESSION';
 
 /** An action waiting for the admin to confirm it. */
 interface PendingConfirm {
@@ -562,13 +561,13 @@ const EnhancedResultsManagement: React.FC = () => {
   const [trSelectedIds, setTrSelectedIds] = useState<string[]>([]);
   const [trCurrentPage, setTrCurrentPage] = useState(1);
   const [trPageSize, setTrPageSize]       = useState(20);
-  // The session and term whose reports are listed: the current ones unless
-  // the admin picks others. trTermId is null while the session's terms load,
-  // so reports are never fetched with a term from another session.
-  const [trSessions, setTrSessions] = useState<AcademicSession[]>([]);
-  const [trSessionId, setTrSessionId] = useState<number | null>(null);
-  const [trTerms, setTrTerms]       = useState<Term[]>([]);
-  const [trTermId, setTrTermId]     = useState<number | 'ALL' | null>(null);
+  // The session and term both tabs list: the current ones unless the admin
+  // picks others, kept when switching tabs. termId is null while the
+  // session's terms load, so nothing is fetched with another session's term.
+  const [sessions, setSessions] = useState<AcademicSession[]>([]);
+  const [sessionId, setSessionId] = useState<number | null>(null);
+  const [terms, setTerms]       = useState<Term[]>([]);
+  const [termId, setTermId]     = useState<number | 'ALL' | null>(null);
 
   // Modals
   const [detailReport, setDetailReport] = useState<EnrichedReport | null>(null);
@@ -595,8 +594,6 @@ const EnhancedResultsManagement: React.FC = () => {
   const [srFilterLevel, setSrFilterLevel]           = useState<EducationLevelType | 'all'>('all');
   const [srSearch, setSrSearch]                     = useState('');
   const [srActionLoading, setSrActionLoading]       = useState<string | null>(null);
-  const [srTermTab, setSrTermTab]                   = useState<TermTab>('FIRST');
-  const [srSelectedSession, setSrSelectedSession]   = useState('');
   const [srCurrentPage, setSrCurrentPage]           = useState(1);
   const [srTotalCount, setSrTotalCount]             = useState(0);
   const [srDraftCount, setSrDraftCount]             = useState(0);
@@ -620,39 +617,39 @@ const EnhancedResultsManagement: React.FC = () => {
 
   useEffect(() => {
     academicsService.getAcademicSessions()
-      .then((sessions) => {
-        const latestFirst = [...sessions].sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)));
-        setTrSessions(latestFirst);
+      .then((list) => {
+        const latestFirst = [...list].sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)));
+        setSessions(latestFirst);
         const pick = latestFirst.find((s) => s.is_current) ?? latestFirst[0];
-        if (pick) setTrSessionId(pick.id);
-        else setTrTermId('ALL'); // no sessions set up: list every report
+        if (pick) setSessionId(pick.id);
+        else setTermId('ALL'); // no sessions set up: list every report
       })
-      .catch(() => setTrTermId('ALL'));
+      .catch(() => setTermId('ALL'));
   }, []);
 
   useEffect(() => {
-    if (trSessionId === null) return;
+    if (sessionId === null) return;
     let cancelled = false;
-    academicsService.getTerms({ academic_session: trSessionId })
-      .then((terms) => {
+    academicsService.getTerms({ academic_session: sessionId })
+      .then((list) => {
         if (cancelled) return;
-        const ordered = [...terms].sort(termOrder);
-        setTrTerms(ordered);
+        const ordered = [...list].sort(termOrder);
+        setTerms(ordered);
         const current = ordered.find((t) => t.is_current);
-        setTrTermId(current?.id ?? ordered[0]?.id ?? 'ALL');
+        setTermId(current?.id ?? ordered[0]?.id ?? 'ALL');
       })
       .catch(() => {
         if (cancelled) return;
-        setTrTerms([]);
-        setTrTermId('ALL');
+        setTerms([]);
+        setTermId('ALL');
       });
     return () => { cancelled = true; };
-  }, [trSessionId]);
+  }, [sessionId]);
 
   // ── Load Term Reports ─────────────────────────────────────────────────────
 
   const loadTermReports = useCallback(async (silent = false) => {
-    if (trTermId === null) return; // the session's terms are still loading
+    if (termId === null) return; // the session's terms are still loading
     if (silent) setTrRefreshing(true);
     else setTrLoading(true);
     setTrError(null);
@@ -661,8 +658,8 @@ const EnhancedResultsManagement: React.FC = () => {
       ...(trFilters.status !== 'all' && { status: trFilters.status as ResultStatus }),
       ...(trFilters.search  !== ''   && { search: trFilters.search }),
       ...(trFilters.level   !== 'all' && { level: trFilters.level as EducationLevelType }),
-      ...(trSessionId !== null && { exam_session__academic_session: trSessionId }),
-      ...(typeof trTermId === 'number' && { exam_session__term: trTermId }),
+      ...(sessionId !== null && { exam_session__academic_session: sessionId }),
+      ...(typeof termId === 'number' && { exam_session__term: termId }),
     };
 
     try {
@@ -684,26 +681,24 @@ const EnhancedResultsManagement: React.FC = () => {
       setTrLoading(false);
       setTrRefreshing(false);
     }
-  }, [trCurrentPage, trPageSize, trFilters, trSessionId, trTermId]);
+  }, [trCurrentPage, trPageSize, trFilters, sessionId, termId]);
 
   useEffect(() => { loadTermReports(); }, [loadTermReports]);
 
   // Reset to page 1 when filters, session or term change
-  useEffect(() => { setTrCurrentPage(1); }, [trFilters, trSessionId, trTermId, trPageSize]);
+  useEffect(() => { setTrCurrentPage(1); }, [trFilters, sessionId, termId, trPageSize]);
 
   // ── Load Subject Results ──────────────────────────────────────────────────
 
   const loadSubjectResults = useCallback(async () => {
+    if (termId === null) return; // the session's terms are still loading
     setSrLoading(true);
-    const termNameMap: Record<string, string> = {
-      FIRST: 'First', SECOND: 'Second', THIRD: 'Third',
-    };
 
     const baseParams = {
-      ...(srFilterLevel      !== 'all' && { level:        srFilterLevel }),
-      ...(srSearch           !== ''    && { search:       srSearch }),
-      ...(srTermTab !== 'SESSION'      && { term_name:    termNameMap[srTermTab] }),
-      ...(srTermTab === 'SESSION' && srSelectedSession && { session_name: srSelectedSession }),
+      ...(srFilterLevel !== 'all' && { level:  srFilterLevel }),
+      ...(srSearch      !== ''    && { search: srSearch }),
+      ...(sessionId !== null && { exam_session__academic_session: sessionId }),
+      ...(typeof termId === 'number' && { exam_session__term: termId }),
     };
 
     try {
@@ -730,14 +725,14 @@ const EnhancedResultsManagement: React.FC = () => {
     } finally {
       setSrLoading(false);
     }
-  }, [srCurrentPage, srPageSize, srFilterStatus, srFilterLevel, srSearch, srTermTab, srSelectedSession]);
+  }, [srCurrentPage, srPageSize, srFilterStatus, srFilterLevel, srSearch, sessionId, termId]);
 
   useEffect(() => {
     if (activeTab === 'subject-results') loadSubjectResults();
   }, [activeTab, loadSubjectResults]);
 
   // Reset to page 1 when any filter changes
-  useEffect(() => { setSrCurrentPage(1); }, [srFilterLevel, srFilterStatus, srSearch, srTermTab, srSelectedSession, srPageSize]);
+  useEffect(() => { setSrCurrentPage(1); }, [srFilterLevel, srFilterStatus, srSearch, sessionId, termId, srPageSize]);
 
   // ── Shared refresh ────────────────────────────────────────────────────────
 
@@ -1139,6 +1134,59 @@ const EnhancedResultsManagement: React.FC = () => {
     );
   }
 
+  // The session picker and that session's term tabs, on both tabs.
+  const termPicker = (
+    <div className="flex flex-wrap items-center gap-3">
+      {sessions.length > 0 && (
+        <label className="flex items-center gap-2 text-sm text-slate-600">
+          <span className="font-semibold">Session</span>
+          <select
+            value={sessionId ?? ''}
+            onChange={(e) => {
+              setTermId(null); // wait for the new session's terms
+              setSessionId(Number(e.target.value));
+            }}
+            className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+          >
+            {sessions.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}{s.is_current ? ' (current)' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div className="flex flex-wrap gap-1 bg-white rounded-2xl border border-slate-200 p-1 w-fit">
+        {terms.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTermId(t.id)}
+            className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-1.5 ${
+              termId === t.id ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            {t.name}
+            {t.is_current && (
+              <span className={`text-[10px] font-semibold uppercase ${termId === t.id ? 'text-violet-100' : 'text-violet-500'}`}>
+                current
+              </span>
+            )}
+          </button>
+        ))}
+        <button
+          onClick={() => setTermId('ALL')}
+          className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+            termId === 'ALL'
+              ? 'bg-violet-600 text-white shadow-sm'
+              : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+          }`}
+        >
+          {sessions.length > 0 ? 'Whole session' : 'All reports'}
+        </button>
+      </div>
+    </div>
+  );
+
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
@@ -1212,6 +1260,8 @@ const EnhancedResultsManagement: React.FC = () => {
         {activeTab === 'subject-results' && (
           <div className="space-y-4">
 
+            {termPicker}
+
             {/* Stats */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <StatCard label="Total Results" value={srTotalCount}    icon={BookOpen}    color="bg-slate-600" />
@@ -1219,47 +1269,6 @@ const EnhancedResultsManagement: React.FC = () => {
               <StatCard label="Approved"      value={srApprovedCount} icon={CheckCircle} color="bg-emerald-500" sub="Ready to publish" />
               <StatCard label="Published"     value={srPublishedCount}icon={Award}       color="bg-violet-600"  sub="Term report generated" />
             </div>
-
-            {/* Term tabs */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-1 flex gap-1 w-fit">
-              {(['FIRST', 'SECOND', 'THIRD'] as const).map((t, i) => (
-                <button
-                  key={t}
-                  onClick={() => { setSrTermTab(t); setSrSelectedSession(''); }}
-                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                    srTermTab === t
-                      ? 'bg-violet-600 text-white shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  {['1st Term', '2nd Term', '3rd Term'][i]}
-                </button>
-              ))}
-              <button
-                onClick={() => { setSrTermTab('SESSION'); setSrSelectedSession(''); }}
-                className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  srTermTab === 'SESSION'
-                    ? 'bg-violet-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                By Session
-              </button>
-            </div>
-
-            {/* Session input (only when By Session is active) */}
-            {srTermTab === 'SESSION' && (
-              <div className="bg-white rounded-xl border border-slate-200 p-4">
-                <label className="block text-sm font-medium text-slate-700 mb-2">Session Name</label>
-                <input
-                  type="text"
-                  placeholder="e.g. 2024/2025"
-                  value={srSelectedSession}
-                  onChange={(e) => setSrSelectedSession(e.target.value)}
-                  className="w-full max-w-md px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-400 outline-none"
-                />
-              </div>
-            )}
 
             {/* Filters + bulk actions */}
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
@@ -1561,56 +1570,7 @@ const EnhancedResultsManagement: React.FC = () => {
         {activeTab === 'term-reports' && (
           <div className="space-y-4">
 
-            {/* Session picker and that session's term tabs */}
-            <div className="flex flex-wrap items-center gap-3">
-              {trSessions.length > 0 && (
-                <label className="flex items-center gap-2 text-sm text-slate-600">
-                  <span className="font-semibold">Session</span>
-                  <select
-                    value={trSessionId ?? ''}
-                    onChange={(e) => {
-                      setTrTermId(null); // wait for the new session's terms
-                      setTrSessionId(Number(e.target.value));
-                    }}
-                    className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
-                  >
-                    {trSessions.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}{s.is_current ? ' (current)' : ''}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <div className="flex flex-wrap gap-1 bg-white rounded-2xl border border-slate-200 p-1 w-fit">
-                {trTerms.map((t) => (
-                  <button
-                    key={t.id}
-                    onClick={() => setTrTermId(t.id)}
-                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-1.5 ${
-                      trTermId === t.id ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    {t.name}
-                    {t.is_current && (
-                      <span className={`text-[10px] font-semibold uppercase ${trTermId === t.id ? 'text-violet-100' : 'text-violet-500'}`}>
-                        current
-                      </span>
-                    )}
-                  </button>
-                ))}
-                <button
-                  onClick={() => setTrTermId('ALL')}
-                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                    trTermId === 'ALL'
-                      ? 'bg-violet-600 text-white shadow-sm'
-                      : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  {trSessions.length > 0 ? 'Whole session' : 'All reports'}
-                </button>
-              </div>
-            </div>
+            {termPicker}
 
             {/* Stats — counts come from server, accurate across all pages */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
