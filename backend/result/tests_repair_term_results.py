@@ -18,6 +18,7 @@ from subject.models import Subject
 
 from .models import (
     JuniorSecondaryResult, JuniorSecondaryTermReport, PrimaryResult, PrimaryTermReport,
+    StudentResult,
 )
 from . import tests_section_ranking as ranking
 
@@ -85,6 +86,28 @@ class RepairTermResultsTest(ranking.SectionRankingTest):
         self.assertIn("KEPT 1", out)
         self.assertIn("Bisi", out)
         self.assertFalse(JuniorSecondaryTermReport.objects.filter(student=self.pupils["chidi"]).exists())
+
+    def test_deleting_the_duplicate_keeps_the_dashboard_copy(self):
+        # StudentResult (dashboards, parents) has one row per pupil and
+        # subject whatever the level; deleting Ade's Primary copy must not
+        # take his Junior Secondary score with it.
+        self.kebi_shape()
+        jss = JuniorSecondaryResult.objects.get(student=self.pupils["ade"], subject=self.hausa)
+        JuniorSecondaryResult.objects.filter(pk=jss.pk).update(total_score=Decimal(55))
+
+        self.run_repair("--apply")
+
+        mirror = StudentResult.objects.get(student=self.pupils["ade"], subject=self.hausa,
+                                           exam_session=self.first_term)
+        jss.refresh_from_db()
+        self.assertEqual(mirror.status, "PUBLISHED")
+        self.assertEqual(mirror.ca_score + mirror.exam_score, jss.total_score)
+
+    def test_deleting_the_only_copy_still_removes_the_dashboard_copy(self):
+        r = self.primary_result("bisi")
+        self.assertTrue(StudentResult.objects.filter(student=self.pupils["bisi"]).exists())
+        r.delete()
+        self.assertFalse(StudentResult.objects.filter(student=self.pupils["bisi"]).exists())
 
     def test_a_dry_run_changes_nothing(self):
         self.kebi_shape()
