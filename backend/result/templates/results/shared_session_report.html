@@ -430,7 +430,7 @@ tbody tr:nth-child(even) {
                 <th class="col-term">Term</th>
                 <th>Total Score</th>
                 <th>Average (%)</th>
-                <th>Class Position</th>
+                {% if not school.hide_class_position %}<th>Class Position</th>{% endif %}
             </tr>
         </thead>
         <tbody>
@@ -440,6 +440,7 @@ tbody tr:nth-child(even) {
                     <td class="col-term">{{ t.term_name }}</td>
                     <td class="bold">{{ t.total_score|floatformat:1 }}</td>
                     <td>{{ t.average_score|floatformat:1 }}%</td>
+                    {% if not school.hide_class_position %}
                     <td>
                         {% if t.class_position %}
                             {{ t.class_position }}
@@ -447,11 +448,12 @@ tbody tr:nth-child(even) {
                             —
                         {% endif %}
                     </td>
+                    {% endif %}
                 </tr>
                 {% endfor %}
             {% else %}
                 <tr>
-                    <td colspan="4" style="text-align:center; color:#6b7280; font-style:italic;">
+                    <td colspan="{% if school.hide_class_position %}3{% else %}4{% endif %}" style="text-align:center; color:#6b7280; font-style:italic;">
                         No term data available. Run "Compute" to populate from approved term reports.
                     </td>
                 </tr>
@@ -481,6 +483,7 @@ tbody tr:nth-child(even) {
             <span class="label">Overall Grade</span>
             <span class="value">{{ summary.overall_grade|default:"—" }}</span>
         </div>
+        {% if not school.hide_class_position %}
         <div class="summary-item">
             <span class="label">Position in Class</span>
             <span class="value">
@@ -488,6 +491,7 @@ tbody tr:nth-child(even) {
                 {% if summary.total_students %} of {{ summary.total_students }}{% endif %}
             </span>
         </div>
+        {% endif %}
     </div>
 
     <!-- Session Info -->

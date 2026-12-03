@@ -222,6 +222,10 @@ class ReportGenerator:
                 "email": tenant_settings.email or "",
                 "logo": tenant_settings.logo if tenant_settings.logo else None,
                 "motto": tenant_settings.school_motto or "",
+                # Overall class position ("4th of 18") on report cards. Subject
+                # positions always print; some schools do not want pupils ranked
+                # against the whole class.
+                "hide_class_position": not tenant_settings.show_position_on_result,
             }
         except Exception as e:
             logger.error(f"Error fetching school info: {e}", exc_info=True)
