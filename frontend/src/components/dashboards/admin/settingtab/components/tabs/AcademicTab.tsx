@@ -126,6 +126,7 @@ const DEFAULT_SETTINGS: AllAcademicSettings = {
   enable_grade_curving: false,
   enable_grade_weighting: true,
   rank_within_section: false,
+  show_position_on_result: false,
   require_attendance: true,
   minimum_attendance_percentage: 75,
   enable_attendance_tracking: true,
@@ -252,6 +253,7 @@ const AcademicTabContent: React.FC = () => {
             enable_grade_curving: settings.enable_grade_curving,
             enable_grade_weighting: settings.enable_grade_weighting,
             rank_within_section: settings.rank_within_section,
+            show_position_on_result: settings.show_position_on_result,
           });
           break;
 
@@ -519,6 +521,13 @@ const AcademicTabContent: React.FC = () => {
                     onChange={(checked) => updateSetting('enable_grade_weighting', checked)}
                     label="Enable Grade Weighting"
                     description="Allow different weights for assignments and exams"
+                  />
+                  <ToggleSwitch
+                    id="show-class-position"
+                    checked={settings.show_position_on_result}
+                    onChange={(checked) => updateSetting('show_position_on_result', checked)}
+                    label="Show Class Position on Report Cards"
+                    description="On: report cards print the pupil's overall position (e.g. 4th of 18) at the top and in the summary. Off: it is left out. The position in each subject always prints."
                   />
                   <ToggleSwitch
                     id="rank-within-section"

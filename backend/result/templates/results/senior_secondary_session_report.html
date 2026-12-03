@@ -548,7 +548,7 @@ tbody tr:last-child td {
 </div>
 
 <!-- STUDENT PROFILE CARD -->
-<div class="profile-card">
+<div class="profile-card"{% if school.hide_class_position %} style="grid-template-columns: 1fr 1fr;"{% endif %}>
     <!-- Segment 1: Identity -->
     <div class="profile-segment">
         <div class="profile-segment-label">Student Details</div>
@@ -598,6 +598,7 @@ tbody tr:last-child td {
     </div>
 
     <!-- Segment 3: Position highlight -->
+    {% if not school.hide_class_position %}
     <div class="profile-segment highlight">
         <div class="profile-segment-label">Class Position</div>
         <div class="position-display">
@@ -610,6 +611,7 @@ tbody tr:last-child td {
             {% endif %}
         </div>
     </div>
+    {% endif %}
 </div>
 
 <!-- TERM PERFORMANCE TABLE -->
@@ -626,7 +628,7 @@ tbody tr:last-child td {
                 <th class="col-term" style="text-align:left; padding-left:10px;">Term</th>
                 <th>Total Score</th>
                 <th>Average (%)</th>
-                <th>Class Position</th>
+                {% if not school.hide_class_position %}<th>Class Position</th>{% endif %}
             </tr>
         </thead>
         <tbody>
@@ -636,9 +638,9 @@ tbody tr:last-child td {
                     <td class="col-term">{{ t.term_name }}</td>
                     <td class="td-bold">{{ t.total_score|floatformat:1 }}</td>
                     <td>{{ t.average_score|floatformat:1 }}%</td>
-                    <td class="td-pos">
+                    {% if not school.hide_class_position %}<td class="td-pos">
                         {% if t.class_position %}{{ t.class_position }}{% else %}—{% endif %}
-                    </td>
+                    </td>{% endif %}
                 </tr>
                 {% endfor %}
                 <!-- Session totals row -->
@@ -648,11 +650,11 @@ tbody tr:last-child td {
                     </td>
                     <td>{{ summary.overall_total|floatformat:1 }}</td>
                     <td>{{ summary.overall_average|floatformat:1 }}%</td>
-                    <td>{{ summary.overall_position|default:"—" }}</td>
+                    {% if not school.hide_class_position %}<td>{{ summary.overall_position|default:"—" }}</td>{% endif %}
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="4" style="text-align:center; color:#94a3b8; font-style:italic; padding:12px;">
+                    <td colspan="{% if school.hide_class_position %}3{% else %}4{% endif %}" style="text-align:center; color:#94a3b8; font-style:italic; padding:12px;">
                         No term data available. Use the Compute action to populate from approved term reports.
                     </td>
                 </tr>
@@ -662,7 +664,7 @@ tbody tr:last-child td {
 </div>
 
 <!-- SCORECARD TILES -->
-<div class="scorecard">
+<div class="scorecard"{% if school.hide_class_position %} style="grid-template-columns: repeat(3, 1fr);"{% endif %}>
     <div class="score-tile">
         <div class="score-tile-label">Overall Total</div>
         <div class="score-tile-value">{{ summary.overall_total|floatformat:0 }}</div>
@@ -678,6 +680,7 @@ tbody tr:last-child td {
         <div class="score-tile-value">{{ summary.overall_grade|default:"—" }}</div>
         <div class="score-tile-sub">overall grade</div>
     </div>
+    {% if not school.hide_class_position %}
     <div class="score-tile">
         <div class="score-tile-label">Position</div>
         <div class="score-tile-value">{{ summary.overall_position|default:"—" }}</div>
@@ -685,6 +688,7 @@ tbody tr:last-child td {
             {% if summary.total_students %}of {{ summary.total_students }}{% else %}in class{% endif %}
         </div>
     </div>
+    {% endif %}
 </div>
 
 <!-- REMARKS -->

@@ -968,7 +968,12 @@ class TenantSettings(models.Model):
     academics_tab_enabled = models.BooleanField(default=False)
 
     # Result Settings
-    show_position_on_result = models.BooleanField(default=True)
+    # Overall class position ("4th of 18") on report cards. Off unless the
+    # school turns it on; subject positions always print.
+    show_position_on_result = models.BooleanField(
+        default=False,
+        help_text="Print the overall class position on report cards",
+    )
     show_class_average_on_result = models.BooleanField(default=True)
     require_token_for_result = models.BooleanField(default=True)
 

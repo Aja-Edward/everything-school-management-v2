@@ -546,10 +546,12 @@
                     <span class="info-label">ADMISSION NO:</span>
                     <span class="info-value">{{ student.admission_number }}</span>
                 </div>
+                {% if not school.hide_class_position %}
                 <div class="info-item">
                     <span class="info-label">POSITION:</span>
                     <span class="info-value">{{ summary.position }} of {{ summary.total_students }}</span>
                 </div>
+                {% endif %}
                 <div class="info-item">
                     <span class="info-label">NEXT TERM:</span>
                     <span class="info-value">{{ next_term_begins }}</span>
