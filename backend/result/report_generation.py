@@ -314,7 +314,10 @@ class ReportGenerator:
                              (TenantSettings.attendance_registers_per_day).
         times_present_in   — those days the pupil was marked present or late
                              at the morning register, or tapped in at the
-                             gate. The morning decides whether a pupil came.
+                             gate. The morning decides whether a pupil came;
+                             on a day the class took no morning register, an
+                             afternoon marked present or late counts instead
+                             (Saad lost 4 days to registers never taken).
         times_present_out  — twice-a-day schools only: mornings present on
                              which the pupil did not leave early: afternoon
                              marked absent or excused, or their last gate tap
@@ -366,7 +369,7 @@ class ReportGenerator:
             mine = list(
                 Attendance.objects.filter(
                     tenant_id=tenant_id, student=student, date__range=(start, end),
-                ).values("date", "session", "status")
+                ).values("date", "session", "status", "section_id")
             )
             section_id = getattr(student, "section_id", None)
             uses_register = bool(mine) or bool(
@@ -383,6 +386,23 @@ class ReportGenerator:
                 and r["session"] == AttendanceSession.MORNING
                 and r["status"] in self.PRESENT_STATUSES
             }
+            # Afternoon present on a day the class took no morning register:
+            # the pupil was in school, the register just wasn't taken.
+            afternoon_only = {
+                (r["date"], r["section_id"]) for r in mine
+                if r["date"] in days and r["date"] not in came
+                and r["session"] == AttendanceSession.AFTERNOON
+                and r["status"] in self.PRESENT_STATUSES
+            }
+            if afternoon_only:
+                mornings_taken = set(
+                    Attendance.objects.filter(
+                        tenant_id=tenant_id, session=AttendanceSession.MORNING,
+                        date__in={d for d, _ in afternoon_only},
+                        section_id__in={sec for _, sec in afternoon_only},
+                    ).values_list("date", "section_id").distinct()
+                )
+                came |= {d for d, sec in afternoon_only - mornings_taken}
             times_present_in = len(came)
             times_present_out = 0
             if per_day == 2:
