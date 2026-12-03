@@ -44,6 +44,7 @@ from .models import (
     TraitField,
     TraitCategory,
     get_report_trait_section,
+    fill_missing_component_scores,
     AssessmentComponent,
     AssessmentScore,
     AssessmentType,
@@ -277,6 +278,26 @@ def _validate_component_scores(scores_data, education_level):
                 f"exceeds maximum {component.max_score}"
             )
     return errors
+
+
+def _wrong_level_students(indexed_student_ids, education_level):
+    """
+    (index, student) for each student whose class is not at
+    `education_level`. Students with no class or level are let through.
+    """
+    ids = {str(sid) for _, sid in indexed_student_ids if sid}
+    students = {
+        str(s.pk): s
+        for s in Student.objects.filter(pk__in=ids).select_related(
+            "user", "student_class", "student_class__education_level")
+    }
+    wrong = []
+    for i, sid in indexed_student_ids:
+        student = students.get(str(sid))
+        level = student.education_level if student else None
+        if level and level != education_level:
+            wrong.append((i, student))
+    return wrong
 
 
 def _calculate_nursery_scores(instance):
@@ -1361,6 +1382,127 @@ class BaseResultViewSetMixin:
             read_serializer_class(result, context={"request": request}).data
         )
 
+    # ── Unpublish (back to draft) ─────────────────────────────────────────────
+
+    @staticmethod
+    def _snapshot(queryset):
+        """(student, exam_session, subject, class) of each row, read before a change."""
+        return list(
+            queryset.order_by()
+            .values_list(
+                "student_id", "exam_session_id", "subject_id",
+                "student__student_class_id",
+            )
+            .distinct()
+        )
+
+    def _scoped(self, ModelClass, ids):
+        """
+        The rows of `ids` this user can see. By primary key, so a teacher's
+        DISTINCT visibility queryset can still be updated or deleted.
+        """
+        visible = self.get_queryset().filter(pk__in=ids).values("pk")
+        return ModelClass.objects.filter(
+            tenant=self.request.tenant, pk__in=visible)
+
+    def _reopen_term_reports(self, ModelClass, rows, user):
+        """
+        Send the term reports holding these results back to draft. A report
+        parents were shown must not keep changing while a subject on it is
+        being corrected; the admin approves and publishes it again after.
+        """
+        TermReportModel = self._get_term_report_model(ModelClass)
+        if not TermReportModel or not rows:
+            return 0
+        pair_q = Q()
+        for student_id, exam_session_id, _, _ in rows:
+            pair_q |= Q(student_id=student_id, exam_session_id=exam_session_id)
+        return TermReportModel.bulk_unpublish(
+            TermReportModel.objects.filter(pair_q, tenant=self.request.tenant), user
+        )
+
+    def _resync_after_change(self, ModelClass, rows):
+        """
+        After results were sent back to draft or deleted: re-rank each
+        subject they were in, and re-total and re-rank their term reports,
+        so no report keeps figures from a result that changed.
+        """
+        if not rows:
+            return
+        for exam_session_id, subject_id, class_id in {
+            (es, subj, sc) for _, es, subj, sc in rows if sc
+        }:
+            group = ModelClass.objects.filter(
+                exam_session_id=exam_session_id, subject_id=subject_id,
+                student__student_class_id=class_id,
+            )
+            group.filter(status=DRAFT).exclude(
+                subject_position=None).update(subject_position=None)
+            ModelClass.bulk_recalculate_positions(
+                group.filter(status__in=(APPROVED, PUBLISHED)))
+
+        TermReportModel = self._get_term_report_model(ModelClass)
+        if not TermReportModel:
+            return
+        pair_q = Q()
+        for student_id, exam_session_id, _, _ in rows:
+            pair_q |= Q(student_id=student_id, exam_session_id=exam_session_id)
+        for report in TermReportModel.objects.filter(pair_q):
+            report.calculate_metrics()
+        for exam_session_id, class_id in {(es, sc) for _, es, _, sc in rows if sc}:
+            TermReportModel.bulk_recalculate_positions(
+                exam_session=exam_session_id, student_class=class_id)
+
+    def _unpublish(self, request, ids):
+        ModelClass = self.get_queryset().model
+        qs = self._scoped(ModelClass, ids).filter(status__in=(APPROVED, PUBLISHED))
+        rows = self._snapshot(qs)
+        with transaction.atomic():
+            count = ModelClass.bulk_unpublish(qs, request.user)
+            reports = self._reopen_term_reports(ModelClass, rows, request.user)
+            self._resync_after_change(ModelClass, rows)
+        return count, reports
+
+    @action(detail=True, methods=["post"])
+    def unpublish(self, request, pk=None):
+        """
+        Send one approved or published result back to draft, so the teacher
+        can edit or delete it again. Admin roles only.
+        """
+        result = self.get_object()
+        if not _is_results_admin(request.user, result.student):
+            return Response(
+                {"error": "You do not have permission to unpublish results."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if result.status == DRAFT:
+            return Response({"error": "Result is already a draft."}, status=400)
+        self._unpublish(request, [result.pk])
+        result.refresh_from_db()
+        return Response(
+            self.get_serializer_class()(result, context={"request": request}).data
+        )
+
+    @action(detail=False, methods=["post"], url_path="bulk-unpublish")
+    def bulk_unpublish_action(self, request):
+        """
+        Send a list of approved or published results back to draft. Their
+        term reports go back to draft too. Admin roles only.
+        """
+        if not _is_results_admin(request.user):
+            return Response(
+                {"error": "You do not have permission to unpublish results."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        ser = BulkPublishSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        try:
+            count, reports = self._unpublish(
+                request, ser.validated_data["result_ids"])
+        except PermissionDenied as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
+        return Response({"unpublished_count": count, "reopened_reports": reports})
+
     # ── component-scores action ───────────────────────────────────────────────
 
     @action(detail=True, methods=["post"], url_path="component-scores")
@@ -1397,11 +1539,16 @@ class BaseResultViewSetMixin:
                 {"error": "You do not have permission to delete this result."},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        ModelClass = type(instance)
+        rows = self._snapshot(ModelClass.objects.filter(pk=instance.pk))
         with transaction.atomic():
             subject_name = getattr(
                 getattr(instance, "subject", None), "name", "N/A")
             student_name = getattr(instance.student, "full_name", "Unknown")
             instance.delete()
+            # The deleted score must leave the report's total, average and
+            # positions, and the subject's ranking, not linger in them.
+            self._resync_after_change(ModelClass, rows)
         return Response(
             {
                 "message": f"Result for {student_name} in {subject_name} deleted successfully."
@@ -1457,6 +1604,21 @@ class BaseResultViewSetMixin:
             grading_system_id = item.get("grading_system")
             validated.append((student_id, subject_id, exam_session_id,
                              scores_data, teacher_remark, grading_system_id))
+
+        # A pupil's scores belong to their own level. Saving a promoted SS1
+        # pupil's scores as Junior Secondary results gave them a second,
+        # Junior Secondary term report beside their Senior Secondary one.
+        for i, student in _wrong_level_students(
+            [(i, v[0]) for i, v in enumerate(validated)], education_level
+        ):
+            errors.append({
+                "index": i,
+                "errors": (
+                    f"{student.full_name} is in {student.student_class or 'another class'}, "
+                    f"not {education_level.replace('_', ' ').title()}. Record their "
+                    "scores under their own class."
+                ),
+            })
 
         if errors:
             return _error_response("Validation failed. No scores were saved.", errors)
@@ -1523,6 +1685,10 @@ class BaseResultViewSetMixin:
                             **{fk_name: result, "component": component},
                             defaults={"score": s["score"], "tenant": tenant},
                         )
+                    if scores_data:
+                        # Components left blank get 0, so the report's
+                        # columns line up; the teacher can still fill them.
+                        fill_missing_component_scores(ModelClass, [result.pk])
 
                     result.calculate_scores()
                     result.determine_grade()
@@ -1741,6 +1907,10 @@ class BaseResultViewSetMixin:
                             )
                     if entries:
                         ModelClass.bulk_record(entries, request.user)
+                        fill_missing_component_scores(
+                            ModelClass,
+                            [r.pk for r, (_, scores) in zip(created_results, validated_instances) if scores],
+                        )
                 elif not is_nursery:
                     # No scores submitted; still recalculate to set zeros correctly.
                     ModelClass._bulk_recalculate_scores(
@@ -1882,9 +2052,16 @@ class BaseResultViewSetMixin:
         result_ids = ser.validated_data["result_ids"]
         ModelClass = self.get_queryset().model
         try:
-            deleted_count, _ = ModelClass.bulk_delete(
-                ModelClass.objects.filter(tenant=request.tenant, pk__in=result_ids), request.user
-            )
+            qs = self._scoped(ModelClass, result_ids)
+            rows = self._snapshot(qs)
+            with transaction.atomic():
+                # Count result rows only: delete() also counts the
+                # component scores that cascade with them.
+                before = ModelClass.objects.filter(pk__in=result_ids).count()
+                ModelClass.bulk_delete(qs, request.user)
+                deleted_count = before - ModelClass.objects.filter(
+                    pk__in=result_ids).count()
+                self._resync_after_change(ModelClass, rows)
             return Response({"deleted_count": deleted_count})
         except Exception as exc:
             logger.error("bulk_delete_action failed: %s", exc, exc_info=True)
@@ -2022,6 +2199,73 @@ class SeniorSecondaryResultViewSet(
 # ── Senior Secondary Term Report ──────────────────────────────────────────────
 
 
+class TermReportUnpublishMixin:
+    """
+    ``unpublish`` / ``bulk-unpublish`` on a term-report viewset: send approved
+    or published reports, and every subject result on them, back to draft so
+    teachers can correct or delete scores again. Admin roles only.
+    """
+
+    def _unpublish_reports(self, request, ids):
+        ReportModel = self.get_queryset().model
+        ResultModel = ReportModel._meta.get_field("subject_results").related_model
+        visible = self.get_queryset().filter(pk__in=ids).values("pk")
+        reports = ReportModel.objects.filter(tenant=request.tenant, pk__in=visible)
+        report_ids = list(reports.values_list("pk", flat=True))
+        groups = set(
+            reports.order_by().values_list(
+                "exam_session_id", "student__student_class_id")
+        )
+        with transaction.atomic():
+            count = ReportModel.bulk_unpublish(
+                ReportModel.objects.filter(pk__in=report_ids), request.user)
+            result_count = ResultModel.bulk_unpublish(
+                ResultModel.objects.filter(term_report_id__in=report_ids), request.user)
+            for report in ReportModel.objects.filter(pk__in=report_ids):
+                report.calculate_metrics()
+            for exam_session_id, class_id in groups:
+                if not (exam_session_id and class_id):
+                    continue
+                in_class = ResultModel.objects.filter(
+                    exam_session_id=exam_session_id, student__student_class_id=class_id)
+                for subject_id in set(in_class.values_list("subject_id", flat=True)):
+                    ResultModel.bulk_recalculate_positions(
+                        in_class.filter(subject_id=subject_id,
+                                        status__in=(APPROVED, PUBLISHED)))
+                ReportModel.bulk_recalculate_positions(
+                    exam_session=exam_session_id, student_class=class_id)
+        return count, result_count
+
+    @action(detail=True, methods=["post"])
+    def unpublish(self, request, pk=None):
+        report = self.get_object()
+        if not _is_results_admin(request.user, report.student):
+            return Response({"error": "Permission denied."}, status=403)
+        if report.status == DRAFT:
+            return Response({"error": "Report is already a draft."}, status=400)
+        _, result_count = self._unpublish_reports(request, [report.pk])
+        report.refresh_from_db()
+        return Response({
+            "message": f"Returned to draft. {result_count} subject result(s) also returned to draft.",
+            "data": self.get_serializer_class()(report, context={"request": request}).data,
+        })
+
+    @action(detail=False, methods=["post"], url_path="bulk-unpublish")
+    def bulk_unpublish_reports(self, request):
+        if not _is_results_admin(request.user):
+            return Response({"error": "Permission denied."}, status=403)
+        ser = BulkPublishSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        try:
+            count, result_count = self._unpublish_reports(
+                request, ser.validated_data["result_ids"])
+        except PermissionDenied as exc:
+            return Response({"error": str(exc)}, status=403)
+        return Response(
+            {"unpublished_reports": count, "unpublished_subject_results": result_count}
+        )
+
+
 class TermReportSummaryListMixin:
     """
     ``?summary=1`` on a term-report list: each report without its subject
@@ -2080,7 +2324,7 @@ class NurseryTermReportSummaryListMixin(TermReportSummaryListMixin):
 
 
 class SeniorSecondaryTermReportViewSet(
-    TermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
+    TermReportUnpublishMixin, TermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     pagination_class = StandardResultsPagination
     queryset = SeniorSecondaryTermReport.objects.all().order_by("-created_at")
@@ -2535,7 +2779,7 @@ class JuniorSecondaryResultViewSet(
 
 
 class JuniorSecondaryTermReportViewSet(
-    TermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
+    TermReportUnpublishMixin, TermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     pagination_class = StandardResultsPagination
     queryset = JuniorSecondaryTermReport.objects.all().order_by("-created_at")
@@ -2957,7 +3201,7 @@ class PrimaryResultViewSet(
 
 
 class PrimaryTermReportViewSet(
-    TermReportSummaryListMixin, TeacherPortalCheckMixin, AutoSectionFilterMixin, viewsets.ModelViewSet
+    TermReportUnpublishMixin, TermReportSummaryListMixin, TeacherPortalCheckMixin, AutoSectionFilterMixin, viewsets.ModelViewSet
 ):
     pagination_class = StandardResultsPagination
     queryset = PrimaryTermReport.objects.all().order_by("-created_at")
@@ -3439,7 +3683,7 @@ class NurseryResultViewSet(
 
 
 class NurseryTermReportViewSet(
-    NurseryTermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
+    TermReportUnpublishMixin, NurseryTermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     pagination_class = StandardResultsPagination
     queryset = NurseryTermReport.objects.all().order_by("-created_at")

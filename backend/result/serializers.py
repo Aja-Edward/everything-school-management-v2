@@ -21,6 +21,7 @@ from .models import (
     TraitRating,
     get_report_trait_section,
     is_physical_development_visible,
+    fill_missing_component_scores,
     AssessmentComponent,
     AssessmentScore,
     AssessmentType,
@@ -701,6 +702,8 @@ class ResultComponentScoresSerializer(serializers.Serializer):
                 **{fk_name: result_instance, "component": item["component"]},
                 defaults={"score": item["score"]},
             )
+        # Components left blank get 0 (see fill_missing_component_scores).
+        fill_missing_component_scores(type(result_instance), [result_instance.pk])
 
         result_instance.calculate_scores()
         result_instance.determine_grade()

@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   Eye, Edit, Trash2, CheckCircle, Award, FileText,
   Search, User, AlertCircle, Plus, ChevronLeft,
   ChevronRight, ChevronsLeft, ChevronsRight, Download,
-  RefreshCw, Clock, X, BookOpen, List,
+  RefreshCw, Clock, X, BookOpen, List, RotateCcw,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import ResultService, {
@@ -55,8 +55,9 @@ const GRADE_COLORS: Record<string, string> = {
   F:    'text-red-800     bg-red-100',
 };
 
-// Subject-results page size is fixed; term-reports page size is user-selectable.
-const SR_PAGE_SIZE = 25;
+// Page sizes the admin can pick for subject results. Large pages let an admin
+// select a whole subject across a level (e.g. every Primary Agric result) at once.
+const SR_PAGE_SIZES = [25, 50, 100, 200];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -72,6 +73,15 @@ type EnrichedReport = AnyTermReport & { education_level: EducationLevelType };
 type ReportSummary = { subject_count?: number; list_average?: string | number | null };
 
 type TermTab = 'FIRST' | 'SECOND' | 'THIRD' | 'SESSION';
+
+/** An action waiting for the admin to confirm it. */
+interface PendingConfirm {
+  title: string;
+  message: React.ReactNode;
+  confirmLabel: string;
+  tone: 'danger' | 'warning';
+  run: () => Promise<void>;
+}
 
 interface TrFilters {
   search: string;
@@ -203,12 +213,13 @@ function StatCard({ label, value, icon: Icon, color, sub }: {
 // DETAIL MODAL
 // ─────────────────────────────────────────────────────────────────────────────
 
-function DetailModal({ report, level, onClose, onApprove, onPublish, onDownload }: {
+function DetailModal({ report, level, onClose, onApprove, onPublish, onUnpublish, onDownload }: {
   report: EnrichedReport;
   level: EducationLevelType;
   onClose: () => void;
   onApprove: () => void;
   onPublish: () => void;
+  onUnpublish: () => void;
   onDownload: () => void;
 }) {
   const avgScore     = getAvgScore(report);
@@ -247,6 +258,14 @@ function DetailModal({ report, level, onClose, onApprove, onPublish, onDownload 
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 transition-colors"
               >
                 <Award className="w-4 h-4" /> Publish
+              </button>
+            )}
+            {(report.status === 'APPROVED' || report.status === 'PUBLISHED') && (
+              <button
+                onClick={onUnpublish}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 text-amber-800 text-sm font-medium rounded-lg hover:bg-amber-200 transition-colors"
+              >
+                <RotateCcw className="w-4 h-4" /> Return to Draft
               </button>
             )}
             <button
@@ -451,6 +470,52 @@ function DeleteModal({ report, onConfirm, onCancel, loading }: {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// CONFIRM DIALOG
+// ─────────────────────────────────────────────────────────────────────────────
+
+function ConfirmDialog({ pending, busy, onConfirm, onCancel }: {
+  pending: PendingConfirm;
+  busy: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const danger = pending.tone === 'danger';
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div role="dialog" aria-modal="true" className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6">
+        <div className="flex items-center gap-3 mb-4">
+          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${danger ? 'bg-red-100' : 'bg-amber-100'}`}>
+            {danger
+              ? <Trash2 className="w-5 h-5 text-red-600" />
+              : <RotateCcw className="w-5 h-5 text-amber-700" />}
+          </div>
+          <h3 className="font-bold text-slate-900">{pending.title}</h3>
+        </div>
+        <div className="text-sm text-slate-600 mb-6 space-y-2">{pending.message}</div>
+        <div className="flex gap-3">
+          <button
+            onClick={onCancel}
+            disabled={busy}
+            className="flex-1 px-4 py-2 border border-slate-300 rounded-xl text-slate-700 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={busy}
+            className={`flex-1 px-4 py-2 text-white rounded-xl text-sm font-medium disabled:opacity-50 ${
+              danger ? 'bg-red-600 hover:bg-red-700' : 'bg-amber-600 hover:bg-amber-700'
+            }`}
+          >
+            {busy ? 'Working…' : pending.confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // PAGINATION HELPER
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -527,11 +592,19 @@ const EnhancedResultsManagement: React.FC = () => {
   const [srDraftCount, setSrDraftCount]             = useState(0);
   const [srApprovedCount, setSrApprovedCount]       = useState(0);
   const [srPublishedCount, setSrPublishedCount]     = useState(0);
+  const [srPageSize, setSrPageSize]                 = useState(SR_PAGE_SIZES[0]);
+  // Level of every result the admin has seen, so a selection that spans
+  // pages still reaches each result's own level endpoint.
+  const srLevelById = useRef<Record<string, EducationLevelType>>({});
+
+  // Confirmation for unpublish / delete
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
+  const [confirmBusy, setConfirmBusy]       = useState(false);
 
   // ── Derived ───────────────────────────────────────────────────────────────
 
   const trTotalPages = Math.ceil(trTotalCount / trPageSize);
-  const srTotalPages = Math.ceil(srTotalCount / SR_PAGE_SIZE);
+  const srTotalPages = Math.ceil(srTotalCount / srPageSize);
 
   // Unique session/term values derived from the current page (used for SESSION dropdowns)
   const uniqueTrSessions = useMemo(
@@ -609,7 +682,7 @@ const EnhancedResultsManagement: React.FC = () => {
         ResultService.getAllSubjectResultsPaginated({
           ...baseParams,
           page:      srCurrentPage,
-          page_size: SR_PAGE_SIZE,
+          page_size: srPageSize,
           ...(srFilterStatus !== 'all' && { status: srFilterStatus }),
         }),
         ResultService.getAllSubjectResultsPaginated({ ...baseParams, status: 'DRAFT',     page: 1, page_size: 1 }),
@@ -618,6 +691,9 @@ const EnhancedResultsManagement: React.FC = () => {
       ]);
 
       setSubjectResults(mainRes.results as any[]);
+      (mainRes.results as any[]).forEach((r) => {
+        srLevelById.current[String(r.id)] = r.education_level;
+      });
       setSrTotalCount(mainRes.count);
       setSrDraftCount(draftRes.count);
       setSrApprovedCount(approvedRes.count);
@@ -625,14 +701,14 @@ const EnhancedResultsManagement: React.FC = () => {
     } finally {
       setSrLoading(false);
     }
-  }, [srCurrentPage, srFilterStatus, srFilterLevel, srSearch, srTermTab, srSelectedSession]);
+  }, [srCurrentPage, srPageSize, srFilterStatus, srFilterLevel, srSearch, srTermTab, srSelectedSession]);
 
   useEffect(() => {
     if (activeTab === 'subject-results') loadSubjectResults();
   }, [activeTab, loadSubjectResults]);
 
   // Reset to page 1 when any filter changes
-  useEffect(() => { setSrCurrentPage(1); }, [srFilterLevel, srFilterStatus, srSearch, srTermTab, srSelectedSession]);
+  useEffect(() => { setSrCurrentPage(1); }, [srFilterLevel, srFilterStatus, srSearch, srTermTab, srSelectedSession, srPageSize]);
 
   // ── Shared refresh ────────────────────────────────────────────────────────
 
@@ -844,18 +920,22 @@ const EnhancedResultsManagement: React.FC = () => {
     }
   };
 
+  /** Selected result ids grouped by level, including ones selected on other pages. */
+  const groupSrByLevel = (ids: string[]) => {
+    const byLevel = new Map<EducationLevelType, string[]>();
+    for (const id of ids) {
+      const level = srLevelById.current[id];
+      if (!level) continue;
+      byLevel.set(level, [...(byLevel.get(level) ?? []), id]);
+    }
+    return byLevel;
+  };
+
   const handleSrBulkApprove = async () => {
     if (!srSelectedIds.length) return;
     setSrActionLoading('bulk');
     try {
-      const byLevel = new Map<EducationLevelType, string[]>();
-      for (const id of srSelectedIds) {
-        const r = subjectResults.find((x) => String(x.id) === id);
-        if (!r) continue;
-        const list = byLevel.get(r.education_level) ?? [];
-        list.push(id);
-        byLevel.set(r.education_level, list);
-      }
+      const byLevel = groupSrByLevel(srSelectedIds);
       let total = 0;
       for (const [level, ids] of byLevel) {
         const res = await ResultService.bulkApproveSubjectResults(level, ids);
@@ -875,14 +955,7 @@ const EnhancedResultsManagement: React.FC = () => {
     if (!srSelectedIds.length) return;
     setSrActionLoading('bulk');
     try {
-      const byLevel = new Map<EducationLevelType, string[]>();
-      for (const id of srSelectedIds) {
-        const r = subjectResults.find((x) => String(x.id) === id);
-        if (!r) continue;
-        const list = byLevel.get(r.education_level) ?? [];
-        list.push(id);
-        byLevel.set(r.education_level, list);
-      }
+      const byLevel = groupSrByLevel(srSelectedIds);
       let total = 0;
       for (const [level, ids] of byLevel) {
         const res = await ResultService.bulkPublishSubjectResults(level, ids);
@@ -896,6 +969,115 @@ const EnhancedResultsManagement: React.FC = () => {
     } finally {
       setSrActionLoading(null);
     }
+  };
+
+  // ── Unpublish / delete (always confirmed first) ──────────────────────────
+
+  const runConfirmed = async () => {
+    if (!pendingConfirm) return;
+    setConfirmBusy(true);
+    try {
+      await pendingConfirm.run();
+      setPendingConfirm(null);
+    } catch (e: any) {
+      toast.error(e?.message || 'Something went wrong');
+    } finally {
+      setConfirmBusy(false);
+    }
+  };
+
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+  /** Return subject results to draft so their teachers can edit or delete them. */
+  const askSrUnpublish = (ids: string[]) => {
+    setPendingConfirm({
+      title: `Return ${plural(ids.length, 'result')} to draft?`,
+      tone: 'warning',
+      confirmLabel: 'Return to Draft',
+      message: (
+        <>
+          <p>Teachers can then edit or delete these scores again.</p>
+          <p>The students' term reports also go back to draft. Approve and publish them again when the corrections are done.</p>
+        </>
+      ),
+      run: async () => {
+        let total = 0;
+        for (const [level, levelIds] of groupSrByLevel(ids)) {
+          const res = await ResultService.bulkUnpublishSubjectResults(level, levelIds);
+          total += res.unpublished_count ?? 0;
+        }
+        toast.success(`${plural(total, 'result')} returned to draft`);
+        setSrSelectedIds((prev) => prev.filter((id) => !ids.includes(id)));
+        await Promise.all([loadSubjectResults(), loadTermReports(true)]);
+      },
+    });
+  };
+
+  /** Delete subject results; the students' term reports are re-totalled. */
+  const askSrDelete = (ids: string[]) => {
+    const one = ids.length === 1 ? subjectResults.find((r) => String(r.id) === ids[0]) : null;
+    setPendingConfirm({
+      title: `Delete ${plural(ids.length, 'subject result')}?`,
+      tone: 'danger',
+      confirmLabel: 'Delete',
+      message: (
+        <>
+          {one
+            ? <p>Delete <strong>{one.subject?.name}</strong> for <strong>{one.student?.full_name}</strong>?</p>
+            : <p>The selected scores are removed from every report they appear on.</p>}
+          <p>Term report totals, averages and positions are recalculated. This cannot be undone.</p>
+        </>
+      ),
+      run: async () => {
+        let total = 0;
+        for (const [level, levelIds] of groupSrByLevel(ids)) {
+          const res = await ResultService.bulkDeleteSubjectResults(level, levelIds);
+          total += res.deleted_count ?? 0;
+        }
+        toast.success(`${plural(total, 'result')} deleted`);
+        setSrSelectedIds((prev) => prev.filter((id) => !ids.includes(id)));
+        await Promise.all([loadSubjectResults(), loadTermReports(true)]);
+      },
+    });
+  };
+
+  /** Return term reports (and every subject result on them) to draft. */
+  const askTrUnpublish = (targets: EnrichedReport[]) => {
+    const live = targets.filter((r) => r.status === 'APPROVED' || r.status === 'PUBLISHED');
+    if (!live.length) {
+      toast.info('Only approved or published reports can be returned to draft');
+      return;
+    }
+    setPendingConfirm({
+      title: live.length === 1
+        ? `Return ${live[0].student?.full_name}'s report to draft?`
+        : `Return ${plural(live.length, 'term report')} to draft?`,
+      tone: 'warning',
+      confirmLabel: 'Return to Draft',
+      message: (
+        <>
+          <p>Every subject result on {live.length === 1 ? 'this report' : 'these reports'} goes back to draft too, so teachers can edit or delete scores.</p>
+          <p>Students and parents stop seeing {live.length === 1 ? 'it' : 'them'} until you approve and publish again.</p>
+        </>
+      ),
+      run: async () => {
+        const byLevel = new Map<EducationLevelType, string[]>();
+        live.forEach((r) => byLevel.set(r.education_level, [...(byLevel.get(r.education_level) ?? []), r.id]));
+        let total = 0;
+        for (const [level, ids] of byLevel) {
+          const res = await ResultService.bulkUnpublishTermReports(level, ids);
+          total += res.unpublished_reports ?? 0;
+        }
+        toast.success(`${plural(total, 'report')} returned to draft`);
+        const done = live.map((r) => r.id);
+        setTrSelectedIds((prev) => prev.filter((id) => !done.includes(id)));
+        if (detailReport && done.includes(detailReport.id)) {
+          setDetailReport((p) => p ? { ...p, status: 'DRAFT' as ResultStatus } : null);
+        }
+        await loadTermReports(true);
+        if (activeTab === 'subject-results') await loadSubjectResults();
+      },
+    });
   };
 
   // ── Guard: initial full-screen loading / error ────────────────────────────
@@ -1100,7 +1282,21 @@ const EnhancedResultsManagement: React.FC = () => {
                   >
                     <Award className="w-3.5 h-3.5" /> Publish All
                   </button>
-                  <button onClick={() => setSrSelectedIds([])} className="text-slate-400 hover:text-slate-600">
+                  <button
+                    onClick={() => askSrUnpublish(srSelectedIds)}
+                    disabled={srActionLoading === 'bulk'}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 text-amber-800 text-sm font-medium rounded-lg hover:bg-amber-200 disabled:opacity-50"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Return to Draft
+                  </button>
+                  <button
+                    onClick={() => askSrDelete(srSelectedIds)}
+                    disabled={srActionLoading === 'bulk'}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Delete
+                  </button>
+                  <button onClick={() => setSrSelectedIds([])} className="text-slate-400 hover:text-slate-600" title="Clear selection">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -1244,6 +1440,24 @@ const EnhancedResultsManagement: React.FC = () => {
                                     <Award className="w-4 h-4" />
                                   </button>
                                 )}
+                                {(r.status === 'APPROVED' || r.status === 'PUBLISHED') && (
+                                  <button
+                                    onClick={() => askSrUnpublish([String(r.id)])}
+                                    disabled={isActing}
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-amber-700 hover:bg-amber-50 disabled:opacity-40"
+                                    title="Return to draft"
+                                  >
+                                    <RotateCcw className="w-4 h-4" />
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => askSrDelete([String(r.id)])}
+                                  disabled={isActing}
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40"
+                                  title="Delete result"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
                                 {isActing && (
                                   <div className="w-4 h-4 border-2 border-violet-400 border-t-transparent rounded-full animate-spin ml-1" />
                                 )}
@@ -1258,15 +1472,26 @@ const EnhancedResultsManagement: React.FC = () => {
               )}
 
               {/* Subject results pagination */}
-              {srTotalCount > SR_PAGE_SIZE && (
-                <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between bg-slate-50">
-                  <span className="text-sm text-slate-500">
-                    Showing{' '}
-                    <strong>
-                      {(srCurrentPage - 1) * SR_PAGE_SIZE + 1}–{Math.min(srCurrentPage * SR_PAGE_SIZE, srTotalCount)}
-                    </strong>{' '}
-                    of <strong>{srTotalCount}</strong>
-                  </span>
+              {srTotalCount > 0 && (
+                <div className="px-6 py-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50">
+                  <div className="flex items-center gap-2 text-sm text-slate-500 flex-wrap">
+                    <span>Show</span>
+                    <select
+                      value={srPageSize}
+                      onChange={(e) => setSrPageSize(Number(e.target.value))}
+                      className="px-2 py-1 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-violet-400 outline-none"
+                    >
+                      {SR_PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                    <span>
+                      Showing{' '}
+                      <strong>
+                        {(srCurrentPage - 1) * srPageSize + 1}–{Math.min(srCurrentPage * srPageSize, srTotalCount)}
+                      </strong>{' '}
+                      of <strong>{srTotalCount}</strong>
+                    </span>
+                  </div>
+                  {srTotalPages > 1 && (
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => setSrCurrentPage((p) => Math.max(1, p - 1))}
@@ -1284,6 +1509,7 @@ const EnhancedResultsManagement: React.FC = () => {
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>
+                  )}
                 </div>
               )}
             </div>
@@ -1294,7 +1520,9 @@ const EnhancedResultsManagement: React.FC = () => {
               <span>
                 <strong>How it works:</strong> Approving a subject result locks the score. Publishing makes it
                 visible to students and automatically creates or updates the student's Term Report in the Term
-                Reports tab.
+                Reports tab. <strong>Return to Draft</strong> unlocks an approved or published score so the
+                teacher can correct or delete it. To remove a wrongly recorded subject, search for it, pick a
+                larger page size, select all, and press <strong>Delete</strong>.
               </span>
             </div>
           </div>
@@ -1311,9 +1539,9 @@ const EnhancedResultsManagement: React.FC = () => {
                   return (
                     <button
                       key={t}
-                      onClick={() => { setSrTermTab(t); setSrSelectedSession(''); }}
+                      onClick={() => setTrTermTab(t)}
                       className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-2 ${
-                        srTermTab === t ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                        trTermTab === t ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
                       }`}
                     >
                       {label}
@@ -1432,6 +1660,13 @@ const EnhancedResultsManagement: React.FC = () => {
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 disabled:opacity-50"
                     >
                       <Award className="w-3.5 h-3.5" /> Publish
+                    </button>
+                    <button
+                      onClick={() => askTrUnpublish(reports.filter((r) => trSelectedIds.includes(r.id)))}
+                      disabled={trActionLoading === 'bulk'}
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-100 text-amber-800 text-sm font-medium rounded-lg hover:bg-amber-200 disabled:opacity-50"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" /> Return to Draft
                     </button>
                     <button onClick={() => setTrSelectedIds([])} className="text-slate-400 hover:text-slate-600 p-1">
                       <X className="w-4 h-4" />
@@ -1552,6 +1787,16 @@ const EnhancedResultsManagement: React.FC = () => {
                                     <Award className="w-4 h-4" />
                                   </button>
                                 )}
+                                {(report.status === 'APPROVED' || report.status === 'PUBLISHED') && (
+                                  <button
+                                    onClick={() => askTrUnpublish([report])}
+                                    disabled={isActing}
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-amber-700 hover:bg-amber-50 transition-colors disabled:opacity-40"
+                                    title="Return to draft"
+                                  >
+                                    <RotateCcw className="w-4 h-4" />
+                                  </button>
+                                )}
                                 <button
                                   onClick={() => handleTrDownloadPDF(report)}
                                   disabled={trActionLoading === `${report.id}_pdf`}
@@ -1662,7 +1907,17 @@ const EnhancedResultsManagement: React.FC = () => {
           onClose={() => setDetailReport(null)}
           onApprove={() => handleTrApprove(detailReport)}
           onPublish={() => handleTrPublish(detailReport)}
+          onUnpublish={() => askTrUnpublish([detailReport])}
           onDownload={() => handleTrDownloadPDF(detailReport)}
+        />
+      )}
+
+      {pendingConfirm && (
+        <ConfirmDialog
+          pending={pendingConfirm}
+          busy={confirmBusy}
+          onConfirm={runConfirmed}
+          onCancel={() => setPendingConfirm(null)}
         />
       )}
 

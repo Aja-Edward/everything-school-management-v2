@@ -950,6 +950,21 @@ async getAllSubjectResultsPaginated(
     });
   }
 
+  /** Send a term report and all its subject results back to draft. Admin only. */
+  async unpublishTermReport(level: EducationLevelType, reportId: string) {
+    return api.post(`${this.termReportEndpoint(level, reportId)}unpublish/`, {});
+  }
+
+  /** Send term reports and all their subject results back to draft. Admin only. */
+  async bulkUnpublishTermReports(
+    level: EducationLevelType,
+    reportIds: string[]
+  ): Promise<{ unpublished_reports: number; unpublished_subject_results: number }> {
+    return api.post(`${this.termReportEndpoint(level)}bulk-unpublish/`, {
+      result_ids: reportIds,
+    });
+  }
+
   // ── SUBJECT RESULTS ─────────────────────────────────────────────────────────
 
   async getSubjectResults<T extends AnySubjectResult>(
@@ -981,6 +996,31 @@ async getAllSubjectResultsPaginated(
     resultIds: string[]
   ): Promise<{ published_count: number }> {
     return api.post(`${this.resultEndpoint(level)}bulk-publish/`, {
+      result_ids: resultIds,
+    });
+  }
+
+  /** Send one approved/published result back to draft (its term report too). Admin only. */
+  async unpublishSubjectResult(level: EducationLevelType, resultId: string) {
+    return api.post(`${this.resultEndpoint(level, resultId)}unpublish/`, {});
+  }
+
+  /** Send approved/published results back to draft (their term reports too). Admin only. */
+  async bulkUnpublishSubjectResults(
+    level: EducationLevelType,
+    resultIds: string[]
+  ): Promise<{ unpublished_count: number; reopened_reports: number }> {
+    return api.post(`${this.resultEndpoint(level)}bulk-unpublish/`, {
+      result_ids: resultIds,
+    });
+  }
+
+  /** Delete results. Admins may delete any status; teachers only drafts. */
+  async bulkDeleteSubjectResults(
+    level: EducationLevelType,
+    resultIds: string[]
+  ): Promise<{ deleted_count: number }> {
+    return api.post(`${this.resultEndpoint(level)}bulk-delete/`, {
       result_ids: resultIds,
     });
   }
