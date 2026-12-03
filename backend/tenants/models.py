@@ -1085,6 +1085,19 @@ class TenantSettings(models.Model):
         default="DEVELOPMENTAL",
         help_text="Controls how Nursery term reports are scored and printed.",
     )
+    # What the Developmental Nursery report prints beside the performance
+    # summary: physical development with height and weight, or the affective
+    # domain and psychomotor skills ratings.
+    NURSERY_DEVELOPMENTAL_BLOCKS = [
+        ("PHYSICAL", "Physical development, height and weight"),
+        ("TRAITS", "Affective domain and psychomotor skills"),
+    ]
+    nursery_developmental_block = models.CharField(
+        max_length=10,
+        choices=NURSERY_DEVELOPMENTAL_BLOCKS,
+        default="PHYSICAL",
+        help_text="What the Developmental Nursery report shows beside the summary.",
+    )
 
     show_subject_min_max = models.BooleanField(
         default=False,

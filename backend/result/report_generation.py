@@ -1589,7 +1589,7 @@ class NurseryReportGenerator(ReportGenerator):
                 f"No template for {self.EDUCATION_LEVEL!r} / {report_type!r}")
         return template
 
-    def _overall_grade(self, report):
+    def _overall_grade(self, report, pct=None):
         """
         Derive an overall grade from the report's overall_percentage.
         NurseryTermReport has no grading_system FK — grading systems live
@@ -1601,7 +1601,8 @@ class NurseryReportGenerator(ReportGenerator):
         leaves gaps a decimal percentage can fall into).
         """
         try:
-            pct = float(report.overall_percentage or 0)
+            if pct is None:
+                pct = float(report.overall_percentage or 0)
             first_result = report.subject_results.select_related(
                 "grading_system__grades"
             ).first()
@@ -1651,6 +1652,57 @@ class NurseryReportGenerator(ReportGenerator):
                 "is_passed": result.is_passed,
                 "class_max": class_max,
                 "class_min": class_min,
+            })
+        return subjects_data
+
+    def _get_developmental_block(self, report):
+        """PHYSICAL (development, height, weight) or TRAITS (affective, psychomotor)."""
+        try:
+            return report.student.tenant.settings.nursery_developmental_block or "PHYSICAL"
+        except Exception:
+            return "PHYSICAL"
+
+    def _build_developmental_subjects_data(self, subject_results, exam_session, student,
+                                           student_class, statuses=("APPROVED", "PUBLISHED")):
+        """
+        Marks obtained out of marks obtainable for each subject, with the
+        class highest, the pupil's position and the teacher's remark.
+
+        God's Treasure printed 0 out of 0 beside 94%: their scores are
+        component scores (Exam 94 of 100) while mark_obtained and
+        max_marks_obtainable stayed 0. The components are read first, and
+        positions are worked out here rather than read from
+        subject_position, which none of their 436 results had.
+        """
+        min_max_map = self.get_subject_min_max_map(
+            NurseryResult, exam_session, student_class, student, statuses=statuses)
+        position_map = self.get_subject_position_map(
+            NurseryResult, exam_session, student, student_class, statuses=statuses)
+        subjects_data = []
+        for r in subject_results:
+            components = list(r.component_scores.all())
+            if components:
+                obtained = sum(float(c.score or 0) for c in components)
+                obtainable = sum(float(c.component.max_score or 0) for c in components)
+            else:
+                obtained = float(r.mark_obtained or 0)
+                obtainable = float(r.max_marks_obtainable or 0)
+            if not obtainable and r.total_score:
+                obtained = float(r.total_score)
+                gs = r.grading_system
+                obtainable = float(gs.max_score) if gs and gs.max_score else 100.0
+            class_max, class_min = min_max_map.get(r.subject_id, (0.0, 0.0))
+            position = position_map.get(r.subject_id) or r.subject_position
+            subjects_data.append({
+                "name": r.subject.name,
+                "max_obtainable": obtainable,
+                "mark_obtained": obtained,
+                "percentage": float(r.percentage or 0),
+                "class_max": class_max,
+                "class_min": class_min,
+                "grade": r.grade or "",
+                "position": self.format_grade_suffix(position) if position else "N/A",
+                "remark": r.teacher_remark or r.academic_comment or "",
             })
         return subjects_data
 
@@ -1794,36 +1846,31 @@ class NurseryReportGenerator(ReportGenerator):
                 }
                 template = self.get_template("term", style="STANDARD")
             else:
-                subjects_data = [
-                    {
-                        "name": r.subject.name,
-                        "max_obtainable": float(r.max_marks_obtainable or 0),
-                        "mark_obtained": float(r.mark_obtained or 0),
-                        "percentage": float(r.percentage or 0),
-                        "grade": r.grade or "",
-                        "position": (
-                            self.format_grade_suffix(r.subject_position)
-                            if r.subject_position
-                            else "N/A"
-                        ),
-                        "remark": r.academic_comment or "",
-                    }
-                    for r in subject_results
-                ]
+                subjects_data = self._build_developmental_subjects_data(
+                    subject_results, report.exam_session, report.student,
+                    report.student.student_class,
+                    statuses=report.counted_result_statuses(),
+                )
+                obtained = sum(sd["mark_obtained"] for sd in subjects_data)
+                obtainable = sum(sd["max_obtainable"] for sd in subjects_data)
+                overall = (obtained / obtainable * 100) if obtainable else 0
+                total_students = self.count_students_in_class(
+                    report.student, report.exam_session) or 0
 
                 context = {
                     **base_context,
                     "subjects": subjects_data,
                     "summary": {
-                        "total_subjects": report.total_subjects or 0,
-                        "total_max_marks": float(report.total_max_marks or 0),
-                        "total_marks_obtained": float(report.total_marks_obtained or 0),
-                        "overall_percentage": float(report.overall_percentage or 0),
-                        "grade": self._overall_grade(report),
+                        "total_subjects": len(subjects_data),
+                        "total_max_marks": obtainable,
+                        "total_marks_obtained": obtained,
+                        "overall_percentage": overall,
+                        "grade": self._overall_grade(report, overall),
                         "position": self.format_grade_suffix(report.class_position),
-                        "total_students": report.total_students_in_class or 0,
+                        "total_students": report.total_students_in_class or total_students,
                     },
                     "attendance": attendance,
+                    "developmental_block": self._get_developmental_block(report),
                 }
                 template = self.get_template("term", style="DEVELOPMENTAL")
 

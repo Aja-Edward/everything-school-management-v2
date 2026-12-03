@@ -15,7 +15,7 @@ import resultSettingsService, {
   TraitField, TraitFieldCreateUpdate,
 } from '@/services/ResultSettingsService';
 import {TraitRatingMode} from '@/services/ResultService'
-import tenantService, { NurseryReportStyle, TenantSettings } from '@/services/TenantService';
+import tenantService, { NurseryDevelopmentalBlock, NurseryReportStyle, TenantSettings } from '@/services/TenantService';
 import { AcademicSession } from '@/types/types';
 import { ExamService } from '@/services/ExamService';
 
@@ -342,6 +342,7 @@ const ExamsResultTab: React.FC = () => {
   const [selectedGradingSystem, setSelectedGradingSystem] = useState<GradingSystem | null>(null);
   const [academicTerms,         setAcademicTerms]         = useState<any[]>([]);
   const [nurseryReportStyle,    setNurseryReportStyle]    = useState<NurseryReportStyle>('DEVELOPMENTAL');
+  const [nurseryDevBlock,       setNurseryDevBlock]       = useState<NurseryDevelopmentalBlock>('PHYSICAL');
   const [nurseryStyleSaving,    setNurseryStyleSaving]    = useState(false);
   const [showSubjectMinMax,     setShowSubjectMinMax]     = useState(false);
   const [showPhysicalDev,       setShowPhysicalDev]       = useState(true);
@@ -473,6 +474,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
       try {
         const nrs = await tenantService.getNurseryReportStyle();
         setNurseryReportStyle(nrs.nursery_report_style);
+        if (nrs.nursery_developmental_block) setNurseryDevBlock(nrs.nursery_developmental_block);
       } catch {
         // keep default DEVELOPMENTAL
       }
@@ -538,6 +540,22 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
     } catch {
       setNurseryReportStyle(previous); // revert on failure
       toast.error('Failed to update nursery report style');
+    } finally {
+      setNurseryStyleSaving(false);
+    }
+  };
+
+  const handleNurseryDevBlockChange = async (block: NurseryDevelopmentalBlock) => {
+    if (block === nurseryDevBlock || nurseryStyleSaving) return;
+    const previous = nurseryDevBlock;
+    setNurseryDevBlock(block);
+    setNurseryStyleSaving(true);
+    try {
+      await tenantService.updateNurseryDevelopmentalBlock(block);
+      toast.success('Developmental report updated');
+    } catch {
+      setNurseryDevBlock(previous);
+      toast.error('Failed to update the Developmental report');
     } finally {
       setNurseryStyleSaving(false);
     }
@@ -1099,7 +1117,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
           const desc =
             style === 'STANDARD'
               ? 'Same format as Primary — subjects, CA/Exam, average, grade.'
-              : 'Marks obtained, physical development, height/weight.';
+              : 'Marks obtained out of marks obtainable, with physical development or affective and psychomotor ratings.';
           return (
             <button
               key={style}
@@ -1119,6 +1137,37 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
           );
         })}
       </div>
+
+      {nurseryReportStyle === 'DEVELOPMENTAL' && (
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-gray-900">Beside the performance summary, show</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {([
+              ['PHYSICAL', 'Physical development', 'Physical development, health, cleanliness, conduct, and height and weight.'],
+              ['TRAITS', 'Affective & psychomotor', 'Affective domain and psychomotor skills ratings, as on the Standard report.'],
+            ] as [NurseryDevelopmentalBlock, string, string][]).map(([block, label, desc]) => {
+              const selected = nurseryDevBlock === block;
+              return (
+                <button
+                  key={block}
+                  type="button"
+                  disabled={nurseryStyleSaving}
+                  onClick={() => handleNurseryDevBlockChange(block)}
+                  className={`text-left border rounded-xl p-4 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                    selected ? 'border-black bg-gray-50 ring-1 ring-black' : 'border-gray-200 hover:bg-gray-50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-1.5">
+                    <p className="font-semibold text-gray-900">{label}</p>
+                    {selected && <CheckCircle className="w-4 h-4 text-black shrink-0" />}
+                  </div>
+                  <p className="text-xs text-gray-500">{desc}</p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {nurseryStyleSaving && (
         <p className="text-xs text-gray-400 flex items-center gap-1.5">

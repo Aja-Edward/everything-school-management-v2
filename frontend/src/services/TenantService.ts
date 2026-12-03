@@ -335,9 +335,13 @@ export interface TenantPayment {
 
 export type NurseryReportStyle = 'STANDARD' | 'DEVELOPMENTAL';
 
+/** What the Developmental Nursery report prints beside the summary. */
+export type NurseryDevelopmentalBlock = 'PHYSICAL' | 'TRAITS';
+
 export interface NurseryReportStyleSettings {
   nursery_report_style: NurseryReportStyle;
   nursery_report_style_display: string;
+  nursery_developmental_block: NurseryDevelopmentalBlock;
 }
 
 export interface PaystackInitializeResponse {
@@ -648,6 +652,14 @@ class TenantService {
   /**
    * Update the nursery report style (STANDARD vs DEVELOPMENTAL)
    */
+  async updateNurseryDevelopmentalBlock(
+    block: NurseryDevelopmentalBlock
+  ): Promise<NurseryReportStyleSettings> {
+    return api.patch('/api/tenants/settings/nursery-report-style/', {
+      nursery_developmental_block: block,
+    });
+  }
+
   async updateNurseryReportStyle(
     style: NurseryReportStyle
   ): Promise<NurseryReportStyleSettings> {
