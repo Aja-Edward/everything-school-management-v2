@@ -454,7 +454,9 @@ class ReportGenerator:
         not yet stored (e.g. report is still DRAFT).
         """
         try:
-            if report.class_position:
+            # A draft's stored position is from whenever positions were last
+            # recalculated; teachers have recorded more since. Rank it live.
+            if report.class_position and report.status != "DRAFT":
                 return self.format_grade_suffix(report.class_position)
             avg = float(report.average_score or 0)
             if not avg:
@@ -571,18 +573,24 @@ class ReportGenerator:
             },
         }
 
-    def get_subject_min_max_map(self, ResultModel, exam_session, student_class, student=None):
+    def get_subject_min_max_map(self, ResultModel, exam_session, student_class, student=None,
+                                statuses=("APPROVED", "PUBLISHED")):
         """
         One query for the whole report: return {subject_id: (class_max, class_min)}
         across all subjects, for this exam session + class (or `student`'s
-        section), among approved/published results. Called once per report,
-        not once per subject.
+        section), among results in `statuses`. Called once per report, not
+        once per subject.
+
+        Pass the report's counted_result_statuses(), the same set the
+        subject positions below rank: a draft report used to rank every
+        recorded score but take MAX/MIN from approved ones only, so a pupil
+        could come 1st with 80 under a MAX of 60.
         """
         try:
             rows = ResultModel.objects.filter(
                 exam_session=exam_session,
                 student__student_class=student_class,
-                status__in=("APPROVED", "PUBLISHED"),
+                status__in=statuses,
             )
             if student is not None and self.by_section(student, exam_session):
                 rows = rows.filter(student__section_id=student.section_id)
@@ -600,21 +608,33 @@ class ReportGenerator:
             logger.debug(f"get_subject_min_max_map: {e}")
             return {}
 
-    def get_subject_position_map(self, ResultModel, exam_session, student, student_class):
+    def get_subject_position_map(self, ResultModel, exam_session, student, student_class,
+                                 statuses=("APPROVED", "PUBLISHED")):
         """
         One windowed query for the whole report: return {subject_id: position}
-        for this student's subjects — ranked against the whole class per
-        subject using a single DENSE_RANK() window function (matching the
+        for this student's subjects — ranked against the class (or section)
+        per subject using a single DENSE_RANK() window function (matching the
         tie-handling convention used by bulk_recalculate_positions elsewhere
         in this codebase), instead of running one COUNT() query per subject.
+
+        Ranked among results in `statuses`, the same set MAX/MIN use. It no
+        longer prefers the stored subject_position: that is only refreshed
+        when results are approved, so while teachers kept recording it went
+        stale and disagreed with the MAX/MIN printed beside it.
         """
         try:
             peers = ResultModel.objects.filter(
                 exam_session=exam_session,
                 student__student_class=student_class,
+                status__in=statuses,
             )
             if self.by_section(student, exam_session):
                 peers = peers.filter(student__section_id=student.section_id)
+            # This student's rows are picked out in Python, after ranking.
+            # .filter(student=student) on the annotated queryset becomes a
+            # WHERE, which SQL applies before the window: every subject was
+            # then ranked among this one pupil's row, and a draft result
+            # printed "1st" whatever the class scored.
             ranked = (
                 peers
                 .annotate(
@@ -624,18 +644,13 @@ class ReportGenerator:
                         order_by=F("percentage").desc(),
                     )
                 )
-                .filter(student=student)
-                .values("subject_id", "subject_position", "computed_rank", "percentage")
+                .values("student_id", "subject_id", "computed_rank")
             )
-            result_map = {}
-            for row in ranked:
-                if row["subject_position"]:
-                    result_map[row["subject_id"]] = row["subject_position"]
-                elif float(row["percentage"] or 0):
-                    result_map[row["subject_id"]] = row["computed_rank"]
-                else:
-                    result_map[row["subject_id"]] = None
-            return result_map
+            return {
+                row["subject_id"]: row["computed_rank"]
+                for row in ranked
+                if row["student_id"] == student.pk
+            }
         except Exception as e:
             logger.debug(f"get_subject_position_map: {e}")
             return {}
@@ -708,6 +723,32 @@ class ReportGenerator:
             pos % 10 if not (10 <= pos % 100 <= 20) else 0, "th"
         )
         return f"{pos}{suffix}"
+
+    def resolve_attendance(self, student, exam_session, manual_opened, manual_present):
+        """
+        Times opened / present / absent for the report, both from one source.
+
+        From the attendance register when it has any record for the pupil
+        this term: sessions opened from the calendar (two a weekday) and
+        sessions marked present. Otherwise from the figures the teacher typed
+        on the report. Mixing them printed a calendar count of sessions
+        opened (e.g. 130) against days present typed by hand (e.g. 60), so
+        the pupil looked absent half the term.
+        """
+        data = self.get_attendance(student, exam_session)
+        if data["times_present_in"] or data["times_present_out"]:
+            opened, present = data["times_opened"], data["times_present"]
+        elif manual_opened or manual_present:
+            opened, present = manual_opened or 0, manual_present or 0
+        else:
+            opened, present = data["times_opened"], 0
+        return {
+            "times_opened": opened,
+            "times_present": present,
+            "times_present_in": data["times_present_in"],
+            "times_present_out": data["times_present_out"],
+            "times_absent": self.compute_times_absent(opened, present),
+        }
 
     def compute_times_absent(self, times_opened, times_present):
         """
@@ -841,16 +882,18 @@ class SeniorSecondaryReportGenerator(ReportGenerator):
             )
 
             # Refresh metrics if stale (total/average/grade all zero)
-            if not float(report.average_score or 0):
+            if report.status == "DRAFT" or not float(report.average_score or 0):
                 report.calculate_metrics()
                 report.refresh_from_db()
 
             subjects_data = []
             min_max_map = self.get_subject_min_max_map(
-                SeniorSecondaryResult, report.exam_session, report.student.student_class, report.student
+                SeniorSecondaryResult, report.exam_session, report.student.student_class, report.student,
+                statuses=report.counted_result_statuses(),
             )
             position_map = self.get_subject_position_map(
-                SeniorSecondaryResult, report.exam_session, report.student, report.student.student_class
+                SeniorSecondaryResult, report.exam_session, report.student, report.student.student_class,
+                statuses=report.counted_result_statuses(),
             )
             for result in subject_results:
                 component_breakdown = _build_component_breakdown(result)
@@ -880,10 +923,9 @@ class SeniorSecondaryReportGenerator(ReportGenerator):
                     }
                 )
 
-            attendance_data = self.get_attendance(
-                report.student, report.exam_session)
-            final_times_opened = attendance_data["times_opened"] or report.times_opened or 0
-            final_times_present = attendance_data["times_present"] or report.times_present or 0
+            attendance = self.resolve_attendance(
+                report.student, report.exam_session,
+                report.times_opened, report.times_present)
 
             total_students = self.count_students_in_class(
                 report.student, report.exam_session) or report.total_students or 0
@@ -927,13 +969,7 @@ class SeniorSecondaryReportGenerator(ReportGenerator):
                 "grade_scale": self.build_grade_scale(subject_results),
                 "show_subject_min_max": self.get_show_subject_min_max(report.student),
                 "grade_summary": self._grade_summary(subject_results),
-                "attendance": {
-                    "times_opened": final_times_opened,
-                    "times_present": final_times_present,
-                    "times_present_in": attendance_data["times_present_in"],
-                    "times_present_out": attendance_data["times_present_out"],
-                    "times_absent": self.compute_times_absent(final_times_opened, final_times_present),
-                },
+                "attendance": attendance,
                 "next_term_begins": self.get_next_term_begins(report),
                 "remarks": {
                     "class_teacher": report.class_teacher_remark or "",
@@ -1083,16 +1119,18 @@ class JuniorSecondaryReportGenerator(ReportGenerator):
             )
 
             # Refresh metrics if stale
-            if not float(report.average_score or 0):
+            if report.status == "DRAFT" or not float(report.average_score or 0):
                 report.calculate_metrics()
                 report.refresh_from_db()
 
             subjects_data = []
             min_max_map = self.get_subject_min_max_map(
-                JuniorSecondaryResult, report.exam_session, report.student.student_class, report.student
+                JuniorSecondaryResult, report.exam_session, report.student.student_class, report.student,
+                statuses=report.counted_result_statuses(),
             )
             position_map = self.get_subject_position_map(
-                JuniorSecondaryResult, report.exam_session, report.student, report.student.student_class
+                JuniorSecondaryResult, report.exam_session, report.student, report.student.student_class,
+                statuses=report.counted_result_statuses(),
             )
             for result in subject_results:
                 component_breakdown = _build_component_breakdown(result)
@@ -1122,10 +1160,9 @@ class JuniorSecondaryReportGenerator(ReportGenerator):
                     }
                 )
 
-            attendance_data = self.get_attendance(
-                report.student, report.exam_session)
-            final_times_opened = attendance_data["times_opened"] or report.times_opened or 0
-            final_times_present = attendance_data["times_present"] or report.times_present or 0
+            attendance = self.resolve_attendance(
+                report.student, report.exam_session,
+                report.times_opened, report.times_present)
 
             total_students = self.count_students_in_class(
                 report.student, report.exam_session) or report.total_students or 0
@@ -1174,13 +1211,7 @@ class JuniorSecondaryReportGenerator(ReportGenerator):
                 },
                 "grade_scale": self.build_grade_scale(subject_results),
                 "show_subject_min_max": self.get_show_subject_min_max(report.student),
-                "attendance": {
-                    "times_opened": final_times_opened,
-                    "times_present": final_times_present,
-                    "times_present_in": attendance_data["times_present_in"],
-                    "times_present_out": attendance_data["times_present_out"],
-                    "times_absent": self.compute_times_absent(final_times_opened, final_times_present),
-                },
+                "attendance": attendance,
                 "next_term_begins": self.get_next_term_begins(report),
                 "remarks": {
                     "class_teacher": report.class_teacher_remark or "",
@@ -1300,16 +1331,18 @@ class PrimaryReportGenerator(ReportGenerator):
             )
 
             # Refresh metrics if stale
-            if not float(report.average_score or 0):
+            if report.status == "DRAFT" or not float(report.average_score or 0):
                 report.calculate_metrics()
                 report.refresh_from_db()
 
             subjects_data = []
             min_max_map = self.get_subject_min_max_map(
-                PrimaryResult, report.exam_session, report.student.student_class, report.student
+                PrimaryResult, report.exam_session, report.student.student_class, report.student,
+                statuses=report.counted_result_statuses(),
             )
             position_map = self.get_subject_position_map(
-                PrimaryResult, report.exam_session, report.student, report.student.student_class
+                PrimaryResult, report.exam_session, report.student, report.student.student_class,
+                statuses=report.counted_result_statuses(),
             )
             for result in subject_results:
                 component_breakdown = _build_component_breakdown(result)
@@ -1343,10 +1376,9 @@ class PrimaryReportGenerator(ReportGenerator):
                 report.student, report.exam_session
             )
 
-            attendance_data = self.get_attendance(
-                report.student, report.exam_session)
-            final_times_opened = attendance_data["times_opened"] or report.times_opened or 0
-            final_times_present = attendance_data["times_present"] or report.times_present or 0
+            attendance = self.resolve_attendance(
+                report.student, report.exam_session,
+                report.times_opened, report.times_present)
 
             class_position = self.compute_class_position(
                 report, PrimaryResult, PrimaryTermReport
@@ -1393,13 +1425,7 @@ class PrimaryReportGenerator(ReportGenerator):
                 },
                 "show_subject_min_max": self.get_show_subject_min_max(report.student),
                 "grade_scale": self.build_grade_scale(subject_results),
-                "attendance": {
-                    "times_opened": final_times_opened,
-                    "times_present": final_times_present,
-                    "times_present_in": attendance_data["times_present_in"],
-                    "times_present_out": attendance_data["times_present_out"],
-                    "times_absent": self.compute_times_absent(final_times_opened, final_times_present),
-                },
+                "attendance": attendance,
                 "next_term_begins": self.get_next_term_begins(report),
                 "remarks": {
                     "class_teacher": report.class_teacher_remark or "",
@@ -1513,13 +1539,14 @@ class NurseryReportGenerator(ReportGenerator):
             logger.debug(f"_overall_grade fallback: {e}")
         return "N/A"
 
-    def _build_standard_subjects_data(self, subject_results, exam_session, student, student_class):
+    def _build_standard_subjects_data(self, subject_results, exam_session, student, student_class,
+                                      statuses=("APPROVED", "PUBLISHED")):
         subjects_data = []
         min_max_map = self.get_subject_min_max_map(
-            NurseryResult, exam_session, student_class, student
+            NurseryResult, exam_session, student_class, student, statuses=statuses
         )
         position_map = self.get_subject_position_map(
-            NurseryResult, exam_session, student, student_class
+            NurseryResult, exam_session, student, student_class, statuses=statuses
         )
         for result in subject_results:
             component_breakdown = _build_component_breakdown(result)
@@ -1622,10 +1649,9 @@ class NurseryReportGenerator(ReportGenerator):
             classroom_info = self.get_classroom_context(
                 report.student, exam_session=report.exam_session
             )
-            attendance_data = self.get_attendance(
-                report.student, report.exam_session)
-            final_times_opened = attendance_data["times_opened"] or report.times_school_opened or 0
-            final_times_present = attendance_data["times_present"] or report.times_student_present or 0
+            attendance = self.resolve_attendance(
+                report.student, report.exam_session,
+                report.times_school_opened, report.times_student_present)
 
             # ── Shared context pieces (identical for both styles) ──────────
             base_context = {
@@ -1664,7 +1690,8 @@ class NurseryReportGenerator(ReportGenerator):
 
             if style == "STANDARD":
                 subjects_data = self._build_standard_subjects_data(
-                    subject_results, report.exam_session, report.student, report.student.student_class
+                    subject_results, report.exam_session, report.student, report.student.student_class,
+                    statuses=report.counted_result_statuses(),
                 )
                 summary_calc = self._compute_standard_summary(
                     report, subject_results)
@@ -1684,13 +1711,7 @@ class NurseryReportGenerator(ReportGenerator):
                     },
                     "show_subject_min_max": self.get_show_subject_min_max(report.student),
                     "grade_scale": self.build_grade_scale(subject_results),
-                    "attendance": {
-                        "times_opened": final_times_opened,
-                        "times_present": final_times_present,
-                        "times_present_in": attendance_data["times_present_in"],
-                        "times_present_out": attendance_data["times_present_out"],
-                        "times_absent": self.compute_times_absent(final_times_opened, final_times_present),
-                    },
+                    "attendance": attendance,
                 }
                 template = self.get_template("term", style="STANDARD")
             else:
@@ -1723,12 +1744,7 @@ class NurseryReportGenerator(ReportGenerator):
                         "position": self.format_grade_suffix(report.class_position),
                         "total_students": report.total_students_in_class or 0,
                     },
-                    "attendance": {
-                        "times_opened": attendance_data["times_opened"] or report.times_school_opened or 0,
-                        "times_present": attendance_data["times_present"] or report.times_student_present or 0,
-                        "times_present_in": attendance_data["times_present_in"],
-                        "times_present_out": attendance_data["times_present_out"],
-                    },
+                    "attendance": attendance,
                 }
                 template = self.get_template("term", style="DEVELOPMENTAL")
 

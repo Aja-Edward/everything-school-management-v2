@@ -1153,6 +1153,61 @@ class ComponentScore(TenantMixin, models.Model):
         super().save(*args, **kwargs)
 
 
+# ComponentScore FK name → the education level whose components it holds.
+_LEVEL_BY_RESULT_FK = {
+    "senior_result": "SENIOR_SECONDARY",
+    "junior_result": "JUNIOR_SECONDARY",
+    "primary_result": "PRIMARY",
+    "nursery_result": "NURSERY",
+}
+
+
+def fill_missing_component_scores(result_model, result_ids):
+    """
+    Give every result in `result_ids` a score of 0 for each active component
+    of its level that has none yet, so a component a teacher left blank
+    prints as 0 instead of an empty column that shifts the report's columns.
+
+    Scores already recorded are left alone, so the teacher can still come
+    back and enter the real mark. Totals do not change for the levels that
+    sum component scores; a Nursery result's max marks then count the
+    blank component too, as they would had the teacher typed 0.
+
+    Returns how many rows were created.
+    """
+    fk = getattr(result_model, "RESULT_FK_NAME", "")
+    level = _LEVEL_BY_RESULT_FK.get(fk)
+    ids = list(result_ids)
+    if not level or not ids:
+        return 0
+
+    rows = list(result_model.objects.filter(pk__in=ids).values_list("pk", "tenant_id"))
+    tenant_ids = {tenant_id for _, tenant_id in rows}
+    components_by_tenant = {}
+    for component_id, tenant_id in (
+        AssessmentComponent.objects.filter(tenant_id__in=tenant_ids, is_active=True)
+        .filter(Q(education_level__level_type=level) | Q(education_level__code=level.lower()))
+        .values_list("id", "tenant_id")
+    ):
+        components_by_tenant.setdefault(tenant_id, []).append(component_id)
+
+    existing = set(
+        ComponentScore.objects.filter(**{f"{fk}_id__in": ids}).values_list(
+            f"{fk}_id", "component_id")
+    )
+    missing = [
+        ComponentScore(tenant_id=tenant_id, component_id=component_id,
+                       score=Decimal(0), **{f"{fk}_id": pk})
+        for pk, tenant_id in rows
+        for component_id in components_by_tenant.get(tenant_id, ())
+        if (pk, component_id) not in existing
+    ]
+    if missing:
+        # ignore_conflicts: a score saved by a concurrent request wins.
+        ComponentScore.objects.bulk_create(missing, ignore_conflicts=True, batch_size=500)
+    return len(missing)
+
+
 # ============================================================
 # BASE RESULT
 # ============================================================
@@ -1337,6 +1392,29 @@ class BaseResult(models.Model):
                 published_by=user,
                 published_date=now,
                 updated_at=now,
+            )
+
+    @classmethod
+    def bulk_unpublish(cls, queryset, user):
+        """
+        Send APPROVED and PUBLISHED results in *queryset* back to DRAFT in a
+        single UPDATE, so the teacher can correct or delete them again.
+        Only admin roles may call this.
+        """
+        if not _is_results_admin(user):
+            raise PermissionDenied(
+                "Only admin-level users can return results to draft.")
+        queryset = _limit_to_admin_levels(queryset, user)
+        with transaction.atomic():
+            return queryset.filter(status__in=("APPROVED", "PUBLISHED")).update(
+                status="DRAFT",
+                approved_by=None,
+                approved_date=None,
+                published_by=None,
+                published_date=None,
+                # Positions rank approved results only; a draft keeps none.
+                subject_position=None,
+                updated_at=timezone.now(),
             )
 
     @classmethod
@@ -1680,6 +1758,41 @@ class BaseTermReport(models.Model):
             )
 
     @classmethod
+    def bulk_unpublish(cls, queryset, user):
+        """
+        Send APPROVED and PUBLISHED reports in *queryset* back to DRAFT in a
+        single UPDATE. Callers send the reports' subject results back too.
+        """
+        if not _is_results_admin(user):
+            raise PermissionDenied(
+                "Only admin-level users can return reports to draft.")
+        queryset = _limit_to_admin_levels(queryset, user)
+        with transaction.atomic():
+            return queryset.filter(status__in=("APPROVED", "PUBLISHED")).update(
+                status="DRAFT",
+                is_published=False,
+                approved_by=None,
+                approved_date=None,
+                published_by=None,
+                published_date=None,
+                class_position=None,
+                updated_at=timezone.now(),
+            )
+
+    def counted_result_statuses(self):
+        """
+        Which subject results this report's totals, average and positions
+        count. A draft report counts every score recorded so far, so the
+        preview a school prints while teachers are still recording matches
+        the subject table on it. An approved or published report counts only
+        approved and published results, so a later draft cannot change what
+        parents were shown.
+        """
+        if self.status == "DRAFT":
+            return ("DRAFT", "APPROVED", "PUBLISHED")
+        return ("APPROVED", "PUBLISHED")
+
+    @classmethod
     def bulk_delete(cls, queryset, user):
         """
         Admin roles → delete any status.
@@ -1828,9 +1941,9 @@ class TermReportFields(PhysicalDevelopmentFields, models.Model):
         Fetches grading system in one query via select_related on the
         first subject result — avoids the original per-call query.
         """
-        agg = self.subject_results.filter(
-            status__in=("APPROVED", "PUBLISHED")
-        ).aggregate(
+        counted = self.subject_results.filter(
+            status__in=self.counted_result_statuses())
+        agg = counted.aggregate(
             total=Sum("total_score"),
             count=Count("id"),
             avg_pct=Avg("percentage"),
@@ -1840,13 +1953,19 @@ class TermReportFields(PhysicalDevelopmentFields, models.Model):
             self.average_score = agg["avg_pct"] or 0
             # Resolve grade using the first result's grading system.
             first = (
-                self.subject_results.select_related("grading_system")
+                counted.select_related("grading_system")
                 .only("grading_system")
                 .first()
             )
             gs = first.grading_system if first else None
             self.overall_grade = self._grade_for_percentage(
                 self.average_score, gs)
+        else:
+            # Every counted result was deleted or sent back: clear the old
+            # figures rather than keep printing them.
+            self.total_score = 0
+            self.average_score = 0
+            self.overall_grade = ""
 
         self.save(
             update_fields=[
@@ -1866,25 +1985,16 @@ class TermReportFields(PhysicalDevelopmentFields, models.Model):
         """
         from django.db.models import OuterRef, Subquery
 
-        # Aggregate per report in one query.
+        # Aggregate per report in one query. Same rule as
+        # counted_result_statuses(): a draft report counts every result.
+        counted = Q(subject_results__status__in=("APPROVED", "PUBLISHED")) | Q(
+            status="DRAFT")
         agg_qs = (
             cls.objects.filter(pk__in=queryset)
             .annotate(
-                _total=Sum(
-                    "subject_results__total_score",
-                    filter=Q(subject_results__status__in=(
-                        "APPROVED", "PUBLISHED")),
-                ),
-                _avg=Avg(
-                    "subject_results__percentage",
-                    filter=Q(subject_results__status__in=(
-                        "APPROVED", "PUBLISHED")),
-                ),
-                _count=Count(
-                    "subject_results__id",
-                    filter=Q(subject_results__status__in=(
-                        "APPROVED", "PUBLISHED")),
-                ),
+                _total=Sum("subject_results__total_score", filter=counted),
+                _avg=Avg("subject_results__percentage", filter=counted),
+                _count=Count("subject_results__id", filter=counted),
             )
             .values("pk", "_total", "_avg", "_count")
         )
@@ -1892,12 +2002,14 @@ class TermReportFields(PhysicalDevelopmentFields, models.Model):
 
         ResultModel = cls._meta.get_field("subject_results").related_model
 
-        # First (approved/published) subject result's grading system per
-        # report — same "sample one" convention calculate_metrics() uses,
-        # just done in bulk instead of one query per report.
+        # First counted subject result's grading system per report — same
+        # "sample one" convention calculate_metrics() uses, just done in
+        # bulk instead of one query per report.
         gs_rows = (
-            ResultModel.objects.filter(
-                term_report__in=queryset, status__in=("APPROVED", "PUBLISHED")
+            ResultModel.objects.filter(term_report__in=queryset)
+            .filter(
+                Q(status__in=("APPROVED", "PUBLISHED"))
+                | Q(term_report__status="DRAFT")
             )
             .order_by("term_report_id", "id")
             .values("term_report_id", "grading_system_id")
@@ -1929,6 +2041,10 @@ class TermReportFields(PhysicalDevelopmentFields, models.Model):
                 gs = gs_map.get(gs_id) if gs_id else None
                 r.overall_grade = r._grade_for_percentage(
                     r.average_score, gs)
+            else:
+                r.total_score = 0
+                r.average_score = 0
+                r.overall_grade = ""
 
         cls.objects.bulk_update(
             reports,
@@ -2830,7 +2946,7 @@ class NurseryTermReport(TenantMixin, BaseTermReport, PhysicalDevelopmentFields, 
         agg = NurseryResult.objects.filter(
             student=self.student,
             exam_session=self.exam_session,
-            status__in=("APPROVED", "PUBLISHED"),
+            status__in=self.counted_result_statuses(),
         ).aggregate(
             total_max=Sum("max_marks_obtainable"),
             total_obtained=Sum("mark_obtained"),
