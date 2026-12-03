@@ -10,6 +10,7 @@ from .views import (
     AcademicCalendarViewSet,
     EducationLevelViewSet,
     TermTypeViewSet,
+    SchoolClosureViewSet,
 )
 
 router = DefaultRouter()
@@ -22,6 +23,7 @@ router.register(
     r"subject-allocations", SubjectAllocationViewSet, basename="subject-allocation"
 )
 router.register(r"curricula", CurriculumViewSet, basename="curriculum")
+router.register(r"closures", SchoolClosureViewSet, basename="closure")
 router.register(r"calendar", AcademicCalendarViewSet, basename="calendar")
 
 urlpatterns = [

@@ -302,6 +302,7 @@ class TenantSettingsSerializer(serializers.ModelSerializer):
             "minimum_attendance_percentage",
             "enable_attendance_tracking",
             "allow_late_arrival",
+            "attendance_registers_per_day",
             # Curriculum
             "enable_cross_cutting_subjects",
             "enable_subject_prerequisites",

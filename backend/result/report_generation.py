@@ -296,34 +296,42 @@ class ReportGenerator:
 
     # A pupil marked Late was in school: they count as present.
     PRESENT_STATUSES = ("P", "L")
+    # An afternoon marked Absent or Excused after a morning present: the
+    # pupil left before school closed.
+    LEFT_EARLY_STATUSES = ("A", "E")
 
     def get_attendance(self, student, exam_session):
         """
-        Attendance from the register, counted in sessions (a morning and an
-        afternoon register each day):
+        Attendance from the school calendar and the register.
 
-        times_opened       — registers the pupil's class took this term, up
-                             to today: each date and session on which any
-                             pupil of their section was marked (present,
-                             late, absent or excused) while the pupil was in
-                             that section. Holidays, mid-term break, days
-                             still to come and registers never taken are not
-                             counted.
+        times_opened       — school days from the start of term (or the
+                             pupil's admission, if later) to today or the end
+                             of term: weekdays, less the mid-term break,
+                             public holidays and other holidays the school
+                             put on its calendar (nothing is taken off when
+                             it set none). Multiplied by 2 when the school
+                             counts a morning and an afternoon register
+                             (TenantSettings.attendance_registers_per_day).
+        times_present_in   — those days the pupil was marked present or late
+                             at the morning register, or tapped in at the
+                             gate. The morning decides whether a pupil came.
+        times_present_out  — twice-a-day schools only: mornings present on
+                             which the pupil did not leave early (afternoon
+                             marked absent or excused, or tapped out at the
+                             gate before dismissal). 0 for once-a-day schools.
         times_present      — times_present_in + times_present_out.
-        times_present_in   — mornings marked present or late.
-        times_present_out  — afternoons marked present or late.
-
-        It used to count every weekday of the whole term, twice, so a pupil
-        marked present at every register could not reach 100%: Kebi printed
-        57% for a child present at all 83 registers his class took, against
-        146 "opened" -- including 18 sessions after the report was printed.
+        uses_register      — whether the pupil or their section has any mark
+                             this term; if not, the report falls back to the
+                             figures typed on it (see resolve_attendance).
         """
         empty = {
             "times_opened": 0, "times_present": 0,
             "times_present_in": 0, "times_present_out": 0,
+            "uses_register": False,
         }
         try:
-            from attendance.models import Attendance, AttendanceSession
+            from academics.closures import school_days
+            from attendance.models import Attendance, AttendanceSession, AttendanceSettings
 
             term = getattr(exam_session, "term", None)
             if term and term.start_date and term.end_date:
@@ -333,52 +341,59 @@ class ReportGenerator:
             else:
                 return empty
             end = min(end, timezone.localdate())
+            admitted = getattr(student, "admission_date", None)
+            if admitted and admitted > start:
+                start = admitted
+            if start > end:
+                return empty
+
+            tenant_id = student.tenant_id
+            per_day = (
+                TenantSettings.objects.filter(tenant_id=tenant_id)
+                .values_list("attendance_registers_per_day", flat=True).first()
+            ) or 2
+            dismissal = (
+                AttendanceSettings.objects.filter(tenant_id=tenant_id)
+                .values_list("dismissal_after", flat=True).first()
+            ) or AttendanceSettings._meta.get_field("dismissal_after").default
 
             mine = list(
                 Attendance.objects.filter(
-                    tenant_id=student.tenant_id, student=student,
+                    tenant_id=tenant_id, student=student, date__range=(start, end),
+                ).values("date", "session", "status", "time_out")
+            )
+            section_id = getattr(student, "section_id", None)
+            uses_register = bool(mine) or bool(
+                section_id and Attendance.objects.filter(
+                    tenant_id=tenant_id, section_id=section_id,
                     date__range=(start, end),
-                ).values("date", "session", "status", "section_id")
+                ).exists()
             )
-            # Each section's registers over the time the pupil was in it:
-            # from their first mark there to their last, and for their
-            # current section on to today, so a later absence still counts.
-            # Registers taken before the pupil joined a section, or after
-            # they left it (Kebi had a pupil marked in Gold for two weeks
-            # before Ruby), are not counted against them.
-            spans = {}
-            for r in mine:
-                first, last = spans.get(r["section_id"], (r["date"], r["date"]))
-                spans[r["section_id"]] = (min(first, r["date"]), max(last, r["date"]))
-            current = getattr(student, "section_id", None)
-            if current:
-                if current in spans:
-                    first = spans[current][0]
-                else:
-                    first = min((r["date"] for r in mine), default=start)
-                spans[current] = (first, end)
-            if not spans:
-                return empty
 
-            in_span = Q()
-            for section_id, (first, last) in spans.items():
-                in_span |= Q(section_id=section_id, date__range=(first, last))
-            times_opened = (
-                Attendance.objects.filter(in_span, tenant_id=student.tenant_id)
-                .values("date", "session").distinct().count()
-            )
-            present = {
-                (r["date"], r["session"])
-                for r in mine if r["status"] in self.PRESENT_STATUSES
+            days = set(school_days(tenant_id, start, end))
+            came = {
+                r["date"] for r in mine
+                if r["date"] in days
+                and r["session"] == AttendanceSession.MORNING
+                and r["status"] in self.PRESENT_STATUSES
             }
-            times_present_in = sum(1 for _, s in present if s == AttendanceSession.MORNING)
-            times_present_out = sum(1 for _, s in present if s == AttendanceSession.AFTERNOON)
+            times_present_in = len(came)
+            times_present_out = 0
+            if per_day == 2:
+                left_early = {
+                    r["date"] for r in mine
+                    if (r["session"] == AttendanceSession.AFTERNOON
+                        and r["status"] in self.LEFT_EARLY_STATUSES)
+                    or (r["time_out"] and r["time_out"] < dismissal)
+                }
+                times_present_out = len(came - left_early)
 
             return {
-                "times_opened": times_opened,
+                "times_opened": len(days) * per_day,
                 "times_present": times_present_in + times_present_out,
                 "times_present_in": times_present_in,
                 "times_present_out": times_present_out,
+                "uses_register": uses_register,
             }
         except Exception as e:
             logger.exception(
@@ -746,20 +761,19 @@ class ReportGenerator:
         """
         Times opened / present / absent for the report, both from one source.
 
-        From the attendance register when the pupil's class took any this
-        term: registers taken and registers the pupil was present at (see
-        get_attendance). Otherwise from the figures the teacher typed on the
-        report. Mixing them printed a count of sessions opened (e.g. 130)
-        against days present typed by hand (e.g. 60), so the pupil looked
-        absent half the term.
+        From the school calendar and register when the pupil or their class
+        has any mark this term (see get_attendance). Otherwise from the
+        figures the teacher typed on the report. Mixing them printed a count
+        of sessions opened (e.g. 130) against days present typed by hand
+        (e.g. 60), so the pupil looked absent half the term.
         """
         data = self.get_attendance(student, exam_session)
-        if data["times_opened"]:
+        if data["uses_register"]:
             opened, present = data["times_opened"], data["times_present"]
         elif manual_opened or manual_present:
             opened, present = manual_opened or 0, manual_present or 0
         else:
-            opened, present = data["times_opened"], 0
+            opened, present = 0, 0
         return {
             "times_opened": opened,
             "times_present": present,

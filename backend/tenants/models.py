@@ -991,6 +991,15 @@ class TenantSettings(models.Model):
     minimum_attendance_percentage = models.PositiveIntegerField(default=75)
     enable_attendance_tracking = models.BooleanField(default=True)
     allow_late_arrival = models.BooleanField(default=True)
+    # Registers a day the report counts "Times School Opened" in: 2 when the
+    # school marks a morning and an afternoon register (opened = school days
+    # x 2), 1 when the day counts once. Presence is always the morning
+    # register or gate tap; the afternoon only catches pupils who left early.
+    attendance_registers_per_day = models.PositiveSmallIntegerField(
+        choices=[(1, "Once a day"), (2, "Twice a day (morning and afternoon)")],
+        default=2,
+        help_text="Count each school day once, or twice on the report card",
+    )
 
     # Curriculum
     enable_cross_cutting_subjects = models.BooleanField(default=True)
