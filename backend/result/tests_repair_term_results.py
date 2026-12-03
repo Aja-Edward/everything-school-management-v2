@@ -112,10 +112,24 @@ class RepairTermResultsTest(ranking.SectionRankingTest):
     def test_a_dry_run_changes_nothing(self):
         self.kebi_shape()
         counts = lambda: (PrimaryResult.objects.count(), PrimaryTermReport.objects.count(),
-                          JuniorSecondaryTermReport.objects.count())
+                          JuniorSecondaryTermReport.objects.count(), StudentResult.objects.count())
         before = counts()
 
         out = self.run_repair()
 
         self.assertIn("Dry run", out)
         self.assertEqual(counts(), before)
+        # It still says what --apply would do.
+        self.assertIn("would delete the 1 duplicated", out)
+        self.assertIn("KEPT 1", out)
+        # Ade's Primary report would be emptied, and Chidi's JSS one already is.
+        self.assertIn("would remove 1 empty term report(s)", out)
+
+    def test_apply_can_be_run_again(self):
+        self.kebi_shape()
+        self.run_repair("--apply")
+
+        out = self.run_repair("--apply")
+
+        self.assertIn("deleted the 0 duplicated", out)
+        self.assertTrue(PrimaryResult.objects.filter(student=self.pupils["bisi"]).exists())
