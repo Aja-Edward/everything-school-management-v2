@@ -1209,6 +1209,105 @@ def fill_missing_component_scores(result_model, result_ids, dry_run=False):
 
 
 # ============================================================
+# STUDENTRESULT COPIES
+# ============================================================
+#
+# StudentResult keeps one row per pupil, subject and exam session for the
+# dashboards and the parent page (result/family_access.py shows parents the
+# PUBLISHED ones). It copies the approved and published level results.
+# Saving one result keeps its copy in step (result/signals.py); updates made
+# with queryset.update() or bulk_update() -- bulk approve, publish, return to
+# draft, recalculated scores -- go through ResultQuerySet.update() below.
+
+_MIRRORED_STATUSES = ("APPROVED", "PUBLISHED")
+# Level-result fields a StudentResult copy depends on.
+_MIRRORED_FIELDS = frozenset({
+    "status", "total_score", "ca_total", "grade", "grade_point", "is_passed",
+    "grading_system", "grading_system_id", "mark_obtained", "max_marks_obtainable",
+})
+_STUDENT_RESULT_KEY = ("tenant_id", "student_id", "subject_id", "exam_session_id")
+
+
+def _student_result_copy(result):
+    """An unsaved StudentResult with the figures StudentResult.save() would give."""
+    ca = Decimal(result.ca_total or 0)
+    exam = max(Decimal(result.total_score or 0) - ca, Decimal(0))
+    total = ca + exam
+    max_score = Decimal(result.grading_system.max_score or 100)
+    return StudentResult(
+        tenant_id=result.tenant_id, student_id=result.student_id,
+        subject_id=result.subject_id, exam_session_id=result.exam_session_id,
+        grading_system_id=result.grading_system_id,
+        ca_score=ca, exam_score=exam, total_score=total,
+        percentage=(total / max_score * 100) if max_score > 0 else 0,
+        grade=result.grade or "", grade_point=result.grade_point,
+        is_passed=result.is_passed, status=result.status,
+    )
+
+
+def sync_student_results(result_model, result_ids):
+    """
+    Bring the StudentResult copies of these level results in line: approved
+    and published ones are created or refreshed; for the rest the copy is
+    removed, unless the pupil has that subject approved under another level.
+
+    A few queries for any number of results. Returns (refreshed, removed).
+    """
+    ids = list(result_ids)
+    if not ids:
+        return 0, 0
+    copies, unapproved = [], set()
+    for r in result_model.objects.filter(pk__in=ids).select_related("grading_system"):
+        if r.status in _MIRRORED_STATUSES:
+            if r.grading_system_id:
+                copies.append(_student_result_copy(r))
+        else:
+            unapproved.add(tuple(getattr(r, f) for f in _STUDENT_RESULT_KEY))
+
+    if copies:
+        StudentResult.objects.bulk_create(
+            copies, batch_size=500, update_conflicts=True,
+            unique_fields=["tenant", "student", "subject", "exam_session"],
+            update_fields=["grading_system", "ca_score", "exam_score", "total_score",
+                           "percentage", "grade", "grade_point", "is_passed",
+                           "status", "updated_at"],
+        )
+
+    removed = 0
+    if unapproved:
+        near = dict(
+            student_id__in={k[1] for k in unapproved},
+            subject_id__in={k[2] for k in unapproved},
+            exam_session_id__in={k[3] for k in unapproved},
+        )
+        for model in (SeniorSecondaryResult, JuniorSecondaryResult, PrimaryResult, NurseryResult):
+            unapproved -= set(model.objects.filter(
+                status__in=_MIRRORED_STATUSES, **near).values_list(*_STUDENT_RESULT_KEY))
+        stale = [
+            pk for pk, *key in StudentResult.objects.filter(**near).values_list(
+                "pk", *_STUDENT_RESULT_KEY)
+            if tuple(key) in unapproved
+        ]
+        if stale:
+            removed, _ = StudentResult.objects.filter(pk__in=stale).delete()
+    return len(copies), removed
+
+
+class ResultQuerySet(models.QuerySet):
+    """Keeps StudentResult copies in step with update() and bulk_update()."""
+
+    def update(self, **kwargs):
+        if not _MIRRORED_FIELDS.intersection(kwargs):
+            return super().update(**kwargs)
+        # Which rows, before the update can move them out of the filter.
+        ids = list(self.values_list("pk", flat=True))
+        with transaction.atomic():
+            count = super().update(**kwargs)
+            sync_student_results(self.model, ids)
+        return count
+
+
+# ============================================================
 # BASE RESULT
 # ============================================================
 
@@ -1229,6 +1328,8 @@ class BaseResult(models.Model):
 
     # Subclasses set this to their ComponentScore FK name, e.g. "senior_result"
     RESULT_FK_NAME: str = ""
+
+    objects = ResultQuerySet.as_manager()
 
     total_score = models.DecimalField(
         max_digits=7, decimal_places=2, default=0)
