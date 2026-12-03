@@ -153,6 +153,25 @@ class ReportAttendanceTest(ranking.SectionRankingTest):
         # 6 mornings in, each counted twice (no early leaving): 12 of 20.
         self.assertEqual(self.attendance("ade"), (20, 12, 8))
 
+    def test_afternoon_counts_when_the_class_took_no_morning_register(self):
+        # Mon 7 and Tue 8 Sep: Gold took only an afternoon register.
+        for day in WEEKDAYS[:2]:
+            self.mark("ade", day, "afternoon")
+            self.mark("bisi", day, "afternoon")
+        for day in WEEKDAYS[2:]:
+            self.mark("ade", day)
+            self.mark("ade", day, "afternoon")
+
+        self.assertEqual(self.attendance("ade"), (20, 20, 0))
+
+    def test_afternoon_does_not_count_when_the_morning_register_was_taken(self):
+        # Gold took the morning register on 7 Sep without Ade (gate school),
+        # and he was marked in the afternoon only.
+        self.mark("bisi", WEEKDAYS[0])
+        self.mark("ade", WEEKDAYS[0], "afternoon")
+
+        self.assertEqual(self.attendance("ade"), (20, 0, 20))
+
     # ── The afternoon: who left early ────────────────────────────────────────
 
     def test_absent_in_the_afternoon_means_left_early(self):
