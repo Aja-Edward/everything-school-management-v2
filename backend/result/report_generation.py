@@ -316,9 +316,13 @@ class ReportGenerator:
                              at the morning register, or tapped in at the
                              gate. The morning decides whether a pupil came.
         times_present_out  — twice-a-day schools only: mornings present on
-                             which the pupil did not leave early (afternoon
-                             marked absent or excused, or tapped out at the
-                             gate before dismissal). 0 for once-a-day schools.
+                             which the pupil did not leave early: afternoon
+                             marked absent or excused, or their last gate tap
+                             of the day an exit before dismissal. The time out
+                             on a register row is not used: the teacher's page
+                             fills in 12:30 on every morning, which read as
+                             leaving early and cost Saad 33 afternoons. 0 for
+                             once-a-day schools.
         times_present      — times_present_in + times_present_out.
         uses_register      — whether the pupil or their section has any mark
                              this term; if not, the report falls back to the
@@ -331,7 +335,9 @@ class ReportGenerator:
         }
         try:
             from academics.closures import school_days
-            from attendance.models import Attendance, AttendanceSession, AttendanceSettings
+            from attendance.models import (
+                Attendance, AttendanceSession, AttendanceSettings, GateScan, ScanDirection,
+            )
 
             term = getattr(exam_session, "term", None)
             if term and term.start_date and term.end_date:
@@ -352,15 +358,15 @@ class ReportGenerator:
                 TenantSettings.objects.filter(tenant_id=tenant_id)
                 .values_list("attendance_registers_per_day", flat=True).first()
             ) or 2
-            dismissal = (
-                AttendanceSettings.objects.filter(tenant_id=tenant_id)
-                .values_list("dismissal_after", flat=True).first()
-            ) or AttendanceSettings._meta.get_field("dismissal_after").default
+            gate = (
+                AttendanceSettings.objects.filter(tenant_id=tenant_id).first()
+                or AttendanceSettings(tenant_id=tenant_id)
+            )
 
             mine = list(
                 Attendance.objects.filter(
                     tenant_id=tenant_id, student=student, date__range=(start, end),
-                ).values("date", "session", "status", "time_out")
+                ).values("date", "session", "status")
             )
             section_id = getattr(student, "section_id", None)
             uses_register = bool(mine) or bool(
@@ -382,10 +388,25 @@ class ReportGenerator:
             if per_day == 2:
                 left_early = {
                     r["date"] for r in mine
-                    if (r["session"] == AttendanceSession.AFTERNOON
-                        and r["status"] in self.LEFT_EARLY_STATUSES)
-                    or (r["time_out"] and r["time_out"] < dismissal)
+                    if r["session"] == AttendanceSession.AFTERNOON
+                    and r["status"] in self.LEFT_EARLY_STATUSES
                 }
+                # The last gate tap of each day: an exit before dismissal.
+                last_tap = {}
+                for tap in (
+                    GateScan.objects.filter(
+                        tenant_id=tenant_id, student=student, is_duplicate=False,
+                        attendance__date__in=came,
+                    ).order_by("scanned_at").values("attendance__date", "direction", "scanned_at")
+                ):
+                    last_tap[tap["attendance__date"]] = tap
+                if last_tap:
+                    tz = gate.tzinfo
+                    left_early |= {
+                        day for day, tap in last_tap.items()
+                        if tap["direction"] == ScanDirection.OUT
+                        and tap["scanned_at"].astimezone(tz).time() < gate.dismissal_after
+                    }
                 times_present_out = len(came - left_early)
 
             return {
