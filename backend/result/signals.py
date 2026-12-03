@@ -115,6 +115,21 @@ def _sync_to_student_result(instance):
         logger.error("_sync_to_student_result failed: %s", exc, exc_info=True)
 
 
+def _drop_student_result_copy(instance):
+    """
+    A result saved as a draft (sent back for correction) must not keep a
+    StudentResult copy, or parents and dashboards still show it. Most draft
+    saves never had one, so that costs a single exists() query.
+    """
+    from result.models import StudentResult, sync_student_results
+
+    if StudentResult.objects.filter(
+        tenant_id=instance.tenant_id, student_id=instance.student_id,
+        subject_id=instance.subject_id, exam_session_id=instance.exam_session_id,
+    ).exists():
+        sync_student_results(type(instance), [instance.pk])
+
+
 def _delete_from_student_result(instance):
     """
     Remove the corresponding StudentResult when a grade-level result is deleted.
@@ -171,6 +186,7 @@ def handle_senior_secondary_result_save(sender, instance, created, **kwargs):
     if getattr(instance, "_skip_signals", False):
         return
     if instance.status not in ("APPROVED", "PUBLISHED"):
+        _drop_student_result_copy(instance)
         return
 
     _ensure_term_report(
@@ -251,6 +267,7 @@ def handle_junior_secondary_result_save(sender, instance, created, **kwargs):
     if getattr(instance, "_skip_signals", False):
         return
     if instance.status not in ("APPROVED", "PUBLISHED"):
+        _drop_student_result_copy(instance)
         return
 
     _ensure_term_report(
@@ -322,6 +339,7 @@ def handle_primary_result_save(sender, instance, created, **kwargs):
     if getattr(instance, "_skip_signals", False):
         return
     if instance.status not in ("APPROVED", "PUBLISHED"):
+        _drop_student_result_copy(instance)
         return
 
     _ensure_term_report(
@@ -401,6 +419,7 @@ def handle_nursery_result_save(sender, instance, created, **kwargs):
     if getattr(instance, "_skip_signals", False):
         return
     if instance.status not in ("APPROVED", "PUBLISHED"):
+        _drop_student_result_copy(instance)
         return
 
     # Capture primitive values before the closure — never capture ORM
