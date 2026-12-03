@@ -1571,13 +1571,29 @@ class BaseResult(models.Model):
             for e in entries
         ]
         with transaction.atomic():
-            ComponentScore.objects.bulk_create(
-                cs_rows,
-                update_conflicts=True,
-                update_fields=["score"],
-                unique_fields=[result_fk_field.replace(
-                    "_id", ""), "component"],
-            )
+            # Update the scores already recorded, insert the rest. Not
+            # bulk_create(update_conflicts=True): the (result, component)
+            # unique constraints are partial indexes, which Postgres can't
+            # match to a plain ON CONFLICT (result, component).
+            existing = {
+                (getattr(cs, result_fk_field), cs.component_id): cs
+                for cs in ComponentScore.objects.filter(**{
+                    f"{result_fk_field}__in": {e["result_id"] for e in entries},
+                    "component_id__in": {e["component_id"] for e in entries},
+                })
+            }
+            to_update, to_create = [], []
+            for row in cs_rows:
+                key = (getattr(row, result_fk_field), row.component_id)
+                found = existing.get(key)
+                if found is not None:
+                    found.score = row.score
+                    to_update.append(found)
+                else:
+                    existing[key] = row
+                    to_create.append(row)
+            ComponentScore.objects.bulk_update(to_update, ["score"], batch_size=500)
+            ComponentScore.objects.bulk_create(to_create, batch_size=500)
             # Recalculate all affected result rows.
             affected_ids = {e["result_id"] for e in entries}
             cls._bulk_recalculate_scores(
@@ -1587,48 +1603,30 @@ class BaseResult(models.Model):
     @classmethod
     def _bulk_recalculate_scores(cls, queryset):
         """
-        Mirrors calculate_scores(): if ComponentScore rows exist, sum them
-        into mark_obtained/max_marks_obtainable (component-based scoring,
-        same as every other level); otherwise leave the directly-entered
-        marks alone. Keeps NurseryTermReport.calculate_metrics() correct
-        regardless of which mode the tenant uses.
+        calculate_scores() + determine_grade() for every result in
+        *queryset*, in one aggregate query and one bulk_update: the
+        component scores' sum is the total, the CA components' sum the CA
+        total, and the percentage is out of the grading system's max score.
+        NurseryResult overrides this for its marks.
         """
-        fk_name = cls.RESULT_FK_NAME  # "nursery_result"
-        agg_qs = (
-            ComponentScore.objects.filter(**{f"{fk_name}__in": queryset})
-            .values(fk_name)
-            .annotate(total=Sum("score"), max_total=Sum("component__max_score"))
-        )
+        fk_name = cls.RESULT_FK_NAME
         agg_map = {
-            row[fk_name]: (row["total"] or Decimal(
-                0), row["max_total"] or Decimal(0))
-            for row in agg_qs
+            row[fk_name]: (row["total"] or Decimal(0), row["ca"] or Decimal(0))
+            for row in ComponentScore.objects.filter(**{f"{fk_name}__in": queryset})
+            .values(fk_name)
+            .annotate(total=Sum("score"),
+                      ca=Sum("score", filter=Q(component__contributes_to_ca=True)))
         }
-
         results = list(queryset.select_related("grading_system"))
-        updates = []
         for result in results:
-            obtained, max_total = agg_map.get(result.pk, (None, None))
-            if obtained is not None:
-                result.mark_obtained = obtained
-                result.max_marks_obtainable = max_total
-            result.ca_total = Decimal(0)
-            result.total_score = result.mark_obtained
-            result.percentage = (
-                (result.mark_obtained / result.max_marks_obtainable * 100)
-                if result.max_marks_obtainable and result.max_marks_obtainable > 0
-                else Decimal(0)
-            )
+            total, ca = agg_map.get(result.pk, (Decimal(0), Decimal(0)))
+            result.total_score = total
+            result.ca_total = ca
+            gs = result.grading_system
+            max_score = Decimal(gs.max_score) if gs and gs.max_score else Decimal(100)
+            result.percentage = total / max_score * 100 if max_score > 0 else Decimal(0)
             result.determine_grade()
-            updates.append(result)
-
-        cls.objects.bulk_update(
-            updates,
-            ["mark_obtained", "max_marks_obtainable", "total_score",
-             "ca_total", "percentage", "grade", "grade_point",
-             "is_passed", "updated_at"],
-            batch_size=200,
-        )
+        cls.objects.bulk_update(results, list(cls.SCORE_FIELDS), batch_size=200)
 
     # ── Class-level position recalculation (SQL RANK) ─────────────────────
 
@@ -3224,6 +3222,46 @@ class NurseryResult(TenantMixin, BaseResult, models.Model):
                                self.max_marks_obtainable) * 100
         else:
             self.percentage = Decimal(0)
+
+    @classmethod
+    def _bulk_recalculate_scores(cls, queryset):
+        """
+        Mirrors NurseryResult.calculate_scores(): if ComponentScore rows
+        exist, sum them into mark_obtained/max_marks_obtainable (component-
+        based scoring, same as every other level); otherwise leave the
+        directly-entered marks alone. Keeps NurseryTermReport.calculate_metrics()
+        correct regardless of which mode the tenant uses.
+        """
+        fk_name = cls.RESULT_FK_NAME  # "nursery_result"
+        agg_qs = (
+            ComponentScore.objects.filter(**{f"{fk_name}__in": queryset})
+            .values(fk_name)
+            .annotate(total=Sum("score"), max_total=Sum("component__max_score"))
+        )
+        agg_map = {
+            row[fk_name]: (row["total"] or Decimal(
+                0), row["max_total"] or Decimal(0))
+            for row in agg_qs
+        }
+
+        results = list(queryset.select_related("grading_system"))
+        updates = []
+        for result in results:
+            obtained, max_total = agg_map.get(result.pk, (None, None))
+            if obtained is not None:
+                result.mark_obtained = obtained
+                result.max_marks_obtainable = max_total
+            result.ca_total = Decimal(0)
+            result.total_score = result.mark_obtained
+            result.percentage = (
+                (result.mark_obtained / result.max_marks_obtainable * 100)
+                if result.max_marks_obtainable and result.max_marks_obtainable > 0
+                else Decimal(0)
+            )
+            result.determine_grade()
+            updates.append(result)
+
+        cls.objects.bulk_update(updates, list(cls.SCORE_FIELDS), batch_size=200)
 
     @classmethod
     def bulk_record(cls, entries, user):

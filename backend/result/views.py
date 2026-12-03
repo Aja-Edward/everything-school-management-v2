@@ -1881,7 +1881,7 @@ class BaseResultViewSetMixin:
                     raw_instances, batch_size=500
                 )
 
-                if not is_nursery and any(scores for _, scores in validated_instances):
+                if any(scores for _, scores in validated_instances):
                     # Build entries list for bulk_record: map each created result to its scores.
                     # created_results[i] corresponds to validated_instances[i].
                     entries = []
@@ -1901,13 +1901,13 @@ class BaseResultViewSetMixin:
                             ModelClass,
                             [r.pk for r, (_, scores) in zip(created_results, validated_instances) if scores],
                         )
-                elif not is_nursery:
-                    # No scores submitted; still recalculate to set zeros correctly.
+                # Results sent without scores are worked out too: zeros for
+                # the component levels, a Nursery result's directly-entered
+                # marks (whose total_score bulk_create left at 0).
+                unscored = [r.pk for r, (_, scores) in zip(created_results, validated_instances) if not scores]
+                if unscored:
                     ModelClass._bulk_recalculate_scores(
-                        ModelClass.objects.filter(
-                            pk__in=[r.pk for r in created_results]
-                        )
-                    )
+                        ModelClass.objects.filter(pk__in=unscored))
 
                 self._ensure_term_reports_exist(
                     created_results, ModelClass, education_level
