@@ -4052,13 +4052,17 @@ class UnifiedSubjectResultViewSet(TenantFilterMixin, viewsets.ViewSet):
 
         # Optional subject narrowing. Parsed strictly: a non-numeric value is
         # ignored rather than raising, matching how the other filters behave.
-        subject_f = None
-        _raw_subject = request.query_params.get("subject", "").strip()
-        if _raw_subject:
+        def int_param(name):
             try:
-                subject_f = int(_raw_subject)
+                return int(request.query_params.get(name, "").strip())
             except (TypeError, ValueError):
-                subject_f = None
+                return None
+
+        subject_f = int_param("subject")
+        # One session's term, by id: the same params the term-report lists
+        # take. term_name alone ("First") matched that term in every session.
+        session_f = int_param("exam_session__academic_session")
+        term_f = int_param("exam_session__term")
 
         levels = (
             [level_f]
@@ -4107,6 +4111,10 @@ class UnifiedSubjectResultViewSet(TenantFilterMixin, viewsets.ViewSet):
                 qs = qs.filter(
                     exam_session__academic_session__name__icontains=session_name
                 )
+            if session_f:
+                qs = qs.filter(exam_session__academic_session_id=session_f)
+            if term_f:
+                qs = qs.filter(exam_session__term_id=term_f)
             return qs
 
         # ── Phase 1: count per level ──────────────────────────────────────────

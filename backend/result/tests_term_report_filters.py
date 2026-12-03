@@ -12,7 +12,7 @@ from django.contrib.auth import get_user_model
 
 from academics.models import AcademicSession, Term, TermType
 
-from .models import ExamSession, PrimaryTermReport
+from .models import ExamSession, PrimaryResult, PrimaryTermReport
 from . import tests_section_ranking as ranking
 
 User = get_user_model()
@@ -65,3 +65,27 @@ class TermReportSessionFilterTest(ranking.SectionRankingTest):
                                     exam_session__term=self.second_term.term_id), 0)
         self.assertEqual(self.count(
             exam_session__academic_session=self.last_third.academic_session_id), 5)
+
+    def test_subject_results_take_the_same_session_and_term(self):
+        # The Subject Results tab's endpoint, with Maths this term and last
+        # session's Third Term. term_name=First alone matched every session.
+        for exam_session in (self.first_term, self.last_third):
+            for pupil in self.pupils.values():
+                PrimaryResult.objects.create(
+                    tenant=self.tenant, student=pupil, subject=self.maths,
+                    exam_session=exam_session, grading_system=self.grading, status="DRAFT")
+        this_session = self.first_term.academic_session_id
+
+        def count(**params):
+            self.client.force_authenticate(user=self.admin)
+            res = self.client.get("/api/results/subject-results/", params,
+                                  HTTP_X_TENANT_SLUG=self.tenant.slug)
+            self.assertEqual(res.status_code, 200, res.content[:300])
+            return res.json()["count"]
+
+        self.assertEqual(count(), 10)
+        self.assertEqual(count(exam_session__academic_session=this_session), 5)
+        self.assertEqual(count(exam_session__academic_session=this_session,
+                               exam_session__term=self.first_term.term_id), 5)
+        self.assertEqual(count(exam_session__term=self.last_third.term_id), 5)
+        self.assertEqual(count(exam_session__term="not-a-number"), 10)
