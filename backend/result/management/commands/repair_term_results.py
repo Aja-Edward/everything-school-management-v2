@@ -10,8 +10,10 @@ current academic session. It:
 
 1. Finds results recorded under a level the pupil is not in -- e.g. an SS1
    pupil with Junior Secondary scores, which gave them a second, Junior
-   Secondary term report. With --apply those results are deleted, and so is
-   any term report of that level left with no subject results.
+   Secondary term report. With --apply a result is deleted when the pupil
+   has the same subject under their own level too; one found nowhere else
+   is kept and listed for a teacher to re-enter. Any term report under the
+   wrong level with no subject results left is deleted.
 2. Gives each result a 0 for every active component of its level that has
    no score, so a component a teacher left blank prints as 0 instead of an
    empty column.
@@ -26,6 +28,7 @@ from collections import Counter
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Count
 
 from academics.models import AcademicSession
 from result.models import (
@@ -48,6 +51,7 @@ LEVELS = (
     ("JUNIOR_SECONDARY", JuniorSecondaryResult, JuniorSecondaryTermReport),
     ("SENIOR_SECONDARY", SeniorSecondaryResult, SeniorSecondaryTermReport),
 )
+RESULT_MODELS = {level: ResultModel for level, ResultModel, _ in LEVELS}
 APPROVED_OR_PUBLISHED = ("APPROVED", "PUBLISHED")
 
 
@@ -100,32 +104,57 @@ class Command(BaseCommand):
 
     def _repair_level(self, tenant, sessions, level, ResultModel, ReportModel):
         results = ResultModel.objects.filter(tenant=tenant, exam_session__in=sessions)
-        if not results.exists():
+        if not (results.exists() or ReportModel.objects.filter(
+                tenant=tenant, exam_session__in=sessions).exists()):
             return
         self.stdout.write(f"\n== {level.replace('_', ' ').title()} ==")
 
-        # 1. Results under the wrong level.
+        # 1. Results under the wrong level. A copy is deleted only when the
+        #    pupil has the same subject under their own level too; a sole
+        #    copy is kept and listed, so no score is lost. A teacher
+        #    re-enters it under the right class, then it can go.
         wrong = [
             r for r in results.select_related(
                 "student__user", "student__student_class__education_level", "subject")
             if r.student.education_level and r.student.education_level != level
         ]
         if wrong:
-            by_class = Counter(
-                (str(r.student.student_class), r.subject.name if r.subject else "?") for r in wrong)
+            duplicates, sole = [], []
+            for r in wrong:
+                own_level = RESULT_MODELS.get(r.student.education_level)
+                twin = own_level is not None and own_level.objects.filter(
+                    tenant=tenant, student_id=r.student_id, exam_session_id=r.exam_session_id,
+                    subject_id=r.subject_id).exists()
+                (duplicates if twin else sole).append(r)
             self.stdout.write(f"  {len(wrong)} result(s) belong to pupils of another level:")
+            by_class = Counter(
+                (str(r.student.student_class), r.subject.name if r.subject else "?") for r in duplicates)
             for (cls, subject), n in sorted(by_class.items()):
-                self.stdout.write(f"    {cls:<20} {subject:<30} {n}")
-            pairs = {(r.student_id, r.exam_session_id) for r in wrong}
-            ResultModel.objects.filter(pk__in=[r.pk for r in wrong]).delete()
-            emptied = [
-                rep.pk for rep in ReportModel.objects.filter(
-                    tenant=tenant, exam_session__in=sessions,
-                    student_id__in={s for s, _ in pairs})
-                if (rep.student_id, rep.exam_session_id) in pairs and not rep.subject_results.exists()
-            ]
-            ReportModel.objects.filter(pk__in=emptied).delete()
-            self.stdout.write(f"  -> deleted them and {len(emptied)} term report(s) left empty")
+                self.stdout.write(f"    {cls:<20} {subject:<30} {n}  (also under the pupil's own level)")
+            ResultModel.objects.filter(pk__in=[r.pk for r in duplicates]).delete()
+            self.stdout.write(f"  -> deleted the {len(duplicates)} duplicated by the pupil's own level")
+            if sole:
+                self.stdout.write(self.style.WARNING(
+                    f"  KEPT {len(sole)} score(s) found nowhere else. Re-enter each under the "
+                    "pupil's own class, then run this again to remove these copies:"))
+                for r in sole:
+                    self.stdout.write(
+                        f"    {r.student.full_name:<30} {str(r.student.student_class):<12} "
+                        f"{r.subject.name if r.subject else '?':<25} total {r.total_score} ({r.status})")
+
+        # Reports under a level their pupil is not in, with no subjects left
+        # (just emptied above, or by an earlier delete), are removed: each was
+        # a second report card for that pupil.
+        empty_wrong = [
+            rep.pk for rep in ReportModel.objects.filter(tenant=tenant, exam_session__in=sessions)
+            .select_related("student__student_class__education_level")
+            .annotate(n_results=Count("subject_results"))
+            if rep.n_results == 0
+            and rep.student.education_level and rep.student.education_level != level
+        ]
+        if empty_wrong:
+            ReportModel.objects.filter(pk__in=empty_wrong).delete()
+            self.stdout.write(f"  removed {len(empty_wrong)} empty term report(s) under the wrong level")
 
         # 2. Blank components get 0.
         with_scores = results.filter(component_scores__isnull=False).values_list("pk", flat=True).distinct()
