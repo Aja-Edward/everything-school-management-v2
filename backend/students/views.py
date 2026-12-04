@@ -159,7 +159,12 @@ def get_terms_for_tenant(request):
 @permission_classes([IsAdminUser])
 def generate_result_tokens(request):
     """
-    Generate result tokens for all active students of a school term.
+    Generate result tokens for active students of a school term who do not
+    have one for that term yet.
+
+    Students who already hold a token keep it unchanged. Schools print and
+    hand out tokens, so running this again after enrolling new students must
+    not replace (and so void) every token already in circulation.
 
     - Platform admin (is_superuser): can generate for any tenant's term.
     - Tenant admin (is_staff, not superuser): can only generate tokens for
@@ -214,9 +219,14 @@ def generate_result_tokens(request):
         Student.objects.filter(tenant=tenant, is_active=True)
         .select_related("user")
     )
+    has_token = set(
+        ResultCheckToken.objects.filter(
+            tenant=tenant, school_term=school_term
+        ).values_list("student_id", flat=True)
+    )
 
     created_count = 0
-    updated_count = 0
+    skipped_count = 0
     errors = []
 
     if days_until_expiry:
@@ -227,6 +237,9 @@ def generate_result_tokens(request):
         )
 
     for student in tenant_students:
+        if student.id in has_token:
+            skipped_count += 1
+            continue
         try:
             token_string = generate_human_readable_token()
 
@@ -244,22 +257,14 @@ def generate_result_tokens(request):
                 raise Exception(
                     "Failed to generate unique token after 10 attempts")
 
-            token_obj, created = ResultCheckToken.objects.update_or_create(
+            ResultCheckToken.objects.create(
                 tenant=tenant,
-                student=student,          # ← Student instance ✓
+                student=student,
                 school_term=school_term,
-                defaults={
-                    "token": token_string,
-                    "expires_at": expiration_datetime,
-                    "is_used": False,
-                    "used_at": None,
-                },
+                token=token_string,
+                expires_at=expiration_datetime,
             )
-
-            if created:
-                created_count += 1
-            else:
-                updated_count += 1
+            created_count += 1
 
         except Exception as e:
             errors.append({
@@ -277,8 +282,10 @@ def generate_result_tokens(request):
         "school_term": school_term.name,
         "academic_session": str(school_term.academic_session),
         "tokens_created": created_count,
-        "tokens_updated": updated_count,
-        "total_students": created_count + updated_count,
+        # Existing tokens are never replaced any more; kept for older clients.
+        "tokens_updated": 0,
+        "tokens_skipped": skipped_count,
+        "total_students": created_count + skipped_count,
         "expires_at": expiration_datetime.isoformat(),
         "days_until_expiry": delta.days,
         "expiry_date": expiration_datetime.strftime("%B %d, %Y"),

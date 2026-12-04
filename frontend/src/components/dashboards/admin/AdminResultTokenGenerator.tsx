@@ -37,6 +37,7 @@ interface GenerationResult {
   academic_session: string;
   tokens_created: number;
   tokens_updated: number;
+  tokens_skipped?: number;
   total_students: number;
   expires_at: string;
   days_until_expiry: number;
@@ -475,7 +476,7 @@ const AdminResultTokenGenerator: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <CheckCircle className="text-gray-700" size={14} />
                   <span className="text-xs font-semibold text-gray-900">
-                    {result.tokens_created} created · {result.tokens_updated} updated
+                    {result.tokens_created} new · {result.tokens_skipped ?? 0} already had a token (kept)
                   </span>
                 </div>
                 <p className="text-xs text-gray-500">
