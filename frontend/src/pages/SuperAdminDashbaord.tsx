@@ -4,7 +4,7 @@ import {
   LogOut, RefreshCw, AlertCircle, CheckCircle,
   Clock, XCircle, ChevronRight, Building2,
   PowerOff, Power, Trash2, Loader2, X,
-  FileText, UserCog, Copy, Link2, BadgeDollarSign, Inbox, Eye, EyeOff,
+  FileText, UserCog, Copy, Link2, BadgeDollarSign, Inbox, Eye, EyeOff, Star,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,6 +12,7 @@ import api from '@/services/api';
 import { UserRole } from '@/types/types';
 import PlatformContentPanel from '@/components/platform-admin/PlatformContentPanel';
 import DemoRequestsPanel from '@/components/platform-admin/DemoRequestsPanel';
+import ReviewsPanel from '@/components/platform-admin/ReviewsPanel';
 import PlatformUsersPanel from '@/components/platform-admin/PlatformUsersPanel';
 import PlatformBillingPanel from '@/components/platform-admin/PlatformBillingPanel';
 import TenantPricingModal from '@/components/platform-admin/TenantPricingModal';
@@ -247,7 +248,7 @@ const ConfirmModal = ({ state, processing, onChange, onConfirm, onClose }: Confi
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-type DashboardTab = 'tenants' | 'leads' | 'billing' | 'content' | 'users';
+type DashboardTab = 'tenants' | 'leads' | 'reviews' | 'billing' | 'content' | 'users';
 
 const SuperAdminDashboard = () => {
   const navigate = useNavigate();
@@ -517,6 +518,7 @@ const SuperAdminDashboard = () => {
               {([
                 { key: 'tenants', label: 'Tenants', icon: Building2 },
                 { key: 'leads', label: 'Demo Requests', icon: Inbox },
+                { key: 'reviews', label: 'Reviews', icon: Star },
                 { key: 'billing', label: 'Billing', icon: CreditCard },
                 { key: 'content', label: 'Site Content', icon: FileText },
                 { key: 'users', label: 'Platform Users', icon: UserCog },
@@ -593,6 +595,7 @@ const SuperAdminDashboard = () => {
         )}
 
         {activeTab === 'leads' && <DemoRequestsPanel />}
+        {activeTab === 'reviews' && <ReviewsPanel />}
         {activeTab === 'billing' && <PlatformBillingPanel />}
         {activeTab === 'content' && <PlatformContentPanel />}
         {activeTab === 'users' && <PlatformUsersPanel />}

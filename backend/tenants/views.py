@@ -39,10 +39,13 @@ from . import pricing as school_pricing
 from .models import (
     Tenant, TenantService, ServicePricing, TenantSettings,
     TenantInvoice, TenantInvoiceLineItem, TenantPayment, TenantInvitation,
-    TenantSetupToken, PlatformContent, DemoRequest
+    TenantSetupToken, PlatformContent, DemoRequest, ReviewInvite, ClientReview
 )
 from .serializers import (
     DemoRequestSerializer,
+    ReviewInviteSerializer,
+    ClientReviewSubmitSerializer,
+    ClientReviewAdminSerializer,
     DemoRequestAdminSerializer,
     TenantSerializer,
     TenantSettingsSerializer,
@@ -718,6 +721,146 @@ class DemoRequestViewSet(viewsets.ModelViewSet):
         demo = serializer.save()
         notify_demo_request(demo)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+# ============ Client reviews (feedback links) ============
+
+def _school_logos(tenant_ids):
+    """{tenant id: web-sized logo URL} for the schools that have one."""
+    rows = (
+        TenantSettings.objects.filter(tenant_id__in=[t for t in tenant_ids if t])
+        .exclude(logo__isnull=True).exclude(logo='')
+        .annotate(logo_raw=Cast('logo', TextField()))
+        .values('tenant_id', 'logo_raw')
+    )
+    logos = {}
+    for row in rows:
+        logo = showcase_logo_url(row['logo_raw'])
+        if logo:
+            logos[row['tenant_id']] = logo
+    return logos
+
+
+def notify_client_review(review):
+    """Email the platform team about a new review. A failure is only logged."""
+    from html import escape
+    from utils.email import send_email_via_brevo
+
+    to_email = (getattr(settings, 'DEMO_REQUEST_NOTIFY_EMAIL', '')
+                or PlatformContent.load().contact_email
+                or DEFAULT_DEMO_NOTIFY_EMAIL)
+    who = ', '.join(x for x in (review.reviewer_name, review.reviewer_role) if x)
+    html = (
+        f'<h2>New review: {review.rating}/5</h2>'
+        f'<p><b>{escape(review.school_name)}</b> - {escape(who)}</p>'
+        f'<p>{escape(review.comment)}</p>'
+        '<p>It is showing on the homepage. Hide it from Platform Dashboard &rarr; Reviews.</p>'
+    )
+    try:
+        send_email_via_brevo(f'New review from {review.school_name}', html, to_email)
+    except Exception:
+        logger.exception('Could not email review %s', review.pk)
+
+
+class ReviewInviteViewSet(viewsets.ModelViewSet):
+    """
+    Feedback links, made and listed by platform admins only. A link that has
+    not been used can be deleted; one that has a review is kept with it.
+    """
+    serializer_class = ReviewInviteSerializer
+    permission_classes = [IsAuthenticated, IsPlatformAdmin]
+    http_method_names = ['get', 'post', 'delete', 'head', 'options']
+    queryset = ReviewInvite.objects.select_related('review')
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
+
+    def perform_destroy(self, instance):
+        if getattr(instance, 'review', None) is not None:
+            raise serializers.ValidationError(
+                "This link already has a review. Hide the review instead.")
+        instance.delete()
+
+
+class ClientReviewViewSet(viewsets.ModelViewSet):
+    """Every review, for the platform admin to show or hide (or delete)."""
+    serializer_class = ClientReviewAdminSerializer
+    permission_classes = [IsAuthenticated, IsPlatformAdmin]
+    http_method_names = ['get', 'patch', 'delete', 'head', 'options']
+    queryset = ClientReview.objects.all()
+
+
+class ReviewFormView(APIView):
+    """
+    GET/POST /api/tenants/public/review-form/<token>/ - the page a school
+    opens from its feedback link. Public: whoever has the link may leave the
+    one review it allows.
+    """
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def _invite(self, token):
+        return get_object_or_404(
+            ReviewInvite.objects.select_related('tenant'), token=token)
+
+    def get(self, request, token):
+        invite = self._invite(token)
+        logo = _school_logos([invite.tenant_id]).get(invite.tenant_id)
+        return Response({
+            'school_name': invite.school_name,
+            'logo': logo,
+            'submitted': hasattr(invite, 'review'),
+        })
+
+    @method_decorator(ratelimit(key='ip', rate='10/h', method='POST', block=True))
+    def post(self, request, token):
+        invite = self._invite(token)
+        if request.data.get('website'):
+            return Response({'ok': True}, status=status.HTTP_201_CREATED)
+        serializer = ClientReviewSubmitSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            invite = ReviewInvite.objects.select_for_update().get(pk=invite.pk)
+            if ClientReview.objects.filter(invite=invite).exists():
+                return Response(
+                    {'detail': 'A review has already been sent from this link. Thank you!'},
+                    status=status.HTTP_409_CONFLICT)
+            review = serializer.save(
+                invite=invite, tenant=invite.tenant,
+                school_name=(serializer.validated_data.get('school_name') or '').strip()
+                or invite.school_name)
+        notify_client_review(review)
+        return Response({'ok': True}, status=status.HTTP_201_CREATED)
+
+
+class PublicReviewsView(APIView):
+    """
+    GET /api/tenants/public/reviews/ - the published reviews for the
+    homepage's reviews section, newest first, with the average rating.
+    """
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        reviews = list(ClientReview.objects.filter(is_published=True)[:30])
+        logos = _school_logos({r.tenant_id for r in reviews})
+        count = len(reviews)
+        average = round(sum(r.rating for r in reviews) / count, 1) if count else None
+        return Response({
+            'count': count,
+            'average': average,
+            'results': [{
+                'id': r.id,
+                'school_name': r.school_name,
+                'reviewer_name': r.reviewer_name,
+                'reviewer_role': r.reviewer_role,
+                'location': r.location,
+                'rating': r.rating,
+                'comment': r.comment,
+                'logo': logos.get(r.tenant_id),
+                'created_at': r.created_at,
+            } for r in reviews],
+        })
 
 
 # ============ Platform Users (admins, marketers) ============

@@ -16,6 +16,7 @@ const PATH_LABELS: Record<string, string> = {
   '/school_activities': 'Activities',
   '/how-to-apply': 'How It Works',
   '/book-demo':   'Book a Free Demo',
+  '/review':      'Leave a Review',
   '/school-login': 'School Login',
   '/verify-email': 'Verify Email',
   '/onboarding/register': 'Register Your School',
