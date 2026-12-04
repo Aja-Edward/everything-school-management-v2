@@ -9,7 +9,7 @@ import string
 from .models import (
     Tenant, TenantService, ServicePricing, TenantSettings,
     TenantInvoice, TenantInvoiceLineItem, TenantPayment, TenantInvitation,
-    TenantSetupToken, PlatformContent, DemoRequest
+    TenantSetupToken, PlatformContent, DemoRequest, ReviewInvite, ClientReview
 )
 
 User = get_user_model()
@@ -715,3 +715,80 @@ class SlugCheckSerializer(serializers.Serializer):
 class DomainCheckSerializer(serializers.Serializer):
     """Serializer for checking domain availability."""
     domain = serializers.CharField(max_length=255)
+
+
+# ============ Client reviews (feedback links) ============
+
+class ReviewInviteSerializer(serializers.ModelSerializer):
+    """A feedback link as the platform admin sees it, with the review it got."""
+    tenant = serializers.PrimaryKeyRelatedField(
+        queryset=Tenant.objects.all(), required=False, allow_null=True)
+    school_name = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    review = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ReviewInvite
+        fields = ['id', 'token', 'tenant', 'school_name', 'sent_to', 'created_at', 'review']
+        read_only_fields = ['id', 'token', 'created_at', 'review']
+
+    def get_review(self, obj):
+        review = getattr(obj, 'review', None)
+        if review is None:
+            return None
+        return {'id': review.id, 'rating': review.rating,
+                'is_published': review.is_published}
+
+    def validate(self, attrs):
+        # A school on the platform is named after itself unless told otherwise.
+        name = (attrs.get('school_name') or '').strip()
+        tenant = attrs.get('tenant')
+        if not name and tenant:
+            name = tenant.name
+        if not name:
+            raise serializers.ValidationError(
+                {'school_name': "Choose a school or type the school's name."})
+        attrs['school_name'] = name
+        return attrs
+
+
+class ClientReviewSubmitSerializer(serializers.ModelSerializer):
+    """What the school sends from its feedback link."""
+    # Honeypot, as on the demo form.
+    website = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    consent = serializers.BooleanField(write_only=True)
+
+    class Meta:
+        model = ClientReview
+        fields = ['school_name', 'reviewer_name', 'reviewer_role', 'location',
+                  'rating', 'comment', 'website', 'consent']
+        extra_kwargs = {'school_name': {'required': False, 'allow_blank': True}}
+
+    def validate_comment(self, value):
+        value = value.strip()
+        if len(value) < 10:
+            raise serializers.ValidationError(
+                "Tell us a little more - a sentence or two is plenty.")
+        return value
+
+    def validate_consent(self, value):
+        if not value:
+            raise serializers.ValidationError(
+                "Tick the box to let us show your review on our website.")
+        return value
+
+    def validate(self, attrs):
+        attrs.pop('website', None)
+        attrs.pop('consent', None)
+        return attrs
+
+
+class ClientReviewAdminSerializer(serializers.ModelSerializer):
+    """A review as the platform admin sees it: only whether it is shown can
+    change, so a school's words are never put in its mouth."""
+
+    class Meta:
+        model = ClientReview
+        fields = ['id', 'school_name', 'reviewer_name', 'reviewer_role', 'location',
+                  'rating', 'comment', 'is_published', 'tenant', 'created_at']
+        read_only_fields = ['id', 'school_name', 'reviewer_name', 'reviewer_role',
+                            'location', 'rating', 'comment', 'tenant', 'created_at']

@@ -47,6 +47,7 @@ const School_Activities = lazy(() => import('./../pages/School_Activities'));
 const About = lazy(() => import('./../pages/About'));
 const HowToApplyPage = lazy(() => import('./../pages/HowToApplyPage'));
 const BookDemoPage = lazy(() => import('./../pages/BookDemoPage'));
+const ReviewFormPage = lazy(() => import('./../pages/ReviewFormPage'));
 const SchoolLoginFinderPage = lazy(() => import('./../pages/SchoolLoginFinderPage'));
 const NotFound = lazy(() => import('./../pages/NotFound'));
 
@@ -396,6 +397,10 @@ export const router = createBrowserRouter([
           {
             path: 'book-demo',
             element: <LazyWrapper><BookDemoPage /></LazyWrapper>,
+          },
+          {
+            path: 'review/:token',
+            element: <LazyWrapper><ReviewFormPage /></LazyWrapper>,
           },
           {
             path: 'school-login',

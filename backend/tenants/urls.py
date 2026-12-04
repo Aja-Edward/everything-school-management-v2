@@ -31,6 +31,10 @@ from .views import (
     ShowcaseSchoolsView,
     PlatformUserViewSet,
     DemoRequestViewSet,
+    ReviewInviteViewSet,
+    ClientReviewViewSet,
+    ReviewFormView,
+    PublicReviewsView,
 )
 
 router = DefaultRouter()
@@ -42,6 +46,8 @@ router.register(r'invitations', TenantInvitationViewSet,
                 basename='tenant-invitation')
 router.register(r'platform-users', PlatformUserViewSet, basename='platform-user')
 router.register(r'demo-requests', DemoRequestViewSet, basename='demo-request')
+router.register(r'review-invites', ReviewInviteViewSet, basename='review-invite')
+router.register(r'reviews', ClientReviewViewSet, basename='client-review')
 
 # Service management as a ViewSet
 service_list = ServiceManagementViewSet.as_view({
@@ -93,6 +99,11 @@ urlpatterns = [
     path("check-domain/", CheckDomainView.as_view(), name="check-domain"),
     path("public/by-domain/", PublicTenantByDomainView.as_view(),
          name="public-tenant-by-domain"),
+    # Feedback links and the homepage's reviews. Before public/<slug>/, which
+    # would otherwise take "reviews" for a school's slug.
+    path("public/reviews/", PublicReviewsView.as_view(), name="public-reviews"),
+    path("public/review-form/<str:token>/", ReviewFormView.as_view(),
+         name="review-form"),
     path("public/<slug:slug>/", PublicTenantView.as_view(), name="public-tenant"),
     path(
         "setup/exchange/", SetupTokenExchangeView.as_view(), name="setup-token-exchange"

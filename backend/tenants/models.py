@@ -6,7 +6,7 @@ from decimal import Decimal
 from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
-from django.core.validators import RegexValidator, MinValueValidator
+from django.core.validators import RegexValidator, MinValueValidator, MaxValueValidator
 from cloudinary.models import CloudinaryField
 
 # A session is billed as its three terms.
@@ -276,6 +276,68 @@ class DemoRequest(models.Model):
 
     def __str__(self):
         return f"{self.school_name} ({self.contact_name})"
+
+
+def _review_token():
+    return secrets.token_urlsafe(16)
+
+
+class ReviewInvite(models.Model):
+    """
+    A one-off feedback link the platform team sends a school, e.g. by
+    WhatsApp. Whoever opens /review/<token> can leave one review for that
+    school; the link then stops taking more. Only platform admins make them.
+    """
+    token = models.CharField(max_length=40, unique=True, default=_review_token, editable=False)
+    # The school on the platform, when there is one: its logo goes on the
+    # review. A school not on the platform yet is named in school_name alone.
+    tenant = models.ForeignKey(
+        'tenants.Tenant', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='review_invites')
+    school_name = models.CharField(max_length=200)
+    # Who the link was sent to, for the team's own reference.
+    sent_to = models.CharField(max_length=120, blank=True, default='')
+    created_by = models.ForeignKey(
+        'users.CustomUser', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'review_invite'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Feedback link for {self.school_name}"
+
+
+class ClientReview(models.Model):
+    """
+    What a school said about Nuventa Cloud through its feedback link. Shown in
+    the reviews section of the marketing homepage while is_published is on;
+    the platform admin can hide one without deleting it.
+    """
+    invite = models.OneToOneField(
+        ReviewInvite, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='review')
+    tenant = models.ForeignKey(
+        'tenants.Tenant', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='client_reviews')
+    school_name = models.CharField(max_length=200)
+    reviewer_name = models.CharField(max_length=120)
+    reviewer_role = models.CharField(max_length=80, blank=True, default='')
+    location = models.CharField(max_length=120, blank=True, default='')
+    rating = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)])
+    comment = models.TextField(max_length=1500)
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'client_review'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.school_name}: {self.rating}/5"
 
 
 class TenantService(models.Model):

@@ -6,6 +6,7 @@ import Problems from '@/components/home/landing/Problems';
 import Features from '@/components/home/landing/Features';
 import HowItWorksSteps from '@/components/home/landing/HowItWorksSteps';
 import Pricing from '@/components/home/landing/Pricing';
+import Reviews from '@/components/home/landing/Reviews';
 import Faq from '@/components/home/landing/Faq';
 import FinalCta from '@/components/home/landing/FinalCta';
 import { useGlobalTheme } from '@/contexts/GlobalThemeContext';
@@ -30,6 +31,7 @@ const Landing = () => {
       <Problems />
       <Features />
       <HowItWorksSteps />
+      <Reviews />
       <Pricing />
       <Faq />
       <FinalCta />
