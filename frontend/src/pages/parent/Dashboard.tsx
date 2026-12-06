@@ -26,7 +26,11 @@ import { toast } from 'react-toastify';
 interface StudentData {
   student_id: number;
   student: string;
-  attendance_percentage: number;
+  /** This term, as the report card counts it; null before any register is taken. */
+  attendance_percentage: number | null;
+  attendance_term?: string | null;
+  times_opened?: number;
+  times_present?: number;
   average_score: number;
   recent_attendance: Array<{
     date: string;
@@ -220,19 +224,35 @@ const ParentDashboard = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-baseline gap-2">
-                <span className={`text-3xl font-bold ${getAttendanceColor(currentStudent.attendance_percentage)}`}>
-                  {currentStudent.attendance_percentage.toFixed(1)}%
-                </span>
-                {currentStudent.attendance_percentage >= 90 ? (
-                  <TrendingUp className="w-5 h-5 text-green-600" />
-                ) : (
-                  <TrendingDown className="w-5 h-5 text-red-600" />
-                )}
-              </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                {currentStudent.attendance_percentage >= 90 ? 'Excellent attendance' : 'Needs improvement'}
-              </p>
+              {currentStudent.attendance_percentage == null ? (
+                <>
+                  <span className="text-3xl font-bold text-gray-400">—</span>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                    No registers taken this term yet
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-baseline gap-2">
+                    <span className={`text-3xl font-bold ${getAttendanceColor(currentStudent.attendance_percentage)}`}>
+                      {currentStudent.attendance_percentage.toFixed(1)}%
+                    </span>
+                    {currentStudent.attendance_percentage >= 90 ? (
+                      <TrendingUp className="w-5 h-5 text-green-600" />
+                    ) : (
+                      <TrendingDown className="w-5 h-5 text-red-600" />
+                    )}
+                  </div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                    {/* The report card's figures: present out of times school opened. */}
+                    {currentStudent.times_present ?? 0} of {currentStudent.times_opened ?? 0} times present
+                    {currentStudent.attendance_term ? ` this term (${currentStudent.attendance_term})` : ' this term'}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    {currentStudent.attendance_percentage >= 90 ? 'Excellent attendance' : 'Needs improvement'}
+                  </p>
+                </>
+              )}
             </CardContent>
           </Card>
 

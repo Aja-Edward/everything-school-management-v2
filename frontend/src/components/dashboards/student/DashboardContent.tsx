@@ -222,7 +222,7 @@ const DashboardContent = () => {
             </div>
           </div>
           <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-            {statistics.attendance?.rate || 0}%
+            {statistics.attendance?.rate == null ? '—' : `${statistics.attendance.rate}%`}
           </h3>
           <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">Attendance Rate</p>
           <div className="mt-3 bg-gray-200 dark:bg-gray-800 rounded-full h-1.5">

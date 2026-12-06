@@ -171,7 +171,7 @@ class ParentService {
     dashboard: Array<{
       student_id: number;
       student: string;
-      attendance_percentage: number;
+      attendance_percentage: number | null;
       average_score: number;
       recent_attendance: Array<{ date: string; status: string }>;
       recent_results: Array<{ subject: string; score: number; exam_date: string }>;
@@ -243,7 +243,7 @@ class ParentService {
     dashboard: Array<{
       student_id: number;
       student: string;
-      attendance_percentage: number;
+      attendance_percentage: number | null;
       average_score: number;
       recent_attendance: Array<{ date: string; status: string }>;
       recent_results: Array<{ subject: string; score: number; exam_date: string }>;
@@ -281,9 +281,11 @@ class ParentService {
       const children = dashboard.dashboard;
 
       const totalChildren = children.length;
+      // Children whose class has taken no register this term have no rate.
+      const rated = children.filter(c => c.attendance_percentage != null);
       const averageAttendance =
-        totalChildren > 0
-          ? children.reduce((sum, c) => sum + c.attendance_percentage, 0) / totalChildren
+        rated.length > 0
+          ? rated.reduce((sum, c) => sum + (c.attendance_percentage ?? 0), 0) / rated.length
           : 0;
       const averagePerformance =
         totalChildren > 0

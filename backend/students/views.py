@@ -1449,15 +1449,11 @@ class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
 
         today = date.today()
 
-        # Get attendance statistics
-        total_attendance = Attendance.objects.filter(student=student).count()
-        present_attendance = Attendance.objects.filter(
-            student=student, status="P"
-        ).count()
-        attendance_rate = (
-            (present_attendance / total_attendance *
-             100) if total_attendance > 0 else 0
-        )
+        # Attendance: the report card's figure for this term, not every
+        # register row ever with Late counted as absent.
+        from attendance.term_rate import term_attendance
+
+        term_rate = term_attendance(student)
 
         # Get recent attendance (last 30 days)
         thirty_days_ago = today - timedelta(days=30)
@@ -1611,9 +1607,10 @@ class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
                     "label": "Average Score",
                 },
                 "attendance": {
-                    "rate": round(attendance_rate, 1),
-                    "present": present_attendance,
-                    "total": total_attendance,
+                    "rate": term_rate["percentage"],
+                    "present": term_rate["times_present"],
+                    "total": term_rate["times_opened"],
+                    "term": term_rate["term"],
                     "label": "Present Rate",
                 },
                 "subjects": {"count": total_subjects, "label": "Total Subjects"},

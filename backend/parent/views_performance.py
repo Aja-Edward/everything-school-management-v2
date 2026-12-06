@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotFound, PermissionDenied
 from attendance.models import Attendance
+from attendance.term_rate import term_attendance
 from result.family_access import (
     academics_released,
     family_result_summary,
@@ -33,13 +34,8 @@ class StudentDetailView(APIView):
         # Gather attendance & result data
         attendance_records = Attendance.objects.filter(
             student=student, tenant=request.tenant)
-        total_attendance = attendance_records.count()
-        present_count = attendance_records.filter(status="present").count()
-        attendance_percentage = (
-            round((present_count / total_attendance) * 100, 2)
-            if total_attendance
-            else 0
-        )
+        # The report card's figure for this term, not every row ever.
+        term_rate = term_attendance(student)
 
         # Results only once the admin has released the Academics tab, and
         # then only published ones (the same rule as the parent dashboard).
@@ -62,7 +58,10 @@ class StudentDetailView(APIView):
         data = {
             "student": str(student),
             "academics_visible": academics_released(request.tenant),
-            "attendance_percentage": attendance_percentage,
+            "attendance_percentage": term_rate["percentage"],
+            "attendance_term": term_rate["term"],
+            "times_opened": term_rate["times_opened"],
+            "times_present": term_rate["times_present"],
             "average_score": round(avg_score, 2),
             "recent_attendance": attendance_list,
             "recent_results": result_list,

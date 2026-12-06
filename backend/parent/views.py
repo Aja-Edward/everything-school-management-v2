@@ -19,6 +19,7 @@ from .serializers import ParentProfileSerializer
 from .permissions import IsParent, IsParentOrAdmin
 
 from attendance.models import Attendance
+from attendance.term_rate import term_attendance
 from result.family_access import (
     academics_released,
     family_result_summary,
@@ -169,13 +170,8 @@ class ParentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVie
         for student in students_filtered:
             attendance_records = Attendance.objects.filter(
                 student=student, tenant=tenant)
-            total_attendance = attendance_records.count()
-            present_count = attendance_records.filter(status="present").count()
-            attendance_percentage = (
-                round((present_count / total_attendance) * 100, 2)
-                if total_attendance > 0
-                else 0
-            )
+            # The report card's figure for this term, not every row ever.
+            term_rate = term_attendance(student)
 
             published_results = family_visible_results(tenant, student)
             avg_score = (
@@ -197,7 +193,10 @@ class ParentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVie
                 {
                     "student_id": student.id,
                     "student": student.user.full_name,
-                    "attendance_percentage": attendance_percentage,
+                    "attendance_percentage": term_rate["percentage"],
+                    "attendance_term": term_rate["term"],
+                    "times_opened": term_rate["times_opened"],
+                    "times_present": term_rate["times_present"],
                     "average_score": round(avg_score, 2),
                     "recent_attendance": attendance_list,
                     "recent_results": result_list,
