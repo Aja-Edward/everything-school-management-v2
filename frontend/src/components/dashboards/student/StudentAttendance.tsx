@@ -22,6 +22,15 @@ interface AttendanceRecord {
   section_name?: string | null;
 }
 
+/** GET /attendance/attendance/term-rate/: the report card's figure for this term. */
+interface TermRate {
+  term: string | null;
+  times_opened: number;
+  times_present: number;
+  /** null when the class has taken no register this term */
+  percentage: number | null;
+}
+
 // ============================================================================
 // HELPERS
 // ============================================================================
@@ -176,10 +185,17 @@ const StudentAttendance: React.FC = () => {
       // Fetch a wide range covering the full view year so navigation doesn't re-fetch
       const yearStart = `${viewYear}-01-01`;
       const yearEnd   = `${viewYear}-12-31`;
-      const res = await api.get(
-        `/attendance/attendance/?student=${studentId}&start_date=${yearStart}&end_date=${yearEnd}&page_size=500`
-      );
-      const list: AttendanceRecord[] = Array.isArray(res) ? res : (res.results || []);
+      // The API gives at most 200 rows a page: read every page, or a year
+      // of two registers a day gets cut off.
+      const list: AttendanceRecord[] = [];
+      for (let page = 1; page <= 20; page++) {
+        const res: any = await api.get(
+          `/attendance/attendance/?student=${studentId}&start_date=${yearStart}&end_date=${yearEnd}&page_size=200&page=${page}`
+        );
+        if (Array.isArray(res)) { list.push(...res); break; }
+        list.push(...(res.results || []));
+        if (!res.next) break;
+      }
       setRecords(list);
     } catch {
       setRecords([]);
@@ -189,6 +205,15 @@ const StudentAttendance: React.FC = () => {
   }, [studentId, viewYear]);
 
   useEffect(() => { fetchAttendance(); }, [fetchAttendance]);
+
+  // ── This term's rate: the report card's figure, as on the dashboard ───────
+  const [termRate, setTermRate] = useState<TermRate | null>(null);
+  useEffect(() => {
+    if (!studentId) return;
+    api.get(`/attendance/attendance/term-rate/?student=${studentId}`)
+      .then((res: any) => setTermRate(res))
+      .catch(() => setTermRate(null));
+  }, [studentId]);
 
   // ── Derived data ──────────────────────────────────────────────────────────
 
@@ -210,8 +235,7 @@ const StudentAttendance: React.FC = () => {
     const counts = { P: 0, A: 0, L: 0, E: 0 };
     records.forEach(r => { if (r.status in counts) counts[r.status as StatusCode]++; });
     const total = counts.P + counts.A + counts.L + counts.E;
-    const rate = total > 0 ? Math.round(((counts.P + counts.L) / total) * 100) : 0;
-    return { ...counts, total, rate };
+    return { ...counts, total };
   }, [records]);
 
   const recentMonthRecords = useMemo(
@@ -272,9 +296,15 @@ const StudentAttendance: React.FC = () => {
           className="col-span-2 md:col-span-1 rounded-xl p-4 flex flex-col items-center justify-center"
           style={{ background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)` }}
         >
-          <p className="text-4xl font-black text-white">{stats.rate}%</p>
+          <p className="text-4xl font-black text-white">
+            {termRate?.percentage == null ? '—' : `${termRate.percentage}%`}
+          </p>
           <p className="text-sm font-semibold text-white mt-1">Attendance Rate</p>
-          <p className="text-xs text-white/75 mt-0.5">{stats.total} days recorded</p>
+          <p className="text-xs text-white/75 mt-0.5 text-center">
+            {termRate?.percentage == null
+              ? 'No registers taken this term yet'
+              : `${termRate.times_present} of ${termRate.times_opened} this term`}
+          </p>
         </div>
         <StatPill label="Present" value={stats.P} color="#10b981" total={stats.total} />
         <StatPill label="Absent"  value={stats.A} color="#ef4444" total={stats.total} />
