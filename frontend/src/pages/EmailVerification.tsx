@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { withPlatformApiOrigin } from '../services/apiOrigin';
+
+const AUTH_API_BASE = withPlatformApiOrigin(import.meta.env.VITE_API_URL || 'http://localhost:8000/api');
 
 const EmailVerification: React.FC = () => {
   const [verificationCode, setVerificationCode] = useState('');
@@ -33,7 +36,7 @@ const EmailVerification: React.FC = () => {
     setError('');
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000/api'}/auth/verify-account/`, {
+      const response = await fetch(`${AUTH_API_BASE}/auth/verify-account/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -103,7 +106,7 @@ const EmailVerification: React.FC = () => {
     setError('');
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000/api'}/auth/resend-verification/`, {
+      const response = await fetch(`${AUTH_API_BASE}/auth/resend-verification/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

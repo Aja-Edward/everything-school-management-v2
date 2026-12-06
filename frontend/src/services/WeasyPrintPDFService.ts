@@ -5,6 +5,7 @@
  */
 
 import api, { getTenantSlug } from './api';
+import { withPlatformApiOrigin } from './apiOrigin';
 
 export type EducationLevel = 'NURSERY' | 'PRIMARY' | 'JUNIOR_SECONDARY' | 'SENIOR_SECONDARY';
 export type TermType = 'FIRST' | 'SECOND' | 'THIRD';
@@ -37,7 +38,7 @@ class WeasyPrintPDFService {
    * Get base API URL from environment
    */
   private getBaseURL(): string {
-    return import.meta.env.VITE_API_URL || 'http://localhost:8000';
+    return withPlatformApiOrigin(import.meta.env.VITE_API_URL || 'http://localhost:8000');
   }
 
   /**

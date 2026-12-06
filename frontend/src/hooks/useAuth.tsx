@@ -35,6 +35,7 @@ import type {
 } from '@/types/types';
 import { UserRole } from '@/types/types';
 import api, { clearTokens } from '@/services/api';
+import { withPlatformApiOrigin } from '@/services/apiOrigin';
 import StationService from '@/services/StationService';
 
 /**
@@ -164,7 +165,7 @@ const persistAuthSuccess = (data: any): HydratedUserData | null => {
 // ---------------------------------------------------------------------------
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const BASE_URL = withPlatformApiOrigin(import.meta.env.VITE_API_URL || 'http://localhost:8000');
 
 let googleInitialized = false;
 
