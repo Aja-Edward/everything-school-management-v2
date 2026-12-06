@@ -24,7 +24,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.views import APIView
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -201,6 +201,35 @@ class AttendanceViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.Mode
     def perform_update(self, serializer):
         self._refuse_outside_section(serializer.validated_data, serializer.instance)
         super().perform_update(serializer)
+
+    # ── This term's rate, as the report card counts it ───────────────────────
+
+    @action(detail=False, methods=["get"], url_path="term-rate")
+    def term_rate(self, request):
+        """
+        The current term's Times Present over Times School Opened for one
+        pupil (?student=<id>; a pupil gets their own), the figure the report
+        card and the dashboards show. The Attendance tab used to divide
+        Present and Late by the newest 200 register rows of the year, which
+        reached back into last term (98% for a pupil at 99.2%).
+        """
+        from attendance.term_rate import term_attendance
+
+        tenant = getattr(request, "tenant", None)
+        if getattr(request.user, "role", None) == "student":
+            student = Student.objects.filter(user=request.user, tenant=tenant).first()
+        else:
+            student_id = request.query_params.get("student")
+            if not student_id or not str(student_id).isdigit():
+                return Response({"detail": "Give ?student=<id>."}, status=status.HTTP_400_BAD_REQUEST)
+            student = Student.objects.filter(id=student_id, tenant=tenant).first()
+            # Only a pupil whose register this user may read: a parent's own
+            # children, a section admin's own section, and so on.
+            if student and not self.get_queryset().filter(student=student).exists():
+                student = None
+        if student is None:
+            raise NotFound("Student not found.")
+        return Response(term_attendance(student))
 
     # ── FIX #2 — Bulk upsert ──────────────────────────────────────────────────
 

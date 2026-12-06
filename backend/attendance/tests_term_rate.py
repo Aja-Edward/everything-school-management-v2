@@ -109,6 +109,42 @@ class DashboardAttendanceRateTest(ranking.SectionRankingTest):
 
         self.assertIsNone(child["attendance_percentage"])
 
+    def term_rate(self, user, student=None):
+        self.client.force_authenticate(user)
+        query = f"?student={student.id}" if student else ""
+        return self.client.get(
+            f"/api/attendance/attendance/term-rate/{query}",
+            HTTP_X_TENANT_SLUG=self.tenant.slug, HTTP_HOST="localhost")
+
+    def test_attendance_tab_shows_the_same_figure_to_the_pupil(self):
+        self.a_full_term_with_late_mornings_and_a_missed_register()
+
+        response = self.term_rate(self.ade.user)
+
+        self.assertEqual(response.status_code, 200, response.content)
+        body = response.json()
+        self.assertEqual(
+            (body["times_present"], body["times_opened"], body["percentage"]), (20, 20, 100.0))
+
+    def test_a_pupil_cannot_read_another_pupils_rate(self):
+        self.a_full_term_with_late_mornings_and_a_missed_register()
+        self.mark(date(2026, 9, 7), "morning", "A", pupil=self.pupils["bisi"])
+
+        response = self.term_rate(self.pupils["bisi"].user, student=self.ade)
+
+        # The pupil always gets their own figure, whatever ?student says.
+        self.assertEqual(response.json()["times_present"], 0)
+
+    def test_parent_reads_their_childs_rate_and_not_anothers(self):
+        self.a_full_term_with_late_mornings_and_a_missed_register()
+        self.mark(date(2026, 9, 7), "morning", "P", pupil=self.pupils["bisi"])
+
+        mine = self.term_rate(self.parent_user, student=self.ade)
+        theirs = self.term_rate(self.parent_user, student=self.pupils["bisi"])
+
+        self.assertEqual((mine.status_code, mine.json()["percentage"]), (200, 100.0))
+        self.assertEqual(theirs.status_code, 404)
+
     def test_pupil_dashboard_shows_the_same_figure(self):
         self.a_full_term_with_late_mornings_and_a_missed_register()
         self.client.force_authenticate(self.ade.user)
