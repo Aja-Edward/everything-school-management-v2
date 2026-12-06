@@ -1,7 +1,9 @@
 // api.ts
 // ─── Config ──────────────────────────────────────────────────────────────────
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+import { withPlatformApiOrigin } from './apiOrigin';
+
+export const API_BASE_URL = withPlatformApiOrigin(import.meta.env.VITE_API_BASE_URL || '/api');
 
 /** Subdomains that are never a school. */
 const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'api', 'admin', 'staging']);

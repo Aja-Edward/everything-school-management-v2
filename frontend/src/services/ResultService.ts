@@ -50,12 +50,13 @@
  */
 
 import api, { getTenantSlug } from './api';
+import { withPlatformApiOrigin } from './apiOrigin';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONSTANTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+const API_BASE_URL = withPlatformApiOrigin(import.meta.env.VITE_API_URL || 'http://localhost:8000/api');
 
 export type ResultStatus = 'DRAFT' | 'APPROVED' | 'PUBLISHED';
 
