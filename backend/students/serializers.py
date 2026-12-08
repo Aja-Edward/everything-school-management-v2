@@ -936,10 +936,10 @@ class StudentCreateSerializer(serializers.ModelSerializer):
                 from utils.email import send_email_via_brevo
 
                 if self._generated_parent_password:
-                    parent_subject = "Welcome to SchoolMS - Your Parent Account Details"
+                    parent_subject = "Welcome to Nuventa Cloud - Your Parent Account Details"
                     parent_html_content = f"""
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-                        <h2 style="color: #333; text-align: center;">Welcome to SchoolMS!</h2>
+                        <h2 style="color: #333; text-align: center;">Welcome to Nuventa Cloud!</h2>
                         <p>Hello {parent_user.first_name} {parent_user.last_name},</p>
                         <p>Your parent account has been created successfully by the school administrator.</p>
                         <p>You are now linked to your child: {first_name} {last_name}</p>
@@ -949,20 +949,20 @@ class StudentCreateSerializer(serializers.ModelSerializer):
                             <li><strong>Password:</strong> {self._generated_parent_password}</li>
                         </ul>
                         <p>Please change your password after your first login for security.</p>
-                        <p>Best regards,<br>SchoolMS Team</p>
+                        <p>Best regards,<br>Nuventa Cloud Team</p>
                     </div>
                     """
                     send_email_via_brevo(
                         parent_subject, parent_html_content, parent_user.email
                     )
                 else:
-                    parent_subject = "New Student Added to Your Account - SchoolMS"
+                    parent_subject = "New Student Added to Your Account - Nuventa Cloud"
                     parent_html_content = f"""
                     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
                         <h2 style="color: #333; text-align: center;">New Student Added</h2>
                         <p>Hello {parent_user.first_name} {parent_user.last_name},</p>
                         <p>A new student has been linked to your account: {first_name} {last_name}</p>
-                        <p>Best regards,<br>SchoolMS Team</p>
+                        <p>Best regards,<br>Nuventa Cloud Team</p>
                     </div>
                     """
                     send_email_via_brevo(

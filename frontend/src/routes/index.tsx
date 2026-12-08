@@ -20,6 +20,7 @@ import { lazy, Suspense } from 'react';
 import Navbar from '@/components/home/Nav';
 import Footer from '@/components/home/Footer';
 import WhatsAppButton from '@/components/home/WhatsAppButton';
+import AffiliateButton from '@/components/home/AffiliateButton';
 import TeacherDashboardRoute from './../pages/teacher/TeacherDashboardRoute';
 import StationService from '@/services/StationService';
 
@@ -49,6 +50,8 @@ const HowToApplyPage = lazy(() => import('./../pages/HowToApplyPage'));
 const BookDemoPage = lazy(() => import('./../pages/BookDemoPage'));
 const ReviewFormPage = lazy(() => import('./../pages/ReviewFormPage'));
 const SchoolLoginFinderPage = lazy(() => import('./../pages/SchoolLoginFinderPage'));
+const AffiliateSignupPage = lazy(() => import('./../pages/AffiliateSignupPage'));
+const AffiliateVerifyPage = lazy(() => import('./../pages/AffiliateVerifyPage'));
 const NotFound = lazy(() => import('./../pages/NotFound'));
 
 // Onboarding pages (Main Domain)
@@ -258,6 +261,7 @@ const HomeOrRedirect = () => {
       <Navbar />
       <LazyWrapper><Home /></LazyWrapper>
       <Footer />
+      <AffiliateButton />
       <WhatsAppButton />
     </>
   );
@@ -405,6 +409,14 @@ export const router = createBrowserRouter([
           {
             path: 'school-login',
             element: <LazyWrapper><SchoolLoginFinderPage /></LazyWrapper>,
+          },
+          {
+            path: 'affiliate',
+            element: <LazyWrapper><AffiliateSignupPage /></LazyWrapper>,
+          },
+          {
+            path: 'affiliate/verify',
+            element: <LazyWrapper><AffiliateVerifyPage /></LazyWrapper>,
           },
         ]
       },

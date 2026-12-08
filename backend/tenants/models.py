@@ -340,6 +340,33 @@ class ClientReview(models.Model):
         return f"{self.school_name}: {self.rating}/5"
 
 
+class AffiliateProfile(models.Model):
+    """
+    What someone told us when they applied from the "Earn with us" page.
+
+    The account itself is a platform marketer (users.CustomUser with
+    role='marketer' and no tenant), so it gets the referral code, the
+    ?ref= attribution on school signup and the scoped marketer dashboard that
+    already exist. It stays inactive, and so cannot sign in, until the
+    applicant confirms their email (verified_at).
+    """
+    user = models.OneToOneField(
+        'users.CustomUser', on_delete=models.CASCADE, related_name='affiliate_profile')
+    phone = models.CharField(max_length=30)
+    location = models.CharField(max_length=120, blank=True, default='')
+    # How they plan to reach schools, in their own words.
+    how_they_promote = models.TextField(max_length=1000, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    verified_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'affiliate_profile'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Affiliate {self.user.email}"
+
+
 class TenantService(models.Model):
     """
     Services/features enabled for a tenant.

@@ -36,6 +36,7 @@ from .views import (
     ReviewFormView,
     PublicReviewsView,
 )
+from .affiliates import AffiliateSignupView, AffiliateResendView, AffiliateVerifyView
 
 router = DefaultRouter()
 router.register(r'list', TenantViewSet, basename='tenant')
@@ -104,6 +105,13 @@ urlpatterns = [
     path("public/reviews/", PublicReviewsView.as_view(), name="public-reviews"),
     path("public/review-form/<str:token>/", ReviewFormView.as_view(),
          name="review-form"),
+    # "Earn with us" affiliate applications, also before public/<slug>/.
+    path("public/affiliates/apply/", AffiliateSignupView.as_view(),
+         name="affiliate-apply"),
+    path("public/affiliates/resend/", AffiliateResendView.as_view(),
+         name="affiliate-resend"),
+    path("public/affiliates/verify/", AffiliateVerifyView.as_view(),
+         name="affiliate-verify"),
     path("public/<slug:slug>/", PublicTenantView.as_view(), name="public-tenant"),
     path(
         "setup/exchange/", SetupTokenExchangeView.as_view(), name="setup-token-exchange"

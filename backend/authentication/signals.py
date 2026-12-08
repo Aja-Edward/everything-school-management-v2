@@ -46,10 +46,10 @@ def cleanup_expired_verification_codes(sender, instance=None, created=False, **k
 def send_welcome_email(user):
     from utils.email import send_email_via_brevo
 
-    subject = "Welcome to SchoolMS!"
+    subject = "Welcome to Nuventa Cloud!"
     html_content = f"""
     <div style='font-family:Arial,sans-serif;max-width:600px;margin:0 auto'>
-      <h2>Welcome, {user.first_name}!</h2>
+      <h2>Welcome to Nuventa Cloud, {user.first_name}!</h2>
       <p>Your account has been verified. You can now log in.</p>
     </div>"""
     try:

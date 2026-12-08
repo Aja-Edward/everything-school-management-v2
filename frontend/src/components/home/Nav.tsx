@@ -37,6 +37,7 @@ const Nav: React.FC = () => {
     { label: 'Pricing', href: '/#pricing' },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
+    { label: 'Earn with us', href: '/affiliate' },
   ];
 
   const isActive = (href: string) => {

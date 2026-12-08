@@ -2,7 +2,8 @@
 from django.contrib import admin
 from .models import (
     Tenant, TenantService, ServicePricing, TenantSettings,
-    TenantInvoice, TenantInvoiceLineItem, TenantPayment, TenantInvitation
+    TenantInvoice, TenantInvoiceLineItem, TenantPayment, TenantInvitation,
+    AffiliateProfile,
 )
 
 
@@ -113,3 +114,11 @@ class TenantInvitationAdmin(admin.ModelAdmin):
     list_filter = ['status', 'role', 'created_at']
     search_fields = ['email', 'tenant__name']
     readonly_fields = ['id', 'token', 'created_at']
+
+
+@admin.register(AffiliateProfile)
+class AffiliateProfileAdmin(admin.ModelAdmin):
+    list_display = ['user', 'phone', 'location', 'verified_at', 'created_at']
+    list_filter = ['verified_at']
+    search_fields = ['user__email', 'user__first_name', 'user__last_name', 'phone']
+    readonly_fields = ['created_at', 'verified_at']
