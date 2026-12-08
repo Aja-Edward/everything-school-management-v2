@@ -2,6 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
+import { router } from "./routes";
+import { removeLandingShell } from "./utils/landingShell";
 
 async function bootstrap() {
   const rootElement = document.getElementById("root");
@@ -14,6 +16,12 @@ async function bootstrap() {
   );
 
   document.getElementById("loader")?.remove();
+
+  // A visitor can leave the homepage before its hero has mounted (the hero is
+  // what removes index.html's static copy), so drop the copy on any other page.
+  router.subscribe(({ location }) => {
+    if (location.pathname !== "/") removeLandingShell();
+  });
 }
 
 bootstrap().catch((error) => {
