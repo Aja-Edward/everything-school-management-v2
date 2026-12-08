@@ -273,7 +273,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         subject = "Verify Your Account - SchoolMS"
         html_content = f"""
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <h2 style="color: #333; text-align: center;">Welcome to SchoolMS!</h2>
+            <h2 style="color: #333; text-align: center;">Welcome to Nuventa Cloud!</h2>
             <p>Hi {user.first_name},</p>
             <p>Thank you for registering with SchoolMS. To complete your registration, please use the verification code below:</p>
             

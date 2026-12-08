@@ -33,7 +33,7 @@ def send_email_via_brevo(subject, html_content, to_email):
 
     payload = {
         "sender": {
-            "name": "SchoolMS",
+            "name": "Nuventa Cloud",
             "email": "edwardaja750@gmail.com",  # Must be verified in Brevo
         },
         "to": [{"email": to_email}],

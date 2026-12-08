@@ -81,7 +81,7 @@ const AffiliateVerifyPage: React.FC = () => {
           <CheckCircle2 className="w-12 h-12 text-green-600 mx-auto" aria-hidden="true" />
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
             {state.kind === 'verified'
-              ? `You're in${state.firstName ? `, ${state.firstName}` : ''}!`
+              ? `Welcome to Nuventa Cloud${state.firstName ? `, ${state.firstName}` : ''}!`
               : 'Your email is already confirmed'}
           </h2>
           <p className="text-sm text-gray-600 dark:text-gray-400">
