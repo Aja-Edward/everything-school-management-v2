@@ -78,6 +78,8 @@ declare global {
     _fbq?: Fbq;
     /** Set by the inline snippet in index.html once it has fired PageView. */
     __nuventaPixelBootstrapped?: boolean;
+    /** Google Analytics, defined by the host-guarded snippet in index.html. */
+    gtag?: (...args: unknown[]) => void;
   }
 }
 
@@ -166,7 +168,26 @@ export function initMetaPixel(): boolean {
  * worst possible failure. fbq queues calls made before fbevents.js finishes
  * loading, so nothing is lost either way.
  */
+// Meta's names for the conversions, as Google Analytics' recommended events.
+const GA_EVENT_NAMES: Partial<Record<MetaStandardEvent, string>> = {
+  Lead: 'generate_lead',
+  CompleteRegistration: 'sign_up',
+  Contact: 'contact',
+};
+
+/**
+ * Sends the same conversion to Google Analytics. window.gtag only exists on
+ * the marketing hosts (index.html guards it like the pixel), so tenant hosts
+ * send nothing. Page views are left to GA's own tracking.
+ */
+function trackGoogleAnalyticsEvent(event: MetaStandardEvent, params?: FbqParams): void {
+  if (event === 'PageView' || typeof window === 'undefined' || !window.gtag) return;
+  const name = GA_EVENT_NAMES[event] ?? event.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase();
+  window.gtag('event', name, params);
+}
+
 export function trackPixelEvent(event: MetaStandardEvent, params?: FbqParams): void {
+  trackGoogleAnalyticsEvent(event, params);
   if (!initMetaPixel() || !window.fbq) return;
   window.fbq('track', event, params);
 }

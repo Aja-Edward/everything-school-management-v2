@@ -65,6 +65,32 @@
       })();
     </script>
 
+    <!-- Google Analytics 4 (property "Nuventa Cloud", stream nuventacloud.com) -->
+    <!--
+      Same host guard as the Meta Pixel above, for the same reason: school
+      subdomains and custom domains must request nothing from Google. Inline so
+      the landing page_view is sent before the bundle loads; later page views
+      in the SPA come from GA's enhanced measurement (browser history changes),
+      and conversions from trackPixelEvent in src/utils/metaPixel.ts.
+    -->
+    <script>
+      (function () {
+        var HOSTS = ['nuventacloud.com', 'www.nuventacloud.com'];
+        if (HOSTS.indexOf(window.location.hostname.toLowerCase()) === -1) return;
+
+        var id = 'G-439ZQHHNZX';
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+        document.head.appendChild(s);
+
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', id);
+      })();
+    </script>
+
     <!-- Prevent white flash -->
     <style>
       body {
