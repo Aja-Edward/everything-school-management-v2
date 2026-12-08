@@ -5,6 +5,7 @@ import Schools from '@/components/home/landing/Schools';
 import Problems from '@/components/home/landing/Problems';
 import Features from '@/components/home/landing/Features';
 import HowItWorksSteps from '@/components/home/landing/HowItWorksSteps';
+import VideoWalkthroughs from '@/components/home/landing/VideoWalkthroughs';
 import Pricing from '@/components/home/landing/Pricing';
 import Reviews from '@/components/home/landing/Reviews';
 import Faq from '@/components/home/landing/Faq';
@@ -31,6 +32,7 @@ const Landing = () => {
       <Problems />
       <Features />
       <HowItWorksSteps />
+      <VideoWalkthroughs />
       <Reviews />
       <Pricing />
       <Faq />
