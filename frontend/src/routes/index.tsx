@@ -16,6 +16,7 @@ import FaviconUpdater from '@/components/FaviconUpdater';
 import TitleManager from '@/components/TitleManager';
 import MetaTagManager from '@/components/MetaTagManager';
 import MetaPixel from '@/components/MetaPixel';
+import ClarityGuard from '@/components/ClarityGuard';
 import { lazy, Suspense } from 'react';
 import Navbar from '@/components/home/Nav';
 import Footer from '@/components/home/Footer';
@@ -217,6 +218,7 @@ const RootLayout = () => {
                 <TitleManager />
                 <MetaTagManager />
                 <MetaPixel />
+                <ClarityGuard />
                 <ErrorBoundary>
                   <Outlet />
                 </ErrorBoundary>
