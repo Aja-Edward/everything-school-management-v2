@@ -270,12 +270,12 @@ class RegisterSerializer(serializers.ModelSerializer):
         """Send verification code via email using Brevo"""
         from utils.email import send_email_via_brevo
 
-        subject = "Verify Your Account - SchoolMS"
+        subject = "Verify Your Account - Nuventa Cloud"
         html_content = f"""
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <h2 style="color: #333; text-align: center;">Welcome to Nuventa Cloud!</h2>
             <p>Hi {user.first_name},</p>
-            <p>Thank you for registering with SchoolMS. To complete your registration, please use the verification code below:</p>
+            <p>Thank you for registering with Nuventa Cloud. To complete your registration, please use the verification code below:</p>
             
             <div style="background-color: #f5f5f5; padding: 20px; text-align: center; margin: 20px 0; border-radius: 8px;">
                 <h1 style="color: #007bff; font-size: 32px; margin: 0; letter-spacing: 5px;">{code}</h1>
@@ -287,7 +287,7 @@ class RegisterSerializer(serializers.ModelSerializer):
             
             <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
             <p style="color: #666; font-size: 12px; text-align: center;">
-                This is an automated message from SchoolMS. Please do not reply to this email.
+                This is an automated message from Nuventa Cloud. Please do not reply to this email.
             </p>
         </div>
         """
@@ -391,7 +391,7 @@ class ResendVerificationSerializer(serializers.Serializer):
         if method == "email":
             from utils.email import send_email_via_brevo
             
-            subject = "Verify Your Account - SchoolMS"
+            subject = "Verify Your Account - Nuventa Cloud"
             html_content = f"""
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
                 <h2 style="color: #333; text-align: center;">Account Verification</h2>
@@ -408,7 +408,7 @@ class ResendVerificationSerializer(serializers.Serializer):
                 
                 <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
                 <p style="color: #666; font-size: 12px; text-align: center;">
-                    This is an automated message from SchoolMS. Please do not reply to this email.
+                    This is an automated message from Nuventa Cloud. Please do not reply to this email.
                 </p>
             </div>
             """

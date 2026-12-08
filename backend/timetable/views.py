@@ -101,7 +101,7 @@ class TimetableViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.Model
 
 
 def test_email_view(request):
-    subject = "Test Email from SchoolMS"
+    subject = "Test Email from Nuventa Cloud"
     html_content = "<h2>This is a test email sent using Brevo SMTP API</h2>"
     to_email = "recipient@example.com"  # Change this to your test email
 
