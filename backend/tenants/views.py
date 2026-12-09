@@ -515,6 +515,16 @@ class TenantViewSet(viewsets.ModelViewSet):
         repriced = billing.reprice_unpaid(tenant)
         return Response({**summary, 'invoices_repriced': repriced})
 
+    @action(detail=True, methods=['post'], url_path='send-email')
+    def send_email(self, request, pk=None):
+        """Email the school's owner from the platform admin page."""
+        from .platform_email import send_platform_message
+
+        tenant = self.get_object()
+        first_name = (tenant.owner_name or '').split(' ')[0]
+        return send_platform_message(request, tenant.owner_email, first_name,
+                                     f'tenant {tenant.pk} ({tenant.slug})')
+
     @action(detail=True, methods=['post'])
     def suspend(self, request, pk=None):
         """Suspend a tenant."""
@@ -882,6 +892,14 @@ class PlatformUserViewSet(viewsets.ModelViewSet):
         return User.objects.filter(
             role__in=('superadmin', 'platform_admin', 'marketer')
         ).order_by('-date_joined')
+
+    @action(detail=True, methods=['post'], url_path='send-email')
+    def send_email(self, request, pk=None):
+        """Email this marketer (or platform admin) from the platform admin page."""
+        from .platform_email import send_platform_message
+
+        user = self.get_object()
+        return send_platform_message(request, user.email, user.first_name, f'user {user.pk}')
 
     def perform_destroy(self, instance):
         if instance.id == self.request.user.id:

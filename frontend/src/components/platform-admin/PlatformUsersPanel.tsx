@@ -11,8 +11,9 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Edit2, X, Loader2, AlertCircle, UserCog, Megaphone, ShieldCheck, Copy, Check } from 'lucide-react';
+import { Plus, Trash2, Edit2, X, Loader2, AlertCircle, UserCog, Megaphone, ShieldCheck, Copy, Check, Mail } from 'lucide-react';
 import api from '@/services/api';
+import SendEmailModal, { EmailTarget } from './SendEmailModal';
 
 interface PlatformUser {
   id: number;
@@ -64,6 +65,7 @@ const PlatformUsersPanel: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [emailTarget, setEmailTarget] = useState<EmailTarget | null>(null);
 
   const handleCopyReferralLink = async (u: PlatformUser) => {
     if (!u.referral_code) return;
@@ -227,6 +229,20 @@ const PlatformUsersPanel: React.FC = () => {
                         <button onClick={() => openEdit(u)} className="p-1.5 text-gray-400 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors" title="Edit">
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
+                        {u.email && (
+                          <button
+                            onClick={() => setEmailTarget({
+                              name: u.full_name || u.username,
+                              email: u.email,
+                              endpoint: `/api/tenants/platform-users/${u.id}/send-email/`,
+                            })}
+                            className="p-1.5 text-gray-400 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+                            title={`Email ${u.email}`}
+                            aria-label={`Email ${u.full_name || u.username}`}
+                          >
+                            <Mail className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         {u.role !== 'superadmin' && (
                           <button
                             onClick={() => handleDelete(u)}
@@ -246,6 +262,8 @@ const PlatformUsersPanel: React.FC = () => {
           </div>
         )}
       </div>
+
+      <SendEmailModal target={emailTarget} onClose={() => setEmailTarget(null)} />
 
       {/* Create / edit modal */}
       {form && (

@@ -4,7 +4,7 @@ import {
   LogOut, RefreshCw, AlertCircle, CheckCircle,
   Clock, XCircle, ChevronRight, Building2,
   PowerOff, Power, Trash2, Loader2, X,
-  FileText, UserCog, Copy, Link2, BadgeDollarSign, Inbox, Eye, EyeOff, Star,
+  FileText, UserCog, Copy, Link2, BadgeDollarSign, Inbox, Eye, EyeOff, Star, Mail,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -16,6 +16,13 @@ import ReviewsPanel from '@/components/platform-admin/ReviewsPanel';
 import PlatformUsersPanel from '@/components/platform-admin/PlatformUsersPanel';
 import PlatformBillingPanel from '@/components/platform-admin/PlatformBillingPanel';
 import TenantPricingModal from '@/components/platform-admin/TenantPricingModal';
+import SendEmailModal, { EmailTarget } from '@/components/platform-admin/SendEmailModal';
+
+const emailTargetFor = (t: { id: string; name: string; owner_email: string }): EmailTarget => ({
+  name: t.name,
+  email: t.owner_email,
+  endpoint: `/api/tenants/list/${t.id}/send-email/`,
+});
 
 
 const PLATFORM_LOGO = '/images/nuventa-logo.png';
@@ -290,6 +297,7 @@ const SuperAdminDashboard = () => {
   const [actionLoading, setActionLoading] = useState<Record<string, boolean>>({});
   const [confirm, setConfirm]             = useState<ConfirmState | null>(null);
   const [pricingFor, setPricingFor]       = useState<Tenant | null>(null);
+  const [emailTarget, setEmailTarget]     = useState<EmailTarget | null>(null);
   const [processing, setProcessing]       = useState(false);
   const [actionError, setActionError]     = useState<string | null>(null);
 
@@ -765,6 +773,18 @@ const SuperAdminDashboard = () => {
                                     Pricing
                                   </button>
 
+                                  {/* Email the school's owner from the app */}
+                                  {t.owner_email && (
+                                    <button
+                                      onClick={() => setEmailTarget(emailTargetFor(t))}
+                                      className="inline-flex items-center justify-center p-1.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
+                                      title={`Email ${t.owner_email}`}
+                                      aria-label={`Email ${t.name}`}
+                                    >
+                                      <Mail className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+
                                   {/* Whether its logo scrolls on the marketing homepage */}
                                   <button
                                     onClick={() => handleToggleHomepage(t)}
@@ -859,6 +879,14 @@ const SuperAdminDashboard = () => {
                             >
                               <BadgeDollarSign className="w-3 h-3" />Pricing
                             </button>
+                            {t.owner_email && (
+                              <button
+                                onClick={() => setEmailTarget(emailTargetFor(t))}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
+                              >
+                                <Mail className="w-3 h-3" />Email
+                              </button>
+                            )}
                             <button
                               onClick={() => handleToggleHomepage(t)}
                               disabled={assigningId === t.id}
@@ -916,6 +944,8 @@ const SuperAdminDashboard = () => {
       </main>
 
       {/* ── Confirmation modal ───────────────────────────────────────────────── */}
+      <SendEmailModal target={emailTarget} onClose={() => setEmailTarget(null)} />
+
       {pricingFor && (
         <TenantPricingModal tenant={pricingFor} onClose={() => setPricingFor(null)} />
       )}
