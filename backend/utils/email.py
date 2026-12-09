@@ -10,6 +10,12 @@ api_key = settings.BREVO_API_KEY
 def send_email_via_brevo(subject, html_content, to_email):
     # Check if API key is properly configured
     if not api_key or api_key == "your-brevo-api-key-here":
+        # In production the console backend only prints the email to the
+        # server log, so "sent" would be a lie: report the failure instead.
+        from django.conf import settings
+        if getattr(settings, "ENV", "dev") == "prod":
+            logger.error("BREVO_API_KEY is not set: email to %s was not sent", to_email)
+            return None, "Brevo API key not configured"
         logger.warning("Brevo API key not configured. Using console email backend.")
         # Fallback to console email backend for development
         from django.core.mail import send_mail

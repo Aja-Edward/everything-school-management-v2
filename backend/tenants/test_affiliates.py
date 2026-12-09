@@ -170,6 +170,13 @@ class AffiliateSignupTest(APITestCase):
         self.assertEqual(res.status_code, 201)
         self.assertFalse(res.json()['email_sent'])
 
+    def test_a_failed_resend_says_so_instead_of_claiming_it_went_out(self, send):
+        self.apply()
+        send.return_value = (401, 'Key not found')
+        res = self.post(RESEND, {'email': FORM['email']})
+        self.assertEqual(res.status_code, 503)
+        self.assertIn('could not send', res.json()['detail'])
+
     def test_the_honeypot_saves_nothing(self, send):
         res = self.apply(website='http://spam.example')
         self.assertEqual(res.status_code, 201)

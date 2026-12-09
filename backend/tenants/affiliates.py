@@ -210,7 +210,8 @@ class AffiliateResendView(APIView):
     """
     POST /api/tenants/public/affiliates/resend/ - send the link again. Answers
     the same whether or not the email belongs to a pending affiliate, so it
-    cannot be used to find out who has applied.
+    cannot be used to find out who has applied - except when the email could
+    not be sent, which it reports with a 503 rather than claim it went out.
     """
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -219,8 +220,13 @@ class AffiliateResendView(APIView):
     def post(self, request):
         email = str(request.data.get('email') or '').strip()
         user = _pending_affiliate(email) if email else None
-        if user is not None:
-            send_affiliate_verification(user)
+        if user is not None and not send_affiliate_verification(user):
+            # Saying "we sent a new link" when the send failed leaves the
+            # applicant waiting for an email that is never coming.
+            return Response(
+                {'detail': 'We could not send the email just now. Try again later, '
+                           'or contact us and we will activate your account.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE)
         return Response({'ok': True})
 
 

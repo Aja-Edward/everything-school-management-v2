@@ -69,12 +69,15 @@ const Field: React.FC<{ id: string; label: string; optional?: boolean; error?: s
 
 export const ResendLink: React.FC<{ email: string }> = ({ email }) => {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [errorText, setErrorText] = useState('That did not work. Try again in a few minutes.');
   const resend = async () => {
     setState('sending');
     try {
       await api.post('/api/tenants/public/affiliates/resend/', { email });
       setState('sent');
-    } catch {
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      setErrorText(typeof detail === 'string' && detail ? detail : 'That did not work. Try again in a few minutes.');
       setState('error');
     }
   };
@@ -86,7 +89,7 @@ export const ResendLink: React.FC<{ email: string }> = ({ email }) => {
         className="font-semibold text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-60">
         {state === 'sending' ? 'Sending…' : 'Send it again'}
       </button>
-      {state === 'error' && <span className="block mt-1 text-red-600 dark:text-red-400">That did not work. Try again in a few minutes.</span>}
+      {state === 'error' && <span className="block mt-1 text-red-600 dark:text-red-400">{errorText}</span>}
     </p>
   );
 };
@@ -154,7 +157,8 @@ const AffiliateSignupPage: React.FC = () => {
             </p>
           ) : (
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Your application is saved, but we could not send the email to <b className="text-gray-900 dark:text-white">{done.email}</b> just now.
+              Your application is saved, but we could not send the email to <b className="text-gray-900 dark:text-white">{done.email}</b> just
+              now. Try sending it again in a few minutes. If it still does not arrive, contact us and we will activate your account.
             </p>
           )}
           <ResendLink email={done.email} />
