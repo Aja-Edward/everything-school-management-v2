@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Search,
   Plus,
@@ -25,6 +25,7 @@ import StudentService, {
   EducationLevelType,
 } from '@/services/StudentService';
 import { useNavigate } from 'react-router-dom';
+import api from '@/services/api';
 import ResultSheetView from './ResultSheetView';
 import UploadGuide from '@/components/dashboards/admin/Uploadguide';
 import BulkUploadMenu from '@/components/dashboards/admin/BulkUploadMenu';
@@ -111,79 +112,80 @@ const StudentListEnhanced: React.FC = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  // Search and filters run on the server, over every student. Filtering in
+  // the browser only ever looked at the 20 students on the open page, so a
+  // pupil on page 5 could not be found by name.
+  const reqSeq = useRef(0);
+  const loadedOnce = useRef(false);
+
   const fetchStudents = useCallback(async () => {
-  try {
-    setLoading(true);
-    setError(null);
+    const seq = ++reqSeq.current;
+    try {
+      setLoading(true);
+      setError(null);
 
-    const response = await StudentService.getStudents({
-      page: currentPage,
-      page_size: pageSize,
-    });
+      const search = debouncedSearch.trim();
+      const response = await StudentService.getStudents({
+        page: currentPage,
+        page_size: pageSize,
+        ...(search && { search }),
+        ...(educationLevelFilter && { education_level: educationLevelFilter }),
+        ...(classFilter && { student_class: classFilter }),
+        ...(genderFilter && { gender: genderFilter }),
+      });
+      // A slower, older request (an earlier keystroke) must not overwrite this one.
+      if (seq !== reqSeq.current) return;
 
-    const studentsArray = response.results ?? [];
-    setStudents(studentsArray);
-    setFilteredStudents(studentsArray);
-    setTotalCount(response.count ?? studentsArray.length);
-  } catch (err) {
-    console.error('Error fetching students:', err);
-    setError('Failed to load students. Please try again.');
-    setStudents([]);
-    setFilteredStudents([]);
-  } finally {
-    setLoading(false);
-  }
-}, [currentPage, pageSize]);
-
+      const studentsArray = response.results ?? [];
+      loadedOnce.current = true;
+      setStudents(studentsArray);
+      setFilteredStudents(studentsArray);
+      setTotalCount(response.count ?? studentsArray.length);
+    } catch (err) {
+      if (seq !== reqSeq.current) return;
+      console.error('Error fetching students:', err);
+      setError('Failed to load students. Please try again.');
+      setStudents([]);
+      setFilteredStudents([]);
+    } finally {
+      if (seq === reqSeq.current) setLoading(false);
+    }
+  }, [currentPage, pageSize, debouncedSearch, educationLevelFilter, classFilter, genderFilter]);
 
   useEffect(() => {
-  fetchStudents();
-}, [fetchStudents]);
+    fetchStudents();
+  }, [fetchStudents]);
 
-  // ---- Filtering ----
+  // A new search or filter starts again from page 1.
   useEffect(() => {
-    let filtered = students;
+    setCurrentPage(1);
+  }, [debouncedSearch, educationLevelFilter, classFilter, genderFilter]);
 
-    if (debouncedSearch) {
-      const q = debouncedSearch.toLowerCase();
-      filtered = filtered.filter(
-        (s) =>
-          s.full_name?.toLowerCase().includes(q) ||
-          s.username?.toLowerCase().includes(q) ||
-          s.user?.email?.toLowerCase().includes(q) ||
-          s.registration_number?.toLowerCase().includes(q),
-      );
-    }
-
-    if (educationLevelFilter) {
-      filtered = filtered.filter((s) => s.education_level === educationLevelFilter);
-    }
-
-    if (classFilter) {
-      filtered = filtered.filter(
-        (s) => s.student_class != null && String(s.student_class) === classFilter,
-      );
-    }
-
-    if (genderFilter) {
-      filtered = filtered.filter((s) => s.gender === genderFilter);
-    }
-
-    setFilteredStudents(filtered);
-  }, [students, debouncedSearch, educationLevelFilter, classFilter, genderFilter]);
+  // Every class in the school (not just those on the open page), for the class filter.
+  const [allClasses, setAllClasses] = useState<
+    { id: number; name: string; education_level_type: EducationLevelType | null; order?: number }[]
+  >([]);
+  useEffect(() => {
+    let cancelled = false;
+    api.get('/api/classrooms/classes/', { is_active: true })
+      .then((res: any) => {
+        if (!cancelled) setAllClasses(Array.isArray(res) ? res : (res?.results ?? []));
+      })
+      .catch(() => { if (!cancelled) setAllClasses([]); });
+    return () => { cancelled = true; };
+  }, []);
 
   const availableClasses = React.useMemo(() => {
-    const seen = new Map<string, string>();
-    for (const s of students) {
-      if (s.student_class == null) continue;
-      if (educationLevelFilter && s.education_level !== educationLevelFilter) continue;
-      const key = String(s.student_class);
-      if (!seen.has(key)) seen.set(key, resolveClassDisplay(s));
-    }
-    return Array.from(seen.entries())
-      .map(([value, label]) => ({ value, label }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-  }, [students, educationLevelFilter]);
+    const levelRank = (l: EducationLevelType | null) =>
+      EDUCATION_LEVEL_CHOICES.findIndex((c) => c.value === l);
+    return allClasses
+      .filter((c) => !educationLevelFilter || c.education_level_type === educationLevelFilter)
+      .sort((a, b) =>
+        levelRank(a.education_level_type) - levelRank(b.education_level_type) ||
+        (a.order ?? 0) - (b.order ?? 0) ||
+        a.name.localeCompare(b.name))
+      .map((c) => ({ value: String(c.id), label: c.name }));
+  }, [allClasses, educationLevelFilter]);
 
   // ---- Delete ----
   const handleDeleteStudent = (studentId: number) => {
@@ -220,7 +222,9 @@ const StudentListEnhanced: React.FC = () => {
   // LOADING / ERROR STATES
   // ============================================================================
 
-  if (loading) {
+  // Only before the first list arrives; afterwards the search box must stay
+  // on screen (and keep focus) while a new search loads.
+  if (loading && !loadedOnce.current) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="text-center">
@@ -267,7 +271,7 @@ const StudentListEnhanced: React.FC = () => {
           <div>
             <h1 className="text-2xl font-semibold text-gray-900">Students</h1>
             <p className="text-sm text-gray-500 mt-1">
-              {filteredStudents.length} of {totalCount} students
+              {totalCount}{(debouncedSearch.trim() || activeFiltersCount > 0) ? ' matching' : ''} {totalCount === 1 ? 'student' : 'students'}
             </p>
           </div>
 
@@ -691,7 +695,7 @@ const StudentListEnhanced: React.FC = () => {
      {totalPages > 1 && (
             <div className="flex items-center justify-between bg-white rounded-xl border border-gray-200 px-4 py-3">
               <p className="text-sm text-gray-500">
-                Showing {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, totalPages)} of {totalCount} students
+                Showing {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, totalCount)} of {totalCount} students
               </p>
               <div className="flex items-center gap-1">
                 <button
