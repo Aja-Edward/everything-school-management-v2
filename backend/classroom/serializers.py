@@ -922,6 +922,15 @@ class ClassSerializer(serializers.ModelSerializer):
     grade_level_name = serializers.CharField(
         source="grade_level.name", read_only=True, allow_null=True
     )
+    # NURSERY / PRIMARY / ..., read as Student.education_level reads it, so a
+    # page can list one level's classes.
+    education_level_type = serializers.SerializerMethodField()
+
+    def get_education_level_type(self, obj):
+        level = obj.education_level
+        if not level:
+            return None
+        return level.level_type or (level.code or "").upper() or None
 
     class Meta:
         model = StudentClass
@@ -931,6 +940,7 @@ class ClassSerializer(serializers.ModelSerializer):
             "code",
             "education_level",
             "education_level_name",
+            "education_level_type",
             "grade_level",
             "grade_level_name",
             "grade_number",

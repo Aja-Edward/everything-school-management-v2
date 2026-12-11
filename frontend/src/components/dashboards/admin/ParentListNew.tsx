@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Search, Plus, Edit, Trash2, Eye, User,
   Phone, MapPin, Users, GraduationCap, X,
@@ -50,13 +50,31 @@ const ParentListNew: React.FC = () => {
 
   // ── Fetch ──────────────────────────────────────────────────────────────────
 
+  // Search and filters run on the server, over every parent: filtering in the
+  // browser only ever looked at the 20 parents on the open page.
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchTerm.trim()), 350);
+    return () => clearTimeout(t);
+  }, [searchTerm]);
+  const reqSeq     = useRef(0);
+  const loadedOnce = useRef(false);
+
   const fetchParents = async (page = 1) => {
+  const seq = ++reqSeq.current;
   try {
     setLoading(true);
     setError(null);
-    const response: any = await api.get(
-      `/api/parents/?page=${page}&page_size=${pageSize}`
-    );
+    const response: any = await api.get('/api/parents/', {
+      page,
+      page_size: pageSize,
+      ...(debouncedSearch && { search: debouncedSearch }),
+      ...(educationLevelFilter !== 'all' && { education_level: educationLevelFilter }),
+      ...(streamFilter !== 'all' && { stream: streamFilter }),
+    });
+    // A slower, older request (an earlier keystroke) must not overwrite this one.
+    if (seq !== reqSeq.current) return;
+    loadedOnce.current = true;
 
     const parentsArray = Array.isArray(response)
       ? response
@@ -86,43 +104,21 @@ const ParentListNew: React.FC = () => {
     setFilteredParents(sanitizedParents);
     setCurrentPage(page);
   } catch (err) {
+    if (seq !== reqSeq.current) return;
     console.error('Error fetching parents:', err);
     setError('Failed to load parents. Please try again.');
     setParents([]);
     setFilteredParents([]);
   } finally {
-    setLoading(false);
+    if (seq === reqSeq.current) setLoading(false);
   }
 };
 
-useEffect(() => { fetchParents(1); }, []);
-  // ── Filter ─────────────────────────────────────────────────────────────────
+  // First load, and page 1 again whenever the search or a filter changes.
+  useEffect(() => { fetchParents(1); }, [debouncedSearch, educationLevelFilter, streamFilter]);
 
-  useEffect(() => {
-  const filtered = parents.filter((parent) => {
-    const email     = typeof parent.user === 'string' ? parent.user : '';
-    const firstName = parent.user_first_name || '';
-    const lastName  = parent.user_last_name  || '';
-
-    const matchesSearch =
-      email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lastName.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesStream =
-      streamFilter === 'all' ||
-      parent.students.some((c) => c.stream_name === streamFilter);
-
-    const matchesLevel =
-      educationLevelFilter === 'all' ||
-      parent.students.some(
-        (c) => c.education_level_display === educationLevelFilter
-      );
-
-    return matchesSearch && matchesStream && matchesLevel;
-  });
-  setFilteredParents(filtered);
-}, [searchTerm, parents, streamFilter, educationLevelFilter]);
+  // The list is already filtered; this keeps the page in step with local edits.
+  useEffect(() => { setFilteredParents(parents); }, [parents]);
 
   // ── Actions ────────────────────────────────────────────────────────────────
 
@@ -222,7 +218,9 @@ useEffect(() => { fetchParents(1); }, []);
 
   // ── Loading / error guards ─────────────────────────────────────────────────
 
-  if (loading) {
+  // Only before the first list arrives; afterwards the search box must stay
+  // on screen (and keep focus) while a new search loads.
+  if (loading && !loadedOnce.current) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600" />
@@ -293,7 +291,7 @@ useEffect(() => { fetchParents(1); }, []);
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
-                placeholder="Search parents by name or email..."
+                placeholder="Search by parent name, email, phone, or a child's name…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -307,11 +305,10 @@ useEffect(() => { fetchParents(1); }, []);
                 className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
               >
                 <option value="all">All Education Levels</option>
-                <option value="Nursery">Nursery</option>
-                <option value="Primary">Primary</option>
-                <option value="Junior Secondary">Junior Secondary</option>
-                <option value="Senior Secondary">Senior Secondary</option>
-                <option value="Secondary (Legacy)">Secondary (Legacy)</option>
+                <option value="NURSERY">Nursery</option>
+                <option value="PRIMARY">Primary</option>
+                <option value="JUNIOR_SECONDARY">Junior Secondary</option>
+                <option value="SENIOR_SECONDARY">Senior Secondary</option>
               </select>
 
               <select
@@ -327,7 +324,7 @@ useEffect(() => { fetchParents(1); }, []);
               </select>
 
               <span className="text-sm text-gray-500">
-              {filteredParents.length} shown · {totalCount} total
+              {totalCount} {debouncedSearch || educationLevelFilter !== 'all' || streamFilter !== 'all' ? 'matching' : 'total'}
             </span>
             </div>
           </div>

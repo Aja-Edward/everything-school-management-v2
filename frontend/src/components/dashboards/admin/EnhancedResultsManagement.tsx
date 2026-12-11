@@ -15,8 +15,27 @@ import ResultService, {
   PaginatedTermReports,
 } from '@/services/ResultService';
 import academicsService, { AcademicSession, Term } from '@/services/AcademicsService';
+import api from '@/services/api';
 import AddResultForm from './AddResultForm';
 import EditResultForm from './EditResultForm';
+
+/** A class (Primary 3, JSS 1...) for the class filters. */
+interface ClassOption {
+  id: number;
+  name: string;
+  education_level_type: EducationLevelType | null;
+  order?: number;
+}
+
+/** `value`, once it has stopped changing for `delay` ms. */
+function useDebounced<T>(value: T, delay = 350): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(t);
+  }, [value, delay]);
+  return debounced;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONSTANTS
@@ -87,6 +106,8 @@ interface TrFilters {
   search: string;
   status: ResultStatus | 'all';
   level:  EducationLevelType | 'all';
+  /** classroom.Class id, or '' for every class. */
+  classId: string;
 }
 
 /** A term in the order the school runs them: by term type, then start date. */
@@ -556,8 +577,14 @@ const EnhancedResultsManagement: React.FC = () => {
   const [trPublishedCount, setTrPublishedCount] = useState(0);
 
   const [trFilters, setTrFilters] = useState<TrFilters>({
-    search: '', status: 'all', level: 'all',
+    search: '', status: 'all', level: 'all', classId: '',
   });
+  const trSearch = useDebounced(trFilters.search);
+  // Each load takes a number; a response that is not the latest is dropped,
+  // so a slow earlier request (All Levels, or "Ad" before "Ada") never
+  // overwrites the list the admin has since asked for.
+  const trReqSeq = useRef(0);
+  const trLoadedOnce = useRef(false);
   const [trSelectedIds, setTrSelectedIds] = useState<string[]>([]);
   const [trCurrentPage, setTrCurrentPage] = useState(1);
   const [trPageSize, setTrPageSize]       = useState(20);
@@ -593,6 +620,11 @@ const EnhancedResultsManagement: React.FC = () => {
   const [srFilterStatus, setSrFilterStatus]         = useState<string>('all');
   const [srFilterLevel, setSrFilterLevel]           = useState<EducationLevelType | 'all'>('all');
   const [srSearch, setSrSearch]                     = useState('');
+  const srSearchDebounced                           = useDebounced(srSearch);
+  const [srFilterClass, setSrFilterClass]           = useState<string>('');
+  const srReqSeq                                    = useRef(0);
+  // Every class in the school, for both tabs' class filters.
+  const [classes, setClasses]                       = useState<ClassOption[]>([]);
   const [srActionLoading, setSrActionLoading]       = useState<string | null>(null);
   const [srCurrentPage, setSrCurrentPage]           = useState(1);
   const [srTotalCount, setSrTotalCount]             = useState(0);
@@ -650,14 +682,17 @@ const EnhancedResultsManagement: React.FC = () => {
 
   const loadTermReports = useCallback(async (silent = false) => {
     if (termId === null) return; // the session's terms are still loading
+    const seq = ++trReqSeq.current;
     if (silent) setTrRefreshing(true);
     else setTrLoading(true);
     setTrError(null);
 
+    const search = trSearch.trim();
     const baseParams = {
       ...(trFilters.status !== 'all' && { status: trFilters.status as ResultStatus }),
-      ...(trFilters.search  !== ''   && { search: trFilters.search }),
+      ...(search            !== ''   && { search }),
       ...(trFilters.level   !== 'all' && { level: trFilters.level as EducationLevelType }),
+      ...(trFilters.classId !== ''   && { student__student_class: trFilters.classId }),
       ...(sessionId !== null && { exam_session__academic_session: sessionId }),
       ...(typeof termId === 'number' && { exam_session__term: termId }),
     };
@@ -670,33 +705,41 @@ const EnhancedResultsManagement: React.FC = () => {
         ResultService.getAllTermReports({ ...baseParams, summary: 1, status: 'PUBLISHED', page: 1, page_size: 1 } as any),
       ]);
 
+      if (seq !== trReqSeq.current) return; // a newer load has started
+      trLoadedOnce.current = true;
       setReports(mainRes.results as EnrichedReport[]);
       setTrTotalCount(mainRes.count);
       setTrDraftCount(draftRes.count);
       setTrApprovedCount(approvedRes.count);
       setTrPublishedCount(publishedRes.count);
     } catch (err: any) {
+      if (seq !== trReqSeq.current) return;
       setTrError(err?.message || 'Failed to load results.');
     } finally {
-      setTrLoading(false);
-      setTrRefreshing(false);
+      if (seq === trReqSeq.current) {
+        setTrLoading(false);
+        setTrRefreshing(false);
+      }
     }
-  }, [trCurrentPage, trPageSize, trFilters, sessionId, termId]);
+  }, [trCurrentPage, trPageSize, trFilters.status, trFilters.level, trFilters.classId, trSearch, sessionId, termId]);
 
   useEffect(() => { loadTermReports(); }, [loadTermReports]);
 
   // Reset to page 1 when filters, session or term change
-  useEffect(() => { setTrCurrentPage(1); }, [trFilters, sessionId, termId, trPageSize]);
+  useEffect(() => { setTrCurrentPage(1); }, [trFilters.status, trFilters.level, trFilters.classId, trSearch, sessionId, termId, trPageSize]);
 
   // ── Load Subject Results ──────────────────────────────────────────────────
 
   const loadSubjectResults = useCallback(async () => {
     if (termId === null) return; // the session's terms are still loading
+    const seq = ++srReqSeq.current;
     setSrLoading(true);
 
+    const search = srSearchDebounced.trim();
     const baseParams = {
       ...(srFilterLevel !== 'all' && { level:  srFilterLevel }),
-      ...(srSearch      !== ''    && { search: srSearch }),
+      ...(search        !== ''    && { search }),
+      ...(srFilterClass !== ''    && { student_class: srFilterClass }),
       ...(sessionId !== null && { exam_session__academic_session: sessionId }),
       ...(typeof termId === 'number' && { exam_session__term: termId }),
     };
@@ -714,6 +757,7 @@ const EnhancedResultsManagement: React.FC = () => {
         ResultService.getAllSubjectResultsPaginated({ ...baseParams, status: 'PUBLISHED', page: 1, page_size: 1 }),
       ]);
 
+      if (seq !== srReqSeq.current) return; // a newer load has started
       setSubjectResults(mainRes.results as any[]);
       (mainRes.results as any[]).forEach((r) => {
         srLevelById.current[String(r.id)] = r.education_level;
@@ -722,17 +766,42 @@ const EnhancedResultsManagement: React.FC = () => {
       setSrDraftCount(draftRes.count);
       setSrApprovedCount(approvedRes.count);
       setSrPublishedCount(publishedRes.count);
+    } catch (err: any) {
+      if (seq === srReqSeq.current) toast.error(err?.message || 'Failed to load subject results.');
     } finally {
-      setSrLoading(false);
+      if (seq === srReqSeq.current) setSrLoading(false);
     }
-  }, [srCurrentPage, srPageSize, srFilterStatus, srFilterLevel, srSearch, sessionId, termId]);
+  }, [srCurrentPage, srPageSize, srFilterStatus, srFilterLevel, srFilterClass, srSearchDebounced, sessionId, termId]);
 
   useEffect(() => {
     if (activeTab === 'subject-results') loadSubjectResults();
   }, [activeTab, loadSubjectResults]);
 
   // Reset to page 1 when any filter changes
-  useEffect(() => { setSrCurrentPage(1); }, [srFilterLevel, srFilterStatus, srSearch, sessionId, termId, srPageSize]);
+  useEffect(() => { setSrCurrentPage(1); }, [srFilterLevel, srFilterStatus, srFilterClass, srSearchDebounced, sessionId, termId, srPageSize]);
+
+  // The school's classes, once, for the class filters.
+  useEffect(() => {
+    let cancelled = false;
+    api.get('/api/classrooms/classes/', { is_active: true })
+      .then((res: any) => {
+        if (cancelled) return;
+        const list: ClassOption[] = Array.isArray(res) ? res : (res?.results ?? []);
+        setClasses(list);
+      })
+      .catch(() => { if (!cancelled) setClasses([]); });
+    return () => { cancelled = true; };
+  }, []);
+
+  /** The classes of `level`, in school order; every class for 'all'. */
+  const classesFor = (level: EducationLevelType | 'all') =>
+    classes
+      .filter((c) => level === 'all' || c.education_level_type === level)
+      .sort((a, b) =>
+        EDUCATION_LEVELS.indexOf(a.education_level_type as EducationLevelType) -
+          EDUCATION_LEVELS.indexOf(b.education_level_type as EducationLevelType) ||
+        (a.order ?? 0) - (b.order ?? 0) ||
+        a.name.localeCompare(b.name));
 
   // ── Shared refresh ────────────────────────────────────────────────────────
 
@@ -1106,7 +1175,9 @@ const EnhancedResultsManagement: React.FC = () => {
 
   // ── Guard: initial full-screen loading / error ────────────────────────────
 
-  if (trLoading && activeTab === 'term-reports' && reports.length === 0) {
+  // Only before the first list arrives: later, a filter that matched nothing
+  // would swap the page (and the search box being typed in) for a spinner.
+  if (trLoading && activeTab === 'term-reports' && !trLoadedOnce.current) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center">
@@ -1208,10 +1279,10 @@ const EnhancedResultsManagement: React.FC = () => {
             </button>
             <button
               onClick={handleRefresh}
-              disabled={trRefreshing || srLoading}
+              disabled={trRefreshing || trLoading || srLoading}
               className="flex items-center gap-1.5 px-3 py-2 border border-slate-300 rounded-xl text-slate-600 text-sm hover:bg-white transition-colors disabled:opacity-50"
             >
-              <RefreshCw className={`w-4 h-4 ${(trRefreshing || srLoading) ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${(trRefreshing || trLoading || srLoading) ? 'animate-spin' : ''}`} />
               Refresh
             </button>
             {activeTab === 'term-reports' && (
@@ -1277,7 +1348,7 @@ const EnhancedResultsManagement: React.FC = () => {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search student or subject…"
+                    placeholder="Search student name, admission no. or subject…"
                     value={srSearch}
                     onChange={(e) => setSrSearch(e.target.value)}
                     className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
@@ -1285,11 +1356,31 @@ const EnhancedResultsManagement: React.FC = () => {
                 </div>
                 <select
                   value={srFilterLevel}
-                  onChange={(e) => setSrFilterLevel(e.target.value as any)}
+                  onChange={(e) => {
+                    const level = e.target.value as EducationLevelType | 'all';
+                    setSrFilterLevel(level);
+                    // Drop a class that is not in the new level.
+                    const cls = classes.find((c) => String(c.id) === srFilterClass);
+                    if (cls && level !== 'all' && cls.education_level_type !== level) setSrFilterClass('');
+                  }}
                   className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
                 >
                   <option value="all">All Levels</option>
                   {EDUCATION_LEVELS.map((l) => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
+                </select>
+                <select
+                  value={srFilterClass}
+                  onChange={(e) => {
+                    const cls = classes.find((c) => String(c.id) === e.target.value);
+                    setSrFilterClass(e.target.value);
+                    if (cls?.education_level_type) setSrFilterLevel(cls.education_level_type);
+                  }}
+                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                >
+                  <option value="">All Classes</option>
+                  {classesFor(srFilterLevel).map((c) => (
+                    <option key={c.id} value={String(c.id)}>{c.name}</option>
+                  ))}
                 </select>
                 <select
                   value={srFilterStatus}
@@ -1582,12 +1673,12 @@ const EnhancedResultsManagement: React.FC = () => {
 
             {/* Filters */}
             <div className="bg-white rounded-2xl border border-slate-200 p-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search student or class…"
+                    placeholder="Search student name or admission no.…"
                     value={trFilters.search}
                     onChange={(e) => setTrFilters((f) => ({ ...f, search: e.target.value }))}
                     className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
@@ -1605,16 +1696,43 @@ const EnhancedResultsManagement: React.FC = () => {
                 </select>
                 <select
                   value={trFilters.level}
-                  onChange={(e) => setTrFilters((f) => ({ ...f, level: e.target.value as any }))}
+                  onChange={(e) => {
+                    const level = e.target.value as EducationLevelType | 'all';
+                    setTrFilters((f) => {
+                      const cls = classes.find((c) => String(c.id) === f.classId);
+                      const keepClass = !cls || level === 'all' || cls.education_level_type === level;
+                      return { ...f, level, classId: keepClass ? f.classId : '' };
+                    });
+                  }}
                   className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
                 >
                   <option value="all">All Levels</option>
                   {EDUCATION_LEVELS.map((l) => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
                 </select>
+                <select
+                  value={trFilters.classId}
+                  onChange={(e) => {
+                    const classId = e.target.value;
+                    const cls = classes.find((c) => String(c.id) === classId);
+                    // A class's reports live under its own level's endpoint,
+                    // so picking a class also picks its level.
+                    setTrFilters((f) => ({
+                      ...f,
+                      classId,
+                      level: cls?.education_level_type ?? f.level,
+                    }));
+                  }}
+                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                >
+                  <option value="">All Classes</option>
+                  {classesFor(trFilters.level).map((c) => (
+                    <option key={c.id} value={String(c.id)}>{c.name}</option>
+                  ))}
+                </select>
               </div>
-              {(trFilters.status !== 'all' || trFilters.level !== 'all' || trFilters.search) && (
+              {(trFilters.status !== 'all' || trFilters.level !== 'all' || trFilters.classId || trFilters.search) && (
                 <button
-                  onClick={() => setTrFilters({ search: '', status: 'all', level: 'all' })}
+                  onClick={() => setTrFilters({ search: '', status: 'all', level: 'all', classId: '' })}
                   className="mt-3 text-xs text-violet-600 hover:underline"
                 >
                   Clear filters

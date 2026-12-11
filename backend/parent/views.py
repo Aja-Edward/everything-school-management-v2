@@ -10,6 +10,7 @@ from .models import ParentStudentRelationship
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from utils.section_filtering import AutoSectionFilterMixin
+from classroom.level_filter import education_level_q, name_terms_q
 from tenants.mixins import TenantFilterMixin
 from utils.pagination import StandardResultsPagination
 from .models import ParentProfile
@@ -61,12 +62,55 @@ class ParentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVie
         ):
             queryset = queryset.filter(user=user)
 
+        if self.action == "list":
+            queryset = self._apply_list_filters(queryset)
+
         return queryset.select_related("user").prefetch_related(
             Prefetch(
                 "students",
                 queryset=Student.objects.select_related("user", "stream")
             )
         )
+
+    def _apply_list_filters(self, queryset):
+        """?search=, ?education_level= and ?stream= for the admin parent list.
+
+        They run here, over every parent, because the list is paged: filtering
+        in the browser only ever searched the 20 parents on the open page.
+        Each word of the search must match the parent (name, email, username,
+        phone) or one of their children (name, registration number), so
+        "Mary Okafor" finds her and "Okafor" also finds her by a child.
+        """
+        params = self.request.query_params
+        filtered = False
+
+        for term in params.get("search", "").split():
+            queryset = queryset.filter(
+                name_terms_q(term, (
+                    "user__first_name", "user__last_name", "user__middle_name",
+                    "user__email", "user__username", "phone",
+                ))
+                | name_terms_q(term, (
+                    "students__user__first_name", "students__user__last_name",
+                    "students__user__middle_name", "students__registration_number",
+                ))
+            )
+            filtered = True
+
+        level_q = education_level_q(
+            "students__student_class__education_level", params.get("education_level")
+        )
+        if level_q is not None:
+            queryset = queryset.filter(level_q)
+            filtered = True
+
+        stream = params.get("stream", "").strip()
+        if stream:
+            queryset = queryset.filter(students__stream__name__iexact=stream)
+            filtered = True
+
+        # The joins through students repeat a parent once per matching child.
+        return queryset.distinct() if filtered else queryset
 
     @action(detail=False, methods=["get"], url_path="search")
     def search(self, request):

@@ -2325,8 +2325,11 @@ class SeniorSecondaryTermReportViewSet(
     # unknown params, so the term selector was a no-op.
     filterset_fields = ["student", "exam_session", "exam_session__term",
                         "exam_session__academic_session",
-                        "status", "is_published", "stream"]
-    search_fields = ["student__user__first_name", "student__user__last_name"]
+                        "status", "is_published", "stream",
+                        "student__student_class", "student__section"]
+    search_fields = ["student__user__first_name", "student__user__last_name",
+                     "student__user__middle_name", "student__registration_number",
+                     "student__student_class__name"]
 
     def get_serializer_class(self):
         if self.action in ("create", "update", "partial_update"):
@@ -2781,8 +2784,11 @@ class JuniorSecondaryTermReportViewSet(
     # unknown params, so the term selector was a no-op.
     filterset_fields = ["student", "exam_session", "exam_session__term",
                         "exam_session__academic_session",
-                        "status", "is_published"]
-    search_fields = ["student__user__first_name", "student__user__last_name"]
+                        "status", "is_published",
+                        "student__student_class", "student__section"]
+    search_fields = ["student__user__first_name", "student__user__last_name",
+                     "student__user__middle_name", "student__registration_number",
+                     "student__student_class__name"]
 
     def get_serializer_class(self):
         if self.action in ("create", "update", "partial_update"):
@@ -3204,8 +3210,11 @@ class PrimaryTermReportViewSet(
     # unknown params, so the term selector was a no-op.
     filterset_fields = ["student", "exam_session", "exam_session__term",
                         "exam_session__academic_session",
-                        "status", "is_published"]
-    search_fields = ["student__user__first_name", "student__user__last_name"]
+                        "status", "is_published",
+                        "student__student_class", "student__section"]
+    search_fields = ["student__user__first_name", "student__user__last_name",
+                     "student__user__middle_name", "student__registration_number",
+                     "student__student_class__name"]
 
     def get_serializer_class(self):
         if self.action in ("create", "update", "partial_update"):
@@ -3687,8 +3696,11 @@ class NurseryTermReportViewSet(
     # unknown params, so the term selector was a no-op.
     filterset_fields = ["student", "exam_session", "exam_session__term",
                         "exam_session__academic_session",
-                        "status", "is_published"]
-    search_fields = ["student__user__first_name", "student__user__last_name"]
+                        "status", "is_published",
+                        "student__student_class", "student__section"]
+    search_fields = ["student__user__first_name", "student__user__last_name",
+                     "student__user__middle_name", "student__registration_number",
+                     "student__student_class__name"]
 
     def get_serializer_class(self):
         if self.action in ("create", "update", "partial_update"):
@@ -4049,6 +4061,9 @@ class UnifiedSubjectResultViewSet(TenantFilterMixin, viewsets.ViewSet):
                 return None
 
         subject_f = int_param("subject")
+        # The student's current class (classroom.Class id) and section.
+        class_f = int_param("student_class")
+        section_f = int_param("section")
         # One session's term, by id: the same params the term-report lists
         # take. term_name alone ("First") matched that term in every session.
         session_f = int_param("exam_session__academic_session")
@@ -4088,12 +4103,22 @@ class UnifiedSubjectResultViewSet(TenantFilterMixin, viewsets.ViewSet):
                 qs = qs.filter(subject_id=subject_f)
             if status_f and status_f in (DRAFT, APPROVED, PUBLISHED):
                 qs = qs.filter(status=status_f)
-            if search:
+            # Every word must match somewhere, so "Ada Obi" narrows to Ada
+            # Obi rather than failing (no single name field holds both words)
+            # or matching every Ada and every Obi.
+            for term in search.split():
                 qs = qs.filter(
-                    Q(student__user__first_name__icontains=search) |
-                    Q(student__user__last_name__icontains=search) |
-                    Q(subject__name__icontains=search)
+                    Q(student__user__first_name__icontains=term) |
+                    Q(student__user__last_name__icontains=term) |
+                    Q(student__user__middle_name__icontains=term) |
+                    Q(student__registration_number__icontains=term) |
+                    Q(subject__name__icontains=term) |
+                    Q(subject__code__iexact=term)
                 )
+            if class_f:
+                qs = qs.filter(student__student_class_id=class_f)
+            if section_f:
+                qs = qs.filter(student__section_id=section_f)
             if term_name:
                 qs = qs.filter(
                     exam_session__term__term_type__name__icontains=term_name)

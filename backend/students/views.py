@@ -48,6 +48,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated, AllowAny, IsAdminUser, BasePermission
 from rest_framework.exceptions import PermissionDenied
 from common.admin_access import admin_level_access, can_manage_level
+from classroom.level_filter import education_level_q
 
 
 class IsPlatformAdmin(BasePermission):
@@ -930,6 +931,7 @@ class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
     search_fields = [
         "user__first_name",
         "user__last_name",
+        "user__middle_name",
         "user__email",
         "parent_contact",
         "registration_number",
@@ -1011,7 +1013,15 @@ class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
             "stream__stream_type_new",
         ).prefetch_related("parents")
 
-        logger.info(f"📊 Final queryset count: {queryset.count()} students")
+        # ?education_level=PRIMARY, so the admin list filters every page and
+        # not just the one the browser holds.
+        level_q = education_level_q(
+            "student_class__education_level",
+            self.request.query_params.get("education_level"),
+        )
+        if level_q is not None:
+            queryset = queryset.filter(level_q)
+
         return queryset
 
     def get_serializer_class(self):
