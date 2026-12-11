@@ -19,6 +19,7 @@ const TenantContactPage: React.FC = () => {
 
   useEffect(() => {
     LandingPageService.getPublic().then(d => {
+      if (!d) return; // not set up yet
       setLanding(d);
       setSection(d.sections.find(s => s.section_type === 'contact' && s.is_enabled) ?? null);
       if (d.ribbon_enabled && d.ribbon_text) {

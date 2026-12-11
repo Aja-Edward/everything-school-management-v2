@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { tenantService, PublicTenant, PublicTenantSettings } from '@/services/TenantService';
+import { setSiteTenantSlug } from '@/services/api';
 
 
 
@@ -140,6 +141,7 @@ export function TenantProvider({ children }: TenantProviderProps) {
     setTenant(t);
     setSettings(s);
     setSlug(tenantSlug);
+    setSiteTenantSlug(tenantSlug); // survives clearAuthData(); see api.ts
     localStorage.setItem('tenantSlug', tenantSlug);
     writeCache(tenantSlug, t, s);
   };

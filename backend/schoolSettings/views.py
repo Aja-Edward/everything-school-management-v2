@@ -1868,7 +1868,11 @@ class LandingPageView(APIView):
         try:
             landing = TenantLandingPage.objects.get(tenant=tenant)
         except TenantLandingPage.DoesNotExist:
-            return Response({"detail": "Landing page not configured."}, status=404)
+            # A school that hasn't set up its website yet is a normal state,
+            # not a missing resource: every visitor to its homepage asks this,
+            # and a 404 shows up in their browser console as an error. The
+            # frontend shows its "being set up" page when the body is empty.
+            return Response(None, status=status.HTTP_200_OK)
         serializer = TenantLandingPageSerializer(landing)
         return Response(serializer.data)
 

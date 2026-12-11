@@ -17,7 +17,23 @@ const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'api', 'admin', 'staging']);
  * tenant-scoped request comes back 403 "Tenant context required", which reads
  * as a permissions problem rather than a missing header.
  */
+/**
+ * The school whose site this page is, once TenantContext has resolved it.
+ *
+ * Held in memory, not localStorage, because clearAuthData() removes
+ * localStorage's tenantSlug whenever a visitor turns out not to be logged in.
+ * On a custom domain (www.godstreasureschools.com) the hostname can't name the
+ * school, so a first-time visitor's landing request then went out with no
+ * school at all, got 404 "Tenant not found", and saw "website is being set up"
+ * on a school whose website was published.
+ */
+let siteTenantSlug: string | null = null;
+export const setSiteTenantSlug = (slug: string | null): void => {
+  siteTenantSlug = slug;
+};
+
 export const getTenantSlug = (): string | null => {
+  if (siteTenantSlug) return siteTenantSlug;
   const stored = localStorage.getItem('tenantSlug');
   if (stored) return stored;
 

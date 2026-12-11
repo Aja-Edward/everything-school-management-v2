@@ -8,6 +8,7 @@ import HeroSection from '@/components/tenant/HeroSection';
 import TenantFooter from '@/components/tenant/TenantFooter';
 import LazyImage from '@/components/tenant/LazyImage';
 import { fetchLiveEvents, eventImage, type SchoolEvent } from '@/utils/schoolEvents';
+import { readableTextColor } from '@/utils/readableTextColor';
 import {
   BookOpen, Users, Award, MapPin, Phone, Mail, Calendar,
   ChevronRight, GraduationCap, Star, ArrowRight,
@@ -102,22 +103,24 @@ const TenantLandingPage: React.FC = () => {
 
   /* Unpublished state: show a soft placeholder */
   if (error === 'not_published' || !landing) {
+    // The school's own colour stays; only the text on it adapts.
+    const onPrimary = readableTextColor(primaryColor);
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50 px-4">
+      <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50 px-4">
         <div className="max-w-md text-center">
           <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
-            style={{ backgroundColor: primaryColor }}>
-            <GraduationCap className="w-10 h-10 text-white" />
+            style={{ backgroundColor: primaryColor, color: onPrimary }}>
+            <GraduationCap className="w-10 h-10" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-3">{tenant?.name ?? 'School Portal'}</h1>
-          <p className="text-gray-500 mb-8">Our public website is being set up. Please use the portal to access your account.</p>
+          <p className="text-gray-600 mb-8">Our public website is being set up. Please use the portal to access your account.</p>
           <Link to="/login"
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-xl font-semibold text-white"
-            style={{ backgroundColor: primaryColor }}>
-            Go to Portal <ArrowRight className="w-4 h-4" />
+            className="inline-flex items-center gap-2 px-7 py-3 rounded-xl font-semibold"
+            style={{ backgroundColor: primaryColor, color: onPrimary }}>
+            Go to Portal <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
-      </div>
+      </main>
     );
   }
 

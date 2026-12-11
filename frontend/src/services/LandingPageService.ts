@@ -91,7 +91,8 @@ const BASE = '/school-settings/landing';
 
 const LandingPageService = {
   /** Public: fetch published landing page (no auth required) */
-  getPublic: (): Promise<TenantLandingPage> =>
+  /** Public landing page, or null when the school hasn't set one up yet. */
+  getPublic: (): Promise<TenantLandingPage | null> =>
     api.get(BASE + '/'),
 
   /** Admin: fetch landing page including unpublished */
