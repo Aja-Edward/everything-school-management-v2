@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { cloudinaryImage } from '@/utils/cloudinaryImage';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, GraduationCap } from 'lucide-react';
 import type { NavigationLink } from '@/services/LandingPageService';
@@ -51,8 +52,11 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
           <Link to="/" className="flex items-center gap-3 shrink-0">
             {logo ? (
               <img
-                src={logo}
-                alt={schoolName}
+                src={cloudinaryImage(logo, 96)}
+                // The school's name is written right beside it.
+                alt=""
+                width={40}
+                height={40}
                 className="h-10 w-10 object-contain rounded-full"
               />
             ) : (

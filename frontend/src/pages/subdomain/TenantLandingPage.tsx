@@ -8,7 +8,7 @@ import HeroSection from '@/components/tenant/HeroSection';
 import TenantFooter from '@/components/tenant/TenantFooter';
 import LazyImage from '@/components/tenant/LazyImage';
 import { fetchLiveEvents, eventImage, type SchoolEvent } from '@/utils/schoolEvents';
-import { readableTextColor } from '@/utils/readableTextColor';
+import { readableTextColor, accessibleAccent } from '@/utils/readableTextColor';
 import {
   BookOpen, Users, Award, MapPin, Phone, Mail, Calendar,
   ChevronRight, GraduationCap, Star, ArrowRight,
@@ -35,6 +35,12 @@ const TenantLandingPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const primaryColor = settings?.primary_color || '#1e40af';
+  // The school's colour, darkened only if needed so text in it (and white
+  // text on it) reads on white. Icons and decorations keep primaryColor.
+  const accent = accessibleAccent(primaryColor, 4.8);
+  // The small section labels sit on a pale tint of the colour, not white,
+  // so they need a little more contrast.
+  const badgeText = accessibleAccent(primaryColor, 5.6);
 
   useEffect(() => {
     if (tenantLoading) return;
@@ -184,7 +190,7 @@ const TenantLandingPage: React.FC = () => {
               ] as { icon: React.ReactNode; label: string; value: string }[]).map((s, i) => (
                 <div key={i} className="text-center">
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-2"
-                    style={{ backgroundColor: `${primaryColor}18`, color: primaryColor }}>
+                    style={{ backgroundColor: `${primaryColor}18`, color: badgeText }}>
                     {s.icon}
                   </div>
                   <div className="text-2xl font-bold text-gray-900">{s.value}</div>
@@ -224,7 +230,7 @@ const TenantLandingPage: React.FC = () => {
               {/* Text */}
               <div className="order-1 lg:order-2">
                 <span className="inline-block text-xs font-semibold uppercase tracking-widest mb-3 px-3 py-1 rounded-full"
-                  style={{ backgroundColor: `${primaryColor}18`, color: primaryColor }}>
+                  style={{ backgroundColor: `${primaryColor}18`, color: badgeText }}>
                  About Us
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4 leading-tight">
@@ -238,8 +244,8 @@ const TenantLandingPage: React.FC = () => {
                 )}
                 <Link to="/about"
                   className="inline-flex items-center gap-2 font-semibold text-sm transition-colors hover:gap-3"
-                  style={{ color: primaryColor }}>
-                  Read More <ArrowRight className="w-4 h-4" />
+                  style={{ color: accent }}>
+                  More about us <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -253,7 +259,7 @@ const TenantLandingPage: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-14">
               <span className="inline-block text-xs font-semibold uppercase tracking-widest mb-3 px-3 py-1 rounded-full"
-                style={{ backgroundColor: `${primaryColor}18`, color: primaryColor }}>
+                style={{ backgroundColor: `${primaryColor}18`, color: badgeText }}>
                 Admissions
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-3">{admissionsSection.title}</h2>
@@ -270,8 +276,8 @@ const TenantLandingPage: React.FC = () => {
                     <p className="text-gray-600 leading-relaxed line-clamp-4">{admissionsSection.content}</p>
                     <Link to="/admissions"
                       className="inline-flex items-center gap-1 text-sm font-semibold mt-3 transition-colors hover:gap-2"
-                      style={{ color: primaryColor }}>
-                      Read More <ArrowRight className="w-3.5 h-3.5" />
+                      style={{ color: accent }}>
+                      How to apply <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </Link>
                   </div>
                 )}
@@ -293,7 +299,7 @@ const TenantLandingPage: React.FC = () => {
                     <div className="flex items-center gap-3 text-sm">
                       <Calendar className="w-4 h-4 shrink-0" style={{ color: primaryColor }} />
                       <div>
-                        <div className="text-gray-400 text-xs">Application Deadline</div>
+                        <div className="text-gray-500 text-xs">Application Deadline</div>
                         <div className="font-semibold text-gray-800">{admissionsSection.admissions_deadline}</div>
                       </div>
                     </div>
@@ -302,24 +308,24 @@ const TenantLandingPage: React.FC = () => {
                     <div className="flex items-center gap-3 text-sm">
                       <Star className="w-4 h-4 shrink-0" style={{ color: primaryColor }} />
                       <div>
-                        <div className="text-gray-400 text-xs">Application Fee</div>
+                        <div className="text-gray-500 text-xs">Application Fee</div>
                         <div className="font-semibold text-gray-800">{admissionsSection.admissions_fee}</div>
                       </div>
                     </div>
                   )}
                   {admissionsSection.admissions_contact_name && (
                     <div className="pt-3 border-t border-gray-100">
-                      <div className="text-xs text-gray-400 mb-1">Admissions Contact</div>
+                      <div className="text-xs text-gray-500 mb-1">Admissions Contact</div>
                       <div className="font-semibold text-gray-800">{admissionsSection.admissions_contact_name}</div>
                       {admissionsSection.admissions_contact_email && (
                         <a href={`mailto:${admissionsSection.admissions_contact_email}`}
-                          className="text-xs mt-0.5 block hover:underline" style={{ color: primaryColor }}>
+                          className="text-xs mt-0.5 inline-block py-1.5 hover:underline" style={{ color: accent }}>
                           {admissionsSection.admissions_contact_email}
                         </a>
                       )}
                       {admissionsSection.admissions_contact_phone && (
                         <a href={`tel:${admissionsSection.admissions_contact_phone}`}
-                          className="text-xs block hover:underline" style={{ color: primaryColor }}>
+                          className="text-xs inline-block py-1.5 hover:underline" style={{ color: accent }}>
                           {admissionsSection.admissions_contact_phone}
                         </a>
                       )}
@@ -327,7 +333,7 @@ const TenantLandingPage: React.FC = () => {
                   )}
                   <Link to="/admissions"
                     className="mt-2 w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm text-white transition-all hover:opacity-90"
-                    style={{ backgroundColor: primaryColor }}>
+                    style={{ backgroundColor: accent }}>
                     Apply Now <ChevronRight className="w-4 h-4" />
                   </Link>
                 </div>
@@ -345,7 +351,7 @@ const TenantLandingPage: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div className={idx % 2 === 0 ? '' : 'order-last'}>
                 <span className="inline-block text-xs font-semibold uppercase tracking-widest mb-3 px-3 py-1 rounded-full"
-                  style={{ backgroundColor: `${primaryColor}18`, color: primaryColor }}>
+                  style={{ backgroundColor: `${primaryColor}18`, color: badgeText }}>
                   {section.subtitle || 'Info'}
                 </span>
                 <h2 className="text-3xl font-extrabold text-gray-900 mb-4">{section.title}</h2>
@@ -354,8 +360,8 @@ const TenantLandingPage: React.FC = () => {
                     <p className="text-gray-600 leading-relaxed line-clamp-3">{section.content}</p>
                     <Link to={`/contact`}
                       className="inline-flex items-center gap-1 text-sm font-semibold mt-3 transition-colors hover:gap-2"
-                      style={{ color: primaryColor }}>
-                      Read More <ArrowRight className="w-3.5 h-3.5" />
+                      style={{ color: accent }}>
+                      Ask us about this <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </Link>
                   </>
                 )}
@@ -381,7 +387,7 @@ const TenantLandingPage: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-14">
               <span className="inline-block text-xs font-semibold uppercase tracking-widest mb-3 px-3 py-1 rounded-full"
-                style={{ backgroundColor: `${primaryColor}18`, color: primaryColor }}>
+                style={{ backgroundColor: `${primaryColor}18`, color: badgeText }}>
                 Contact Us
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-3">{contactSection.title}</h2>
@@ -410,11 +416,11 @@ const TenantLandingPage: React.FC = () => {
                   <h3 className="font-semibold text-gray-900 mb-2">Phone</h3>
                   <a href={`tel:${contactSection.contact_phone}`}
                     className="text-sm font-medium transition-colors hover:opacity-80"
-                    style={{ color: primaryColor }}>
+                    style={{ color: accent }}>
                     {contactSection.contact_phone}
                   </a>
                   {contactSection.contact_hours && (
-                    <p className="text-xs text-gray-400 mt-1">{contactSection.contact_hours}</p>
+                    <p className="text-xs text-gray-500 mt-1">{contactSection.contact_hours}</p>
                   )}
                 </div>
               )}
@@ -427,7 +433,7 @@ const TenantLandingPage: React.FC = () => {
                   <h3 className="font-semibold text-gray-900 mb-2">Email</h3>
                   <a href={`mailto:${contactSection.contact_email}`}
                     className="text-sm font-medium transition-colors hover:opacity-80 break-all"
-                    style={{ color: primaryColor }}>
+                    style={{ color: accent }}>
                     {contactSection.contact_email}
                   </a>
                 </div>
@@ -437,7 +443,7 @@ const TenantLandingPage: React.FC = () => {
             <div className="text-center mt-10">
               <Link to="/contact"
                 className="inline-flex items-center gap-2 px-7 py-3 rounded-xl font-semibold text-white transition-all hover:opacity-90"
-                style={{ backgroundColor: primaryColor }}
+                style={{ backgroundColor: accent }}
               >
                 Full Contact Page <ArrowRight className="w-4 h-4" />
               </Link>

@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { cloudinaryImage, screenWidth } from '@/utils/cloudinaryImage';
 
 // Inject shimmer keyframe once into <head> — no build-tool changes needed
 let _shimmerInjected = false;
@@ -104,7 +105,8 @@ const LazyImage: React.FC<LazyImageProps> = ({
       {/* Actual image — rendered only once in view, reveals after onLoad */}
       {inView && (
         <img
-          src={src}
+          // Section images are at most about 800px wide on screen.
+          src={cloudinaryImage(src, screenWidth(Math.min(window.innerWidth, 800)))}
           alt={alt}
           loading="lazy"
           decoding="async"

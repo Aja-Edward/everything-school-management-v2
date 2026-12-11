@@ -36,3 +36,24 @@ export const readableTextColor = (background: string): string => {
   const onDark = contrast(bg, relativeLuminance(DARK_TEXT)!);
   return onLight >= onDark ? LIGHT_TEXT : DARK_TEXT;
 };
+
+/**
+ * The school's colour, darkened just enough to read on white (4.5:1), for
+ * links, labels and buttons with white text. Colours that already pass come
+ * back unchanged, so most schools see no difference; God's Treasure's
+ * #f74746 becomes a deeper red. Anything that isn't a hex colour is returned
+ * as it is.
+ */
+export const accessibleAccent = (color: string, minContrast = 4.5): string => {
+  let h = color.trim().replace(/^#/, '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  if (!/^[0-9a-f]{6}$/i.test(h)) return color;
+  const white = relativeLuminance(LIGHT_TEXT)!;
+  const n = parseInt(h, 16);
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  for (let f = 1; f >= 0; f -= 0.02) {
+    const hex = rgb.map((c) => Math.round(c * f).toString(16).padStart(2, '0')).join('');
+    if (contrast(relativeLuminance(hex)!, white) >= minContrast) return `#${hex}`;
+  }
+  return DARK_TEXT;
+};

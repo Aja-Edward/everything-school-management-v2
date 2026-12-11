@@ -1,4 +1,5 @@
 import React from 'react';
+import { cloudinaryImage } from '@/utils/cloudinaryImage';
 import { Link } from 'react-router-dom';
 import { GraduationCap, MapPin, Phone, Mail } from 'lucide-react';
 
@@ -53,7 +54,7 @@ const TenantFooter: React.FC<TenantFooterProps> = ({
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-4">
               {logo ? (
-                <img src={logo} alt={schoolName} className="h-12 w-12 rounded-full object-contain" loading="lazy" decoding="async" />
+                <img src={cloudinaryImage(logo, 96)} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-contain" loading="lazy" decoding="async" />
               ) : (
                 <div className="h-12 w-12 rounded-full flex items-center justify-center" style={{ backgroundColor: primaryColor }}>
                   <GraduationCap className="w-6 h-6 text-white" />
@@ -100,9 +101,9 @@ const TenantFooter: React.FC<TenantFooterProps> = ({
                 <li key={link.id}>
                   {link.link_type === 'external' ? (
                     <a href={link.url} target="_blank" rel="noopener noreferrer"
-                      className="hover:text-white transition-colors">{link.label}</a>
+                      className="text-gray-300 hover:text-white transition-colors">{link.label}</a>
                   ) : (
-                    <Link to={link.url} className="hover:text-white transition-colors">{link.label}</Link>
+                    <Link to={link.url} className="text-gray-300 hover:text-white transition-colors">{link.label}</Link>
                   )}
                 </li>
               ))}
@@ -124,14 +125,14 @@ const TenantFooter: React.FC<TenantFooterProps> = ({
                   contactSection.contact_phone.split('\n').map(p => p.trim()).filter(Boolean).map((ph, i) => (
                     <li key={i} className="flex gap-2 items-center">
                       <Phone className="w-4 h-4 shrink-0 text-gray-400" />
-                      <a href={`tel:${ph}`} className="hover:text-white transition-colors">{ph}</a>
+                      <a href={`tel:${ph}`} className="text-gray-300 hover:text-white transition-colors">{ph}</a>
                     </li>
                   ))
                 }
                 {contactSection.contact_email && (
                   <li className="flex gap-2 items-center">
                     <Mail className="w-4 h-4 shrink-0 text-gray-400" />
-                    <a href={`mailto:${contactSection.contact_email}`} className="hover:text-white transition-colors">
+                    <a href={`mailto:${contactSection.contact_email}`} className="text-gray-300 hover:text-white transition-colors">
                       {contactSection.contact_email}
                     </a>
                   </li>
@@ -143,9 +144,9 @@ const TenantFooter: React.FC<TenantFooterProps> = ({
       </div>
 
       <div className="border-t border-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400">
           <span>© {year} {schoolName}. All rights reserved.</span>
-          <span>Powered by <span className="text-gray-400 font-medium">NuventaCloud</span></span>
+          <span>Powered by <span className="text-gray-300 font-medium">NuventaCloud</span></span>
         </div>
       </div>
     </footer>

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { TenantLandingPage } from '@/services/LandingPageService';
 import HeroSlides, { type HeroSlidesHandle } from './HeroSlides';
+import { accessibleAccent } from '@/utils/readableTextColor';
+import { cloudinaryImage, screenWidth } from '@/utils/cloudinaryImage';
 
 interface CarouselImage {
   id: number;
@@ -50,6 +52,12 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   if (activeBannerEvent?.image) images = [activeBannerEvent.image];
   else if (slides.length) images = slides.map((s) => s.image);
   else if (landing.hero_image) images = [landing.hero_image];
+  // Sized for this screen and sent as AVIF or WebP (see cloudinaryImage):
+  // uploads straight from a camera can be several megabytes each.
+  const imageWidth = screenWidth();
+  images = images.map((url) => cloudinaryImage(url, imageWidth));
+  // White text on the school's colour, darkened only if it wouldn't read.
+  const buttonColor = accessibleAccent(primaryColor);
 
   const advance = (dir: 1 | -1) =>
     slidesRef.current?.go((current + dir + images.length) % images.length);
@@ -83,8 +91,10 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="max-w-3xl">
           {schoolLogo && (
             <img
-              src={schoolLogo}
+              src={cloudinaryImage(schoolLogo, 160)}
               alt={schoolName}
+              width={80}
+              height={80}
               className="h-20 w-20 object-contain rounded-full mb-6 border-2 border-white/30 shadow-lg"
             />
           )}
@@ -113,7 +123,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-white shadow-xl transition-all duration-200 hover:opacity-90 hover:scale-105 active:scale-95"
-                style={{ backgroundColor: primaryColor }}
+                style={{ backgroundColor: buttonColor }}
               >
                 {ctaText}
               </a>
@@ -121,7 +131,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
               <Link
                 to={ctaUrl}
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-semibold text-white shadow-xl transition-all duration-200 hover:opacity-90 hover:scale-105 active:scale-95"
-                style={{ backgroundColor: primaryColor }}
+                style={{ backgroundColor: buttonColor }}
               >
                 {ctaText}
               </Link>
@@ -155,14 +165,21 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           >
             <ChevronRight className="w-6 h-6" />
           </button>
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+          {/* Each dot sits in a 32px button, so it is easy to tap. */}
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex">
             {images.map((_, i) => (
               <button
                 key={i}
                 onClick={() => slidesRef.current?.go(i)}
                 aria-label={`Show image ${i + 1}`}
-                className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-white scale-125' : 'bg-white/50'}`}
-              />
+                aria-current={i === current || undefined}
+                className="w-8 h-8 flex items-center justify-center"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block w-2.5 h-2.5 rounded-full transition-all duration-300 ${i === current ? 'bg-white scale-125' : 'bg-white/50'}`}
+                />
+              </button>
             ))}
           </div>
         </>

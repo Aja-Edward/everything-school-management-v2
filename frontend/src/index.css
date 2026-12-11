@@ -6,12 +6,27 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Arial stretched to take up the same space as Inter. Text is drawn in it
+   until Inter arrives, so the swap no longer changes how tall a block of
+   text is; before, the school sites' hero text moved when Inter loaded
+   (layout shift 0.27 to 0.33). Metrics from Inter's own (as next/font uses).
+   It must follow 'Inter' in every font stack: --font-sans below and
+   fontFamily in tailwind.config.js. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}
+
 /* ========================================
    CSS Custom Properties (Design Tokens)
    ======================================== */
 :root {
   /* Typography */
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 
   /* Font Sizes - Smaller, professional scale */
