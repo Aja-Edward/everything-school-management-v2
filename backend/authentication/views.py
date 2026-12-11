@@ -557,9 +557,15 @@ def csrf_token_view(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([AllowAny])
 def auth_status_view(request):
+    # Every page asks this on load, including the public homepage. A visitor
+    # who isn't logged in gets a plain "no" rather than a 401, which browsers
+    # log as a console error. An invalid token is still rejected with 401 by
+    # the authentication classes before this runs.
     user = request.user
+    if not user.is_authenticated:
+        return Response({"authenticated": False}, status=status.HTTP_200_OK)
     return Response(
         {
             "authenticated": True,

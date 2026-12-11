@@ -433,3 +433,30 @@ class SectionAdminsStayInTheirSectionTest(APITestCase):
         teacher.refresh_from_db()
         self.assertFalse(teacher.is_staff)
         self.assertEqual(teacher.section, "secondary")
+
+
+class AuthStatusAnswersAnonymousVisitorsTest(APITestCase):
+    """
+    The public homepage asks /auth/status/ on every load. A visitor who isn't
+    logged in must get a plain 200 "not authenticated", not a 401 that every
+    browser logs as a console error.
+    """
+
+    def test_anonymous_visitor_gets_200_not_authenticated(self):
+        response = self.client.get("/api/auth/status/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data, {"authenticated": False})
+
+    def test_logged_in_user_still_gets_their_details(self):
+        user = User.objects.create_user(
+            username="statususer",
+            email="statususer@example.com",
+            role="teacher",
+            password=None,
+            is_active=True,
+        )
+        self.client.force_authenticate(user)
+        response = self.client.get("/api/auth/status/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(response.data["authenticated"])
+        self.assertEqual(response.data["user"]["email"], "statususer@example.com")

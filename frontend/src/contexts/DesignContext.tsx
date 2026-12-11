@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import api from '@/services/api';
+import api, { getTenantSlug } from '@/services/api';
 
 // ============================================================================
 // UTILS
@@ -145,6 +145,12 @@ export const DesignProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Fetch settings on mount
   useEffect(() => {
     const fetchSettings = async () => {
+      // On the main domain an anonymous visitor has no school, so the backend
+      // can only answer 400 "No tenant found". Use the defaults instead.
+      if (!getTenantSlug() && !localStorage.getItem('userData')) {
+        setSettings(DEFAULT_SETTINGS);
+        return;
+      }
       try {
         // ✅ Routes through api.ts — credentials + CSRF handled automatically
         const data = await api.get('/school-settings/school-settings/');
