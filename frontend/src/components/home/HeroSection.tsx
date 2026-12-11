@@ -103,7 +103,8 @@ const HeroSection: React.FC = () => {
                 <div key={index} className="text-center">
                   <dt className="sr-only">{stat.label}</dt>
                   <dd className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white">{stat.value}</dd>
-                  <dd className="mt-1 text-sm text-gray-500 dark:text-gray-400">{stat.label}</dd>
+                  {/* The dt above already names the stat for screen readers. */}
+                  <dd className="mt-1 text-sm text-gray-500 dark:text-gray-400" aria-hidden="true">{stat.label}</dd>
                 </div>
               ))}
             </dl>

@@ -1,5 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Home, ArrowLeft, Search, Moon, Sun, Sparkles, Zap } from 'lucide-react';
+
+// Only pages that exist on every domain. Portals live on each school's own
+// address, so "Students" or "Teachers" links here would lead nowhere.
+const POPULAR_LINKS = [
+  { name: 'Home', path: '/', icon: '🏠' },
+  { name: 'School login', path: '/school-login', icon: '🔐' },
+  { name: 'Book a demo', path: '/book-demo', icon: '📅' },
+  { name: 'Contact', path: '/contact', icon: '✉️' },
+];
 
 const NotFound = () => {
   const [isDark, setIsDark] = useState(false);
@@ -21,22 +31,6 @@ const NotFound = () => {
 
   const toggleTheme = () => {
     setIsDark(!isDark);
-  };
-
-  interface MousePosition {
-    x: number;
-    y: number;
-  }
-
-  interface NavigationLink {
-    name: string;
-    path: string;
-    icon: string;
-  }
-
-  const handleNavigation = (path: string): void => {
-    console.log(`Navigating to: ${path}`);
-    // In a real app, this would use react-router-dom's navigate
   };
 
   return (
@@ -85,17 +79,19 @@ const NotFound = () => {
 
       {/* Theme Toggle */}
       <button
+        type="button"
         onClick={toggleTheme}
+        aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
         className={`fixed top-8 right-8 z-50 p-4 rounded-2xl backdrop-blur-2xl border transition-all duration-300 hover:scale-110 ${
           isDark 
             ? 'bg-white/10 border-white/20 text-white hover:bg-white/20' 
             : 'bg-white/60 border-black/10 text-slate-800 hover:bg-white/80 shadow-lg'
         }`}
       >
-        {isDark ? <Sun size={24} /> : <Moon size={24} />}
+        {isDark ? <Sun size={24} aria-hidden="true" /> : <Moon size={24} aria-hidden="true" />}
       </button>
 
-      <div className="relative z-10 flex items-center justify-center min-h-screen px-6">
+      <main className="relative z-10 flex items-center justify-center min-h-screen px-6">
         <div className="text-center max-w-4xl mx-auto">
           {/* Animated 404 with Premium Effects */}
           <div className="mb-12 relative">
@@ -103,10 +99,10 @@ const NotFound = () => {
               isDark 
                 ? 'bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400' 
                 : 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600'
-            } bg-clip-text text-transparent`}>
-              <span className="inline-block animate-bounce" style={{ animationDelay: '0s' }}>4</span>
-              <span className="inline-block animate-bounce" style={{ animationDelay: '0.1s' }}>0</span>
-              <span className="inline-block animate-bounce" style={{ animationDelay: '0.2s' }}>4</span>
+            } bg-clip-text text-transparent`} aria-hidden="true">
+              <span className="inline-block motion-safe:animate-bounce" style={{ animationDelay: '0s' }}>4</span>
+              <span className="inline-block motion-safe:animate-bounce" style={{ animationDelay: '0.1s' }}>0</span>
+              <span className="inline-block motion-safe:animate-bounce" style={{ animationDelay: '0.2s' }}>4</span>
             </div>
             
             {/* Sparkle Effects */}
@@ -145,8 +141,8 @@ const NotFound = () => {
 
           {/* Premium Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16">
-            <button
-              onClick={() => handleNavigation('/')}
+            <Link
+              to="/"
               className={`group relative flex items-center space-x-3 px-10 py-5 rounded-2xl font-bold text-lg transition-all duration-500 hover:scale-[1.05] hover:shadow-2xl ${
                 isDark 
                   ? 'bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 text-white hover:shadow-purple-500/30' 
@@ -154,11 +150,12 @@ const NotFound = () => {
               }`}
             >
               <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <Home size={24} />
+              <Home size={24} aria-hidden="true" />
               <span>Return Home</span>
-            </button>
+            </Link>
 
             <button
+              type="button"
               onClick={() => window.history.back()}
               className={`group flex items-center space-x-3 px-10 py-5 rounded-2xl font-bold text-lg transition-all duration-500 hover:scale-[1.05] border-2 backdrop-blur-xl ${
                 isDark 
@@ -166,7 +163,7 @@ const NotFound = () => {
                   : 'bg-white/60 border-slate-200 text-slate-800 hover:bg-white/90 hover:border-slate-300 shadow-lg'
               }`}
             >
-              <ArrowLeft size={24} />
+              <ArrowLeft size={24} aria-hidden="true" />
               <span>Go Back</span>
             </button>
           </div>
@@ -181,13 +178,13 @@ const NotFound = () => {
               <div className={`p-3 rounded-2xl ${
                 isDark ? 'bg-blue-500/20' : 'bg-blue-100'
               }`}>
-                <Search className={`${isDark ? 'text-blue-400' : 'text-blue-600'}`} size={28} />
+                <Search className={`${isDark ? 'text-blue-400' : 'text-blue-600'}`} size={28} aria-hidden="true" />
               </div>
-              <h3 className={`font-bold text-2xl ${
+              <h2 className={`font-bold text-2xl ${
                 isDark ? 'text-white' : 'text-slate-900'
               }`}>
                 Explore Popular Destinations
-              </h3>
+              </h2>
             </div>
             
             <p className={`text-lg mb-8 ${
@@ -196,26 +193,20 @@ const NotFound = () => {
               Navigate to one of these frequently visited sections
             </p>
             
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-              {[
-                { name: 'Home', path: '/', icon: '🏠' },
-                { name: 'Login', path: '/login', icon: '🔐' },
-                { name: 'Students', path: '/student/dashboard', icon: '🎓' },
-                { name: 'Teachers', path: '/teacher/dashboard', icon: '👨‍🏫' },
-                { name: 'Parents', path: '/parent/dashboard', icon: '👨‍👩‍👧‍👦' }
-              ].map((link, index) => (
-                <button
-                  key={index}
-                  onClick={() => handleNavigation(link.path)}
-                  className={`group p-4 rounded-2xl transition-all duration-300 hover:scale-[1.05] border ${
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {POPULAR_LINKS.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className={`group block p-4 rounded-2xl transition-all duration-300 hover:scale-[1.05] border ${
                     isDark 
                       ? 'bg-white/5 hover:bg-white/15 text-white/80 hover:text-white border-white/10 hover:border-white/30' 
                       : 'bg-white/60 hover:bg-white text-slate-700 hover:text-slate-900 border-white/50 hover:border-slate-200 shadow-sm hover:shadow-md'
                   }`}
                 >
-                  <div className="text-2xl mb-2">{link.icon}</div>
+                  <div className="text-2xl mb-2" aria-hidden="true">{link.icon}</div>
                   <div className="font-semibold text-sm">{link.name}</div>
-                </button>
+                </Link>
               ))}
             </div>
           </div>
@@ -229,7 +220,7 @@ const NotFound = () => {
             </p>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

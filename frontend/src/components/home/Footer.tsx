@@ -87,9 +87,9 @@ const Footer: React.FC<FooterProps> = ({ isDashboard = false }) => {
           {/* Links */}
           {Object.entries(footerLinks).map(([category, links]) => (
             <div key={category}>
-              <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-4 capitalize">
+              <h2 className="text-sm font-semibold text-gray-900 dark:text-white mb-4 capitalize">
                 {category}
-              </h4>
+              </h2>
               <ul className="space-y-2.5">
                 {links.map((link, index) => (
                   <li key={index}>
