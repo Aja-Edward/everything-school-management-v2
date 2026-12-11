@@ -1375,6 +1375,8 @@ interface FilterOptions {
   education_level: string;
   status: string;
   has_head_remark: string;
+  /** classroom.Class id, or '' for every class. */
+  class_id: string;
   search: string;
 }
 
@@ -1500,6 +1502,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
     education_level: '',
     status: '',
     has_head_remark: '',
+    class_id: '',
     search: '' // debounced value actually used for fetching
   });
   const [showFilters, setShowFilters] = useState(false);
@@ -1535,22 +1538,39 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
     });
   }, []);
 
+  // Back to page 1 whenever what is listed changes. While that reset is
+  // pending, the load below waits for it rather than fetching the old page.
+  const pageResetPending = useRef(false);
   useEffect(() => {
-    if (selectedSession) {
-      setCurrentPage(1); // Reset to page 1 when session changes
-      fetchReports(1);
+    if (currentPage !== 1) {
+      pageResetPending.current = true;
+      setCurrentPage(1);
     }
-  }, [selectedSession]);
+  }, [selectedSession, pageSize, filters]);
 
   useEffect(() => {
+    if (pageResetPending.current && currentPage !== 1) return;
+    pageResetPending.current = false;
     if (selectedSession) {
       fetchReports(currentPage);
     }
-  }, [currentPage, pageSize, filters]);
+  }, [selectedSession, currentPage, pageSize, filters]);
 
+  // Every class in the school, for the class filter.
+  const [classes, setClasses] = useState<{ id: number; name: string; education_level_type: EducationLevel | null; order?: number }[]>([]);
   useEffect(() => {
-    calculateStats();
-  }, [filteredReports]);
+    api.get('/api/classrooms/classes/', { is_active: true })
+      .then((res: any) => setClasses(Array.isArray(res) ? res : (res?.results ?? [])))
+      .catch(() => setClasses([]));
+  }, []);
+  const LEVEL_ORDER: EducationLevel[] = ['NURSERY', 'PRIMARY', 'JUNIOR_SECONDARY', 'SENIOR_SECONDARY'];
+  const classOptions = classes
+    .filter((c) => !filters.education_level || c.education_level_type === filters.education_level)
+    .sort((a, b) =>
+      LEVEL_ORDER.indexOf(a.education_level_type as EducationLevel) -
+        LEVEL_ORDER.indexOf(b.education_level_type as EducationLevel) ||
+      (a.order ?? 0) - (b.order ?? 0) ||
+      a.name.localeCompare(b.name));
 
   const fetchExamSessions = async () => {
     try {
@@ -1568,113 +1588,53 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
     }
   };
 
-  // Fetch all 4 education levels IN PARALLEL instead of one after another.
-  // This is the single biggest reason the page was slow to load: 4 sequential
-  // network round trips became 4 concurrent ones, so total wait time is now
-  // roughly the time of the *slowest* single request instead of the sum of all 4.
+  // One page of reports across every level, from one endpoint that pages them
+  // as a single list. Asking each level for a full page and showing them all
+  // together put up to four pages on screen ("50 per page" showed up to 200).
+  // Every filter is applied on the server, so it covers all pages.
+  const fetchSeq = useRef(0);
   const fetchReports = async (page: number = 1) => {
+    const seq = ++fetchSeq.current;
     setLoading(true);
     try {
-      const levels: EducationLevel[] = ['NURSERY', 'PRIMARY', 'JUNIOR_SECONDARY', 'SENIOR_SECONDARY'];
-
-      const levelRequests = levels.map(async (level) => {
-        const endpoint = `${API_BASE_URL}/results/${level.toLowerCase().replace('_', '-')}/term-reports/`;
-
-        const params = new URLSearchParams({
-          exam_session: selectedSession,
-          page: page.toString(),
-          page_size: pageSize.toString()
-        });
-
-        if (filters.status) {
-          params.append('status', filters.status);
-        }
-        if (filters.search) {
-          params.append('search', filters.search);
-        }
-
-        try {
-          const response = await fetch(`${endpoint}?${params.toString()}`, {
-            credentials: 'include'
-          });
-
-          if (!response.ok) {
-            return { level, items: [] as TermReport[], count: 0 };
-          }
-
-          const data = await response.json();
-
-          if (data.results) {
-            const reportsWithLevel = data.results.map((report: any) => ({
-              ...report,
-              education_level: level as EducationLevel
-            }));
-            return { level, items: reportsWithLevel as TermReport[], count: data.count || data.results.length };
-          } else if (Array.isArray(data)) {
-            const reportsWithLevel = data.map((report: any) => ({
-              ...report,
-              education_level: level as EducationLevel
-            }));
-            return { level, items: reportsWithLevel as TermReport[], count: data.length };
-          }
-          return { level, items: [] as TermReport[], count: 0 };
-        } catch (err) {
-          console.error(`Error fetching ${level} reports:`, err);
-          return { level, items: [] as TermReport[], count: 0 };
-        }
+      const data: any = await api.get('/api/results/term-reports/', {
+        exam_session: selectedSession,
+        page,
+        page_size: pageSize,
+        summary: 1, // remarks only: skip each report's subject results
+        ...(filters.education_level && { level: filters.education_level }),
+        ...(filters.class_id && { student__student_class: filters.class_id }),
+        ...(filters.status && { status: filters.status }),
+        ...(filters.has_head_remark && { has_head_remark: filters.has_head_remark }),
+        ...(filters.search.trim() && { search: filters.search.trim() }),
       });
+      // A slower, older request must not overwrite the page asked for since.
+      if (seq !== fetchSeq.current) return;
 
-      const results = await Promise.all(levelRequests);
-
-      const allReports: TermReport[] = [];
-      let totalCount = 0;
-      for (const r of results) {
-        allReports.push(...r.items);
-        totalCount += r.count;
-      }
-
-      setReports(allReports);
-      setFilteredReports(allReports);
-
+      const rows: TermReport[] = data?.results ?? [];
+      const totalCount: number = data?.count ?? rows.length;
+      setReports(rows);
+      setFilteredReports(rows);
+      setSelectedReports([]);
+      setStats({
+        total: totalCount,
+        pending: data?.stats?.pending ?? 0,
+        completed: data?.stats?.completed ?? 0,
+        published: data?.stats?.published ?? 0,
+      });
       setPagination({
         count: totalCount,
         next: page * pageSize < totalCount ? 'next' : null,
         previous: page > 1 ? 'prev' : null,
         current_page: page,
-        total_pages: Math.ceil(totalCount / pageSize),
+        total_pages: Math.max(1, Math.ceil(totalCount / pageSize)),
         page_size: pageSize
       });
-
     } catch (error) {
-      console.error('Error fetching reports:', error);
+      if (seq === fetchSeq.current) console.error('Error fetching reports:', error);
     } finally {
-      setLoading(false);
+      if (seq === fetchSeq.current) setLoading(false);
     }
-  };
-
-  const calculateStats = () => {
-    const total = filteredReports.length;
-
-    const pending = filteredReports.filter(r =>
-      !r.head_teacher_remark || r.head_teacher_remark.trim() === ''
-    ).length;
-
-    const completed = filteredReports.filter(r =>
-      r.head_teacher_remark &&
-      r.head_teacher_remark.trim() !== '' &&
-      !r.head_teacher_signature
-    ).length;
-
-    const published = filteredReports.filter(r =>
-      r.status === 'PUBLISHED'
-    ).length;
-
-    setStats({
-      total,
-      pending,
-      completed,
-      published
-    });
   };
 
   // Pagination handlers
@@ -1696,6 +1656,23 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
   const patchReportLocally = (reportId: string, patch: Partial<TermReport>) => {
     const updater = (list: TermReport[]) =>
       list.map(r => (r.id === reportId ? { ...r, ...patch } : r));
+    // Keep the Pending / Completed cards in step: they count the whole
+    // filtered list on the server, so move this one report between them.
+    const before = reports.find(r => r.id === reportId);
+    if (before) {
+      const bucket = (r: TermReport) =>
+        !r.head_teacher_remark?.trim() ? 'pending'
+          : !r.head_teacher_signature ? 'completed' : 'signed';
+      const from = bucket(before);
+      const to = bucket({ ...before, ...patch });
+      if (from !== to) {
+        setStats(s => ({
+          ...s,
+          ...(from !== 'signed' && { [from]: Math.max(0, s[from] - 1) }),
+          ...(to !== 'signed' && { [to]: s[to] + 1 }),
+        }));
+      }
+    }
     setReports(prev => updater(prev));
     setFilteredReports(prev => updater(prev));
   };
@@ -2047,7 +2024,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
   };
 
   // Pagination component
-  const PaginationControls = () => (
+  const renderPaginationControls = () => (
     <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200 dark:border-slate-700">
       <div className="flex items-center gap-4">
         <span className="text-sm text-slate-600 dark:text-slate-400">
@@ -2237,14 +2214,22 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
 
         {/* Expanded Filters */}
         {showFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t border-slate-200 dark:border-slate-700">
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                 Education Level
               </label>
               <select
                 value={filters.education_level}
-                onChange={(e) => setFilters(prev => ({ ...prev, education_level: e.target.value }))}
+                onChange={(e) => {
+                  const level = e.target.value;
+                  setFilters(prev => {
+                    // Drop a class that is not in the new level.
+                    const cls = classes.find(c => String(c.id) === prev.class_id);
+                    const keep = !cls || !level || cls.education_level_type === level;
+                    return { ...prev, education_level: level, class_id: keep ? prev.class_id : '' };
+                  });
+                }}
                 className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">All Levels</option>
@@ -2252,6 +2237,31 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                 <option value="PRIMARY">Primary</option>
                 <option value="JUNIOR_SECONDARY">Junior Secondary</option>
                 <option value="SENIOR_SECONDARY">Senior Secondary</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                Class
+              </label>
+              <select
+                value={filters.class_id}
+                onChange={(e) => {
+                  const classId = e.target.value;
+                  const cls = classes.find(c => String(c.id) === classId);
+                  // Picking a class also picks its level.
+                  setFilters(prev => ({
+                    ...prev,
+                    class_id: classId,
+                    education_level: cls?.education_level_type ?? prev.education_level,
+                  }));
+                }}
+                className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">All Classes</option>
+                {classOptions.map(c => (
+                  <option key={c.id} value={String(c.id)}>{c.name}</option>
+                ))}
               </select>
             </div>
 
@@ -2439,7 +2449,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
             </div>
 
             {/* Pagination Controls */}
-            <PaginationControls />
+            {renderPaginationControls()}
           </>
         )}
       </div>

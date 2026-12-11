@@ -42,6 +42,7 @@ from .views import (
     ExamTypeViewSet,
     AssessmentComponentViewSet,
     UnifiedSubjectResultViewSet,
+    UnifiedTermReportViewSet,
     TraitFieldViewSet,
     TraitRatingsRecordView,
     TeacherTermReportGetOrCreateView,
@@ -145,6 +146,12 @@ router.register(
     r"subject-results",
     UnifiedSubjectResultViewSet,
     basename="unified-subject-results",
+)
+# Term reports across all levels, paged as one list (admin Remarks page).
+router.register(
+    r"term-reports",
+    UnifiedTermReportViewSet,
+    basename="unified-term-reports",
 )
 
 # ===== SUPPORTING ROUTES =====

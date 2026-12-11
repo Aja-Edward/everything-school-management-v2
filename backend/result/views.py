@@ -4226,6 +4226,112 @@ class UnifiedSubjectResultViewSet(TenantFilterMixin, viewsets.ViewSet):
             return queryset.filter(student_id__in=student_ids)
         except Teacher.DoesNotExist:
             return queryset.none()
+class UnifiedTermReportViewSet(viewsets.ViewSet):
+    """
+    One page of term reports across all four levels, for the admin Remarks
+    page.
+
+    That page used to ask every level for a full page and show them all
+    together, so "20 per page" showed up to 80 rows and "50" up to 200, and
+    its level and head-remark filters were never sent. Here the levels are
+    paged as one list: Nursery, Primary, JSS, SSS, each by class then name.
+    Ordering by -created_at alone let bulk-created reports (one timestamp)
+    move between pages, so a pupil could show on two pages.
+
+    Each level's own viewset builds and filters its rows, so tenant, role,
+    section and the usual filters (exam_session, status, search,
+    student__student_class, summary=1, ...) behave as on that level's list.
+    Extra params: level, has_head_remark=yes|no, page, page_size.
+    """
+    permission_classes = [IsAuthenticated]
+
+    LEVEL_ORDER = ["NURSERY", "PRIMARY", "JUNIOR_SECONDARY", "SENIOR_SECONDARY"]
+    ORDERING = (
+        "student__student_class__order", "student__student_class__name",
+        "student__user__first_name", "student__user__last_name", "id",
+    )
+
+    @staticmethod
+    def _viewsets():
+        return {
+            "NURSERY": NurseryTermReportViewSet,
+            "PRIMARY": PrimaryTermReportViewSet,
+            "JUNIOR_SECONDARY": JuniorSecondaryTermReportViewSet,
+            "SENIOR_SECONDARY": SeniorSecondaryTermReportViewSet,
+        }
+
+    def _level_view(self, cls, request):
+        view = cls(request=request, args=(), kwargs={}, action="list",
+                   format_kwarg=None)
+        view.headers = {}
+        return view
+
+    def _filtered(self, view, request):
+        qs = view.filter_queryset(view.get_queryset())
+        remark = request.query_params.get("has_head_remark", "").strip().lower()
+        if remark in ("yes", "true", "1"):
+            qs = qs.exclude(head_teacher_remark="")
+        elif remark in ("no", "false", "0"):
+            qs = qs.filter(head_teacher_remark="")
+        return qs.order_by(*self.ORDERING)
+
+    def _stats(self, view_model, qs):
+        has_signature = any(
+            f.name == "head_teacher_signature" for f in view_model._meta.get_fields())
+        no_remark = Q(head_teacher_remark="")
+        unsigned = (Q(head_teacher_signature__isnull=True) | Q(head_teacher_signature="")
+                    if has_signature else Q(pk__isnull=False))
+        return view_model.objects.filter(pk__in=qs.values("pk")).aggregate(
+            pending=Count("pk", filter=no_remark),
+            completed=Count("pk", filter=~no_remark & unsigned),
+            published=Count("pk", filter=Q(status=PUBLISHED)),
+        )
+
+    def list(self, request):
+        def int_param(name, default):
+            try:
+                return int(request.query_params.get(name, default))
+            except (TypeError, ValueError):
+                return default
+
+        page = max(1, int_param("page", 1))
+        page_size = min(200, max(1, int_param("page_size", 20)))
+        level_f = request.query_params.get("level", "").strip().upper()
+        levels = [level_f] if level_f in self.LEVEL_ORDER else self.LEVEL_ORDER
+
+        offset_start = (page - 1) * page_size
+        offset_end = offset_start + page_size
+        results, total, cumulative = [], 0, 0
+        stats = {"pending": 0, "completed": 0, "published": 0}
+
+        for level in levels:
+            view = self._level_view(self._viewsets()[level], request)
+            qs = self._filtered(view, request)
+            count = qs.count()
+            for key, value in self._stats(qs.model, qs).items():
+                stats[key] += value or 0
+            total += count
+
+            level_start, level_end = cumulative, cumulative + count
+            cumulative = level_end
+            if offset_end <= level_start or offset_start >= level_end:
+                continue
+            local_start = max(0, offset_start - level_start)
+            local_end = min(count, offset_end - level_start)
+            rows = view.get_serializer(qs[local_start:local_end], many=True).data
+            for row in rows:
+                row["education_level"] = level
+            results.extend(rows)
+
+        return Response({
+            "count": total,
+            "next": None,
+            "previous": None,
+            "results": results,
+            "stats": {"total": total, **stats},
+        })
+
+
 # ── Legacy Student Result / Term Result ───────────────────────────────────────
 
 

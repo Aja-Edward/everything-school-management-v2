@@ -134,6 +134,36 @@ class AdminListFiltersTest(ranking.SectionRankingTest):
         self.assertEqual(len(self.get(url, student__student_class=self.p4.pk)), 1)
         self.assertEqual(len(self.get(url, search="GT/0042")), 1)
 
+    # ── Remarks page: term reports across levels ─────────────────────────────
+
+    def remarks(self, **params):
+        response = self.client.get("/api/results/term-reports/",
+                                   {"exam_session": self.first_term.pk, "summary": 1, **params},
+                                   HTTP_X_TENANT_SLUG=self.tenant.slug)
+        self.assertEqual(response.status_code, 200, getattr(response, "data", response))
+        return response.data
+
+    def test_remarks_pages_hold_page_size_rows_without_repeats(self):
+        first = self.remarks(page=1, page_size=4)
+        second = self.remarks(page=2, page_size=4)
+        self.assertEqual(first["count"], 6)
+        self.assertEqual(len(first["results"]), 4)
+        self.assertEqual(len(second["results"]), 2)
+        ids = [r["id"] for r in first["results"] + second["results"]]
+        self.assertEqual(len(set(ids)), 6)
+        self.assertNotIn("subject_results", first["results"][0])
+
+    def test_remarks_filters(self):
+        PrimaryTermReport.objects.filter(student=self.fola).update(head_teacher_remark="Good work")
+        self.assertEqual(self.remarks(level="NURSERY")["count"], 0)
+        self.assertEqual(self.remarks(level="PRIMARY")["count"], 6)
+        self.assertEqual(self.remarks(has_head_remark="yes")["count"], 1)
+        self.assertEqual(self.remarks(has_head_remark="no")["count"], 5)
+        self.assertEqual(self.remarks(student__student_class=self.p4.pk)["count"], 1)
+        self.assertEqual(self.remarks(search="Bisi Test")["count"], 1)
+        stats = self.remarks()["stats"]
+        self.assertEqual((stats["total"], stats["pending"], stats["completed"]), (6, 5, 1))
+
     # ── Classes ───────────────────────────────────────────────────────────────
 
     def test_classes_carry_their_level(self):
