@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { usePlatformContent } from '@/hooks/usePlatformContent';
+import { removeLandingShell } from '@/utils/landingShell';
 
 // The main marketing domain's hero. A school's own subdomain uses
 // components/tenant/HeroSection instead, so nothing here should ever mention
@@ -12,7 +13,13 @@ import { usePlatformContent } from '@/hooks/usePlatformContent';
 // page keeps its own editable copy. Only the stats strip comes from Site
 // Content, and only once a platform admin fills it in.
 
-const HERO_IMAGE = 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1600&q=70';
+// The photo sits at 35% opacity behind a dark gradient, so it is sent small:
+// phones get a portrait crop (about 20 KB as AVIF instead of a 190 KB JPEG),
+// and every browser gets AVIF or WebP where it accepts them. index.html paints
+// a static copy of this hero before the app loads; keep the two URLs and the
+// copy below in step with it, or the image downloads twice.
+const HERO_IMAGE = 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1600&q=50&auto=format';
+const HERO_IMAGE_MOBILE = 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=480&h=800&fit=crop&q=40&auto=format';
 
 const HIGHLIGHTS = [
   'Results and report cards from the scores teachers enter',
@@ -24,11 +31,18 @@ const HeroSection: React.FC = () => {
   const { content } = usePlatformContent();
   const stats = content.about_stats.filter((s) => s.value && s.label);
 
+  // Take index.html's static copy of this hero away in the same frame this
+  // one appears, so the page never shows two heroes or a gap.
+  useLayoutEffect(removeLandingShell, []);
+
   return (
     <>
       <section className="relative overflow-hidden bg-gray-950" aria-labelledby="hero-title">
         <div className="absolute inset-0">
-          <img src={HERO_IMAGE} alt="" className="w-full h-full object-cover opacity-35" fetchPriority="high" />
+          <picture>
+            <source media="(max-width: 639px)" srcSet={HERO_IMAGE_MOBILE} />
+            <img src={HERO_IMAGE} alt="" className="w-full h-full object-cover opacity-35" fetchPriority="high" />
+          </picture>
           <div className="absolute inset-0 bg-gradient-to-r from-gray-950 via-gray-950/85 to-gray-950/40" />
         </div>
 

@@ -1,5 +1,6 @@
-/* Professional Font Imports */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+/* Inter is loaded from index.html, without blocking the first paint. An
+   @import here made the browser wait for Google's stylesheet before drawing
+   anything, on every page. */
 
 @tailwind base;
 @tailwind components;

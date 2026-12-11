@@ -60,7 +60,7 @@ const Nav: React.FC = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
             <img
-              src={settings?.logo ? getAbsoluteUrl(settings.logo) : '/images/nuventa-logo.png'}
+              src={settings?.logo ? getAbsoluteUrl(settings.logo) : '/images/nuventa-logo-64.png'}
               alt=""
               className="w-8 h-8 rounded object-contain"
             />
