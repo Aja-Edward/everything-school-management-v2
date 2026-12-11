@@ -483,7 +483,7 @@ export const attendanceAPI = {
   async getAttendance(filters?: { lesson_id?: number; student_id?: number; status?: string }) {
     try {
       console.log('Fetching attendance with filters:', filters);
-      const response = await api.get('/api/attendances/', filters);
+      const response = await api.get('/api/lessons/attendances/', filters);
       console.log('Attendance fetched successfully:', response);
       return response;
     } catch (error) {
@@ -498,7 +498,7 @@ export const attendanceAPI = {
   async createAttendance(attendanceData: any) {
     try {
       console.log('Creating attendance record:', attendanceData);
-      const response = await api.post('/api/attendances/', attendanceData);
+      const response = await api.post('/api/lessons/attendances/', attendanceData);
       console.log('Attendance record created successfully:', response);
       return response;
     } catch (error) {
@@ -513,7 +513,7 @@ export const attendanceAPI = {
   async updateAttendance(attendanceId: number, attendanceData: any) {
     try {
       console.log(`Updating attendance ${attendanceId}:`, attendanceData);
-      const response = await api.put(`/api/attendances/${attendanceId}/`, attendanceData);
+      const response = await api.put(`/api/lessons/attendances/${attendanceId}/`, attendanceData);
       console.log('Attendance updated successfully:', response);
       return response;
     } catch (error) {
