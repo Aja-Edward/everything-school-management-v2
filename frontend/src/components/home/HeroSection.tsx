@@ -14,12 +14,12 @@ import { removeLandingShell } from '@/utils/landingShell';
 // Content, and only once a platform admin fills it in.
 
 // The photo sits at 35% opacity behind a dark gradient, so it is sent small:
-// phones get a portrait crop (about 20 KB as AVIF instead of a 190 KB JPEG),
-// and every browser gets AVIF or WebP where it accepts them. index.html paints
-// a static copy of this hero before the app loads; keep the two URLs and the
-// copy below in step with it, or the image downloads twice.
-const HERO_IMAGE = 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1600&q=50&auto=format';
-const HERO_IMAGE_MOBILE = 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=480&h=800&fit=crop&q=40&auto=format';
+// phones get a portrait crop (about 20 KB as AVIF), and browsers without AVIF
+// get WebP. The files are served from our own site (public/images/hero), so
+// the first visit needs no extra connection to Unsplash. index.html preloads
+// them and paints a static copy of this hero before the app loads; keep the
+// paths and the copy below in step with it, or the image downloads twice.
+const HERO = '/images/hero';
 
 const HIGHLIGHTS = [
   'Results and report cards from the scores teachers enter',
@@ -28,8 +28,12 @@ const HIGHLIGHTS = [
 ];
 
 const HeroSection: React.FC = () => {
-  const { content } = usePlatformContent();
+  const { content, loaded } = usePlatformContent();
   const stats = content.about_stats.filter((s) => s.value && s.label);
+  // While Site Content loads, the strip holds the space of four stats (what
+  // the live site has), so the numbers arriving don't push the page down.
+  const PLACEHOLDERS = [0, 1, 2, 3].map(() => ({ value: '\u00a0', label: '\u00a0' }));
+  const shown = loaded ? stats : PLACEHOLDERS;
 
   // Take index.html's static copy of this hero away in the same frame this
   // one appears, so the page never shows two heroes or a gap.
@@ -40,8 +44,18 @@ const HeroSection: React.FC = () => {
       <section className="relative overflow-hidden bg-gray-950" aria-labelledby="hero-title">
         <div className="absolute inset-0">
           <picture>
-            <source media="(max-width: 639px)" srcSet={HERO_IMAGE_MOBILE} />
-            <img src={HERO_IMAGE} alt="" className="w-full h-full object-cover opacity-35" fetchPriority="high" />
+            <source media="(max-width: 639px)" type="image/avif" srcSet={`${HERO}/hero-mobile.avif`} />
+            <source media="(max-width: 639px)" type="image/webp" srcSet={`${HERO}/hero-mobile.webp`} />
+            <source type="image/avif" srcSet={`${HERO}/hero-desktop.avif`} />
+            <img
+              src={`${HERO}/hero-desktop.webp`}
+              width={1600}
+              height={996}
+              alt=""
+              className="w-full h-full object-cover opacity-35"
+              fetchPriority="high"
+              decoding="async"
+            />
           </picture>
           <div className="absolute inset-0 bg-gradient-to-r from-gray-950 via-gray-950/85 to-gray-950/40" />
         </div>
@@ -95,11 +109,15 @@ const HeroSection: React.FC = () => {
       </section>
 
       {/* Stats — only shown once a platform admin has filled some in under Site Content */}
-      {stats.length > 0 && (
-        <section className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800" aria-label="Nuventa Cloud in numbers">
+      {shown.length > 0 && (
+        <section
+          className="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800"
+          aria-label="Nuventa Cloud in numbers"
+          aria-hidden={loaded ? undefined : true}
+        >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <dl className={`grid grid-cols-2 gap-6 ${stats.length >= 4 ? 'md:grid-cols-4' : stats.length === 3 ? 'md:grid-cols-3' : ''}`}>
-              {stats.map((stat, index) => (
+            <dl className={`grid grid-cols-2 gap-6 ${shown.length >= 4 ? 'md:grid-cols-4' : shown.length === 3 ? 'md:grid-cols-3' : ''}`}>
+              {shown.map((stat, index) => (
                 <div key={index} className="text-center">
                   <dt className="sr-only">{stat.label}</dt>
                   <dd className="text-2xl sm:text-3xl font-semibold text-gray-900 dark:text-white">{stat.value}</dd>

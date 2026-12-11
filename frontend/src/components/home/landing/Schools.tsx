@@ -35,7 +35,10 @@ const Tile: React.FC<{ school: School; hidden: boolean }> = ({ school, hidden })
 );
 
 const Schools: React.FC = () => {
-  const [schools, setSchools] = useState<School[]>([]);
+  // null while loading. The section keeps its full height meanwhile, so the
+  // logos arriving don't push everything below them down (layout shift);
+  // only an empty list, once loaded, removes it.
+  const [schools, setSchools] = useState<School[] | null>(null);
 
   useEffect(() => {
     api.get('/api/tenants/showcase/')
@@ -43,11 +46,12 @@ const Schools: React.FC = () => {
       .catch(() => setSchools([]));
   }, []);
 
-  if (schools.length === 0) return null;
+  if (schools && schools.length === 0) return null;
+  const list = schools ?? [];
 
   // The track holds the run twice and slides by half its width, which loops
   // without a jump. Only the first copy of each school is read aloud.
-  const run = Array.from({ length: Math.ceil(TILES_PER_RUN / schools.length) }, () => schools).flat();
+  const run = list.length ? Array.from({ length: Math.ceil(TILES_PER_RUN / list.length) }, () => list).flat() : [];
 
   return (
     <section className="bg-white dark:bg-gray-950 py-12 border-b border-gray-100 dark:border-gray-900" aria-labelledby="schools-title">
@@ -58,8 +62,8 @@ const Schools: React.FC = () => {
       </div>
 
       <div className="group relative mt-8 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-        <ul className="flex w-max gap-6 animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none">
-          {run.map((s, i) => <Tile key={`a${i}`} school={s} hidden={i >= schools.length} />)}
+        <ul className="flex w-max min-h-28 gap-6 animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+          {run.map((s, i) => <Tile key={`a${i}`} school={s} hidden={i >= list.length} />)}
           {run.map((s, i) => <Tile key={`b${i}`} school={s} hidden />)}
         </ul>
       </div>
