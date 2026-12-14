@@ -236,10 +236,13 @@ def get_next_term_begins_date(exam_session):
         return None
 
 
-def _validate_component_scores(scores_data, education_level):
+def _validate_component_scores(scores_data, education_level, components=None):
     """
     Validate a list of {"component_id": int, "score": Decimal} dicts.
     Returns a list of error strings; empty list means valid.
+
+    ``components``: {id: AssessmentComponent} already loaded for a bulk
+    save, instead of one query per score.
     """
     if not scores_data:
         return []
@@ -256,9 +259,20 @@ def _validate_component_scores(scores_data, education_level):
             errors.append(f"Duplicate component_id {cid}")
             continue
         seen_ids.add(cid)
-        try:
-            component = AssessmentComponent.objects.get(id=cid)
-        except AssessmentComponent.DoesNotExist:
+        component = None
+        if components is not None:
+            component = components.get(cid)
+            if component is None:
+                try:
+                    component = components.get(int(cid))
+                except (TypeError, ValueError):
+                    component = None
+        else:
+            try:
+                component = AssessmentComponent.objects.get(id=cid)
+            except (AssessmentComponent.DoesNotExist, ValueError, TypeError):
+                component = None
+        if component is None:
             errors.append(f"AssessmentComponent {cid} does not exist")
             continue
         if not component.is_active:
@@ -335,7 +349,7 @@ def _error_response(message, errors):
     )
 
 
-def _auto_remark(grade: str, score, grading_system_id=None) -> str:
+def _auto_remark(grade: str, score, grading_system_id=None, grades=None) -> str:
     """
     Return the teacher remark configured for this grade range.
 
@@ -344,7 +358,23 @@ def _auto_remark(grade: str, score, grading_system_id=None) -> str:
     2. Grade.remark by score range within the result's grading system
     3. Grade.description as fallback text
     4. Empty string — let the teacher fill it in manually
+
+    ``grades``: the grading system's grades, already loaded (a bulk save),
+    picked exactly as the queries below would.
     """
+    if grading_system_id and grades is not None:
+        ordered = sorted(grades, key=lambda g: g.min_score, reverse=True)
+        row = None
+        if grade:
+            row = next((g for g in ordered if g.grade == grade), None)
+            if row and (row.remark or row.description):
+                return row.remark or row.description
+        if score is not None:
+            row = next((g for g in ordered
+                        if g.min_score <= score <= g.max_score), None)
+            if row and (row.remark or row.description):
+                return row.remark or row.description
+        return ''
     if grading_system_id:
         try:
             qs = Grade.objects.filter(grading_system_id=grading_system_id)
@@ -382,7 +412,7 @@ def _scale_texts(grading_system_id) -> set:
 
 
 def _resolve_subject_remark(sent, existing, grade, score, grading_system_id,
-                            scale_texts=None):
+                            scale_texts=None, grades=None):
     """
     The subject remark to store after a score save.
 
@@ -402,7 +432,7 @@ def _resolve_subject_remark(sent, existing, grade, score, grading_system_id,
     typed = str(sent).strip()
     if typed and typed not in scale_texts:
         return typed
-    return _auto_remark(grade, score, grading_system_id)
+    return _auto_remark(grade, score, grading_system_id, grades=grades)
 
 
 def _term_report_average(term_report):
@@ -428,28 +458,77 @@ def _term_report_average(term_report):
 
 
 def _component_score_qs():
-    """Standard ComponentScore prefetch sub-queryset."""
-    return ComponentScore.objects.select_related("component")
+    """Standard ComponentScore prefetch sub-queryset.
+
+    A page has two or three components between hundreds of scores: prefetch
+    loads each component once instead of joining its every column per score.
+    """
+    return ComponentScore.objects.prefetch_related("component")
+
+
+# Relations shared by many rows of a results page: an exam session, its
+# term, a handful of subjects, classes, grading systems and staff. Joining
+# them (select_related) sent every column of all of them again with every
+# row, most of what a results list read from the database. Prefetching
+# loads each distinct one once per page; the objects the serializers see
+# are the same.
+_SHARED_RESULT_RELATIONS = (
+    "student__student_class__education_level",
+    "subject",
+    "exam_session__academic_session",
+    "exam_session__exam_type",
+    "exam_session__term__term_type",
+    "grading_system__grades",
+    "entered_by",
+    "approved_by",
+    "published_by",
+    "last_edited_by",
+)
+
+
+# A term report's own relations that many reports on a page share (see
+# _SHARED_RESULT_RELATIONS). The settings are read for every report's trait
+# section; prefetching them still loads them once.
+_SHARED_REPORT_RELATIONS = (
+    "student__student_class__education_level",
+    "exam_session__academic_session",
+    "exam_session__exam_type",
+    "exam_session__term__term_type",
+    "tenant__settings",
+    "published_by",
+    "approved_by",
+)
+
+
+def _report_subject_results(ModelClass, *extra):
+    """A term report's subject results, as its serializer reads them.
+
+    These were joined to the pupil, their account and class, the exam
+    session and its term, session and type, again on every subject row, all
+    copies of what the report itself already has: ~2.8 MB read from the
+    database for a page of 100 reports. Prefetching loads each once.
+    """
+    return Prefetch(
+        "subject_results",
+        queryset=ModelClass.objects.prefetch_related(
+            "student__user",
+            *_SHARED_RESULT_RELATIONS,
+            *extra,
+            _active_enrollments_prefetch(),
+            Prefetch("component_scores", queryset=_component_score_qs()),
+        ),
+    )
 
 
 def _result_qs_base(ModelClass, extra_selects=(), tenant=None):
-    selects = [
-        "student", "student__user", "student__student_class",
-        "student__student_class__education_level",
-        "subject", "exam_session", "exam_session__academic_session",
-        "exam_session__exam_type", "exam_session__term",
-        # The term's name lives on its term type: without this, every row
-        # cost one more query (200 per page on the teacher Results page).
-        "exam_session__term__term_type",
-        "grading_system", "entered_by", "approved_by",
-        "published_by", "last_edited_by",
-    ]
+    # One pupil per row (or nearly): these stay joined.
+    selects = ["student", "student__user"]
     selects.extend(extra_selects)
     qs = (
         ModelClass.objects.all()
         .select_related(*selects)
         .prefetch_related(
-            "grading_system__grades",
+            *_SHARED_RESULT_RELATIONS,
             Prefetch("component_scores", queryset=_component_score_qs()),
             Prefetch(
                 "student__studentenrollment_set",
@@ -1629,6 +1708,20 @@ class BaseResultViewSetMixin:
         errors = []
         validated = []
 
+        # Every component this payload names, in one query (validation used
+        # to fetch each one per score: 2 x 40 pupils = 80 queries a class).
+        component_map = {}
+        wanted = set()
+        for raw in results_data:
+            for sc in (raw.get("scores") or []) if isinstance(raw, dict) else []:
+                try:
+                    wanted.add(int(sc.get("component_id")))
+                except (TypeError, ValueError, AttributeError):
+                    pass
+        if wanted:
+            component_map = {
+                c.id: c for c in AssessmentComponent.objects.filter(id__in=wanted)}
+
         for i, raw in enumerate(results_data):
             item = dict(raw) if not isinstance(raw, dict) else raw.copy()
             scores_data = item.pop("scores", [])
@@ -1643,7 +1736,7 @@ class BaseResultViewSetMixin:
                 continue
 
             score_errors = _validate_component_scores(
-                scores_data, education_level)
+                scores_data, education_level, components=component_map)
             if score_errors:
                 errors.append({"index": i, "errors": score_errors})
                 continue
@@ -1674,23 +1767,8 @@ class BaseResultViewSetMixin:
 
         tenant = getattr(request, "tenant", None)
 
-        # Pre-load every AssessmentComponent referenced in this payload in one
-        # query. This loop previously issued AssessmentComponent.objects.get()
-        # per individual score, so a class of 40 students x 3 components meant
-        # 120 identical round-trips inside a single transaction.
-        component_ids = {
-            s["component_id"]
-            for _, _, _, scores_data, _, _ in validated
-            for s in scores_data
-            if s.get("component_id")
-        }
-        component_map = {
-            c.id: c
-            for c in AssessmentComponent.objects.filter(id__in=component_ids)
-        }
-
-        # Resolve the tenant's fallback grading system once rather than
-        # re-querying it for every entry that omits one.
+        # Grading systems (with their grades) for every entry, loaded once:
+        # grading each result and picking its remark read them per result.
         from result.models import GradingSystem as GS
         _default_gs = (
             GS.objects.filter(is_active=True, tenant=tenant)
@@ -1698,58 +1776,132 @@ class BaseResultViewSetMixin:
             .first()
         )
         default_grading_system_id = _default_gs.id if _default_gs else None
+        gs_ids = {v[5] for v in validated if v[5]}
+        if default_grading_system_id:
+            gs_ids.add(default_grading_system_id)
+        gs_map = {g.id: g for g in GS.objects.filter(id__in=gs_ids)
+                  .prefetch_related("grades")}
+
+        def _key(student_id, subject_id, exam_session_id):
+            return (str(student_id), str(subject_id) if subject_id else None,
+                    str(exam_session_id))
 
         try:
             with transaction.atomic():
-                count = 0
-                saved_results = []  # collect to ensure term reports exist after the loop
-                scale_cache = {}  # grading system id -> its own remark texts
-                for student_id, subject_id, exam_session_id, scores_data, teacher_remark, grading_system_id in validated:
-                    lookup = {
-                        "tenant": tenant,
-                        "student_id": student_id,
-                        "exam_session_id": exam_session_id,
-                    }
-                    if subject_id:
-                        lookup["subject_id"] = subject_id
+                # The rows these entries name, in one query; a pair with
+                # more than one row goes through get_or_create as before, so
+                # it still fails the way it always did.
+                existing, dupes = {}, set()
+                with_subject = [v for v in validated if v[1]]
+                if with_subject:
+                    for r in ModelClass.objects.filter(
+                        tenant=tenant,
+                        student_id__in={v[0] for v in with_subject},
+                        subject_id__in={v[1] for v in with_subject},
+                        exam_session_id__in={v[2] for v in with_subject},
+                    ):
+                        k = _key(r.student_id, r.subject_id, r.exam_session_id)
+                        if k in existing:
+                            dupes.add(k)
+                        existing[k] = r
 
+                entries = []
+                for student_id, subject_id, exam_session_id, scores_data, teacher_remark, grading_system_id in validated:
                     # Resolve grading system — required for new rows (NOT NULL constraint).
                     # Use the provided ID first; fall back to the tenant's first active system.
                     if not grading_system_id:
                         grading_system_id = default_grading_system_id
+                    k = _key(student_id, subject_id, exam_session_id)
+                    result = existing.get(k) if subject_id and k not in dupes else None
+                    if result is None:
+                        lookup = {
+                            "tenant": tenant,
+                            "student_id": student_id,
+                            "exam_session_id": exam_session_id,
+                        }
+                        if subject_id:
+                            lookup["subject_id"] = subject_id
+                        defaults = {}
+                        if grading_system_id:
+                            defaults["grading_system_id"] = grading_system_id
+                        result, _ = ModelClass.objects.get_or_create(
+                            **lookup, defaults=defaults)
+                        existing[k] = result
+                    if tenant is not None and result.tenant_id == tenant.id:
+                        result.tenant = tenant
+                    entries.append((result, scores_data, teacher_remark))
 
-                    defaults = {}
-                    if grading_system_id:
-                        defaults["grading_system_id"] = grading_system_id
-
-                    result, _ = ModelClass.objects.get_or_create(
-                        **lookup, defaults=defaults)
-
-                    for s in scores_data:
-                        component = component_map.get(s["component_id"])
+                # Scores: every existing one for these results in one query,
+                # then one bulk write (update_or_create was 2 queries a score).
+                ids = [r.pk for r, _, _ in entries]
+                score_rows = {
+                    (getattr(cs, f"{fk_name}_id"), cs.component_id): cs
+                    for cs in ComponentScore.objects.filter(**{f"{fk_name}_id__in": ids})
+                }
+                to_update, to_create = {}, {}
+                for result, scores_data, _ in entries:
+                    for sc in scores_data:
+                        component = component_map.get(sc["component_id"])
+                        if component is None:
+                            try:
+                                component = component_map.get(int(sc["component_id"]))
+                            except (TypeError, ValueError):
+                                component = None
                         if component is None:
                             raise AssessmentComponent.DoesNotExist(
-                                f"AssessmentComponent {s['component_id']} not found"
+                                f"AssessmentComponent {sc['component_id']} not found"
                             )
-                        ComponentScore.objects.update_or_create(
-                            **{fk_name: result, "component": component},
-                            defaults={"score": s["score"], "tenant": tenant},
-                        )
-                    if scores_data:
-                        # Components left blank get 0, so the report's
-                        # columns line up; the teacher can still fill them.
-                        fill_missing_component_scores(ModelClass, [result.pk])
+                        score = Decimal(str(sc["score"]))
+                        pair = (result.pk, component.id)
+                        cs = score_rows.get(pair) or to_create.get(pair)
+                        if cs is None:
+                            cs = ComponentScore(**{fk_name: result}, component=component,
+                                                score=score, tenant=tenant)
+                            cs.clean()
+                            to_create[pair] = cs
+                        else:
+                            cs.score, cs.tenant = score, tenant
+                            cs.component = component
+                            cs.clean()
+                            if pair in score_rows:
+                                to_update[pair] = cs
+                if to_create:
+                    ComponentScore.objects.bulk_create(to_create.values(), batch_size=500)
+                if to_update:
+                    ComponentScore.objects.bulk_update(
+                        to_update.values(), ["score", "tenant"], batch_size=500)
+                # Components left blank get 0, so the report's columns line
+                # up; the teacher can still fill them.
+                scored_ids = [r.pk for r, sd, _ in entries if sd]
+                if scored_ids:
+                    fill_missing_component_scores(ModelClass, scored_ids)
 
-                    result.calculate_scores()
+                # Each result's scores as now stored, in one query.
+                by_result = {}
+                for cs in ComponentScore.objects.filter(
+                        **{f"{fk_name}_id__in": ids}).select_related("component"):
+                    by_result.setdefault(getattr(cs, f"{fk_name}_id"), []).append(
+                        (cs.score, cs.component))
+
+                count = 0
+                saved_results = []  # collect to ensure term reports exist after the loop
+                scale_cache = {}  # grading system id -> its own remark texts
+                for result, scores_data, teacher_remark in entries:
+                    gs = gs_map.get(result.grading_system_id)
+                    if gs is not None:
+                        result.grading_system = gs
+                    result.apply_component_scores(by_result.get(result.pk, []))
                     result.determine_grade()
                     gs_id = result.grading_system_id
                     if gs_id not in scale_cache:
                         scale_cache[gs_id] = _scale_texts(gs_id)
+                    grades = (list(gs.grades.all()) if gs is not None else None)
                     result.teacher_remark = _resolve_subject_remark(
                         teacher_remark, result.teacher_remark, result.grade,
-                        result.total_score, gs_id, scale_cache[gs_id])
+                        result.total_score, gs_id, scale_cache[gs_id], grades=grades)
                     result.save(
-                        update_fields=[*result.SCORE_FIELDS, "teacher_remark"])
+                        update_fields=[*result.SCORE_FIELDS, "teacher_remark"],
+                        recalculate=False)
 
                     saved_results.append(result)
 
@@ -1800,30 +1952,59 @@ class BaseResultViewSetMixin:
             return
         # Resolve tenant from request, not from obj (obj.tenant may be None on new rows)
         tenant = getattr(self.request, "tenant", None)
-        seen = set()
+        firsts = {}
         for obj in created_results:
-            pair = (obj.student_id, obj.exam_session_id)
-            if pair in seen:
-                continue
-            seen.add(pair)
-            defaults = {
-                "status": DRAFT,
-                "is_published": False,
-                "tenant": obj.tenant or tenant,  # ← fallback to request.tenant
-            }
-            if ModelClass == SeniorSecondaryResult and getattr(obj, "stream", None):
-                defaults["stream"] = obj.stream
-            term_report, _ = TermReportModel.objects.get_or_create(
-                student_id=obj.student_id,
-                exam_session_id=obj.exam_session_id,
-                defaults=defaults,
-            )
+            firsts.setdefault((obj.student_id, obj.exam_session_id), obj)
+        if not firsts:
+            return
+        # A class's reports, the results not yet linked to one, and the
+        # metrics, each in one go: this ran ~7 queries per pupil.
+        student_ids = {p[0] for p in firsts}
+        session_ids = {p[1] for p in firsts}
+        found, dupes = {}, set()
+        for r in TermReportModel.objects.filter(
+                student_id__in=student_ids, exam_session_id__in=session_ids):
+            pair = (r.student_id, r.exam_session_id)
+            if pair in found:
+                dupes.add(pair)
+            found[pair] = r
+        unlinked = set(
             ModelClass.objects.filter(
-                student_id=obj.student_id,
-                exam_session_id=obj.exam_session_id,
+                student_id__in=student_ids, exam_session_id__in=session_ids,
                 term_report__isnull=True,
-            ).update(term_report=term_report)
-            term_report.calculate_metrics()
+            ).values_list("student_id", "exam_session_id").distinct()
+        )
+        reports = []
+        for pair, obj in firsts.items():
+            term_report = found.get(pair) if pair not in dupes else None
+            if term_report is None:
+                defaults = {
+                    "status": DRAFT,
+                    "is_published": False,
+                    "tenant": obj.tenant or tenant,  # ← fallback to request.tenant
+                }
+                if ModelClass == SeniorSecondaryResult and getattr(obj, "stream", None):
+                    defaults["stream"] = obj.stream
+                term_report, _ = TermReportModel.objects.get_or_create(
+                    student_id=obj.student_id,
+                    exam_session_id=obj.exam_session_id,
+                    defaults=defaults,
+                )
+            if pair in unlinked:
+                ModelClass.objects.filter(
+                    student_id=obj.student_id,
+                    exam_session_id=obj.exam_session_id,
+                    term_report__isnull=True,
+                ).update(term_report=term_report)
+            reports.append(term_report)
+        # Nursery works its report out its own way; the others share the
+        # bulk version of calculate_metrics().
+        if TermReportModel.calculate_metrics.__qualname__ == "TermReportFields.calculate_metrics":
+            TermReportModel.bulk_calculate_metrics(
+                TermReportModel.objects.filter(pk__in=[r.pk for r in reports]))
+        else:
+            for term_report in reports:
+                term_report.calculate_metrics()
 
     @action(detail=False, methods=["post"])
     def bulk_create(self, request):
@@ -2322,6 +2503,8 @@ class TermReportSummaryListMixin:
     """
 
     SUMMARY_PARAM = "summary"
+    # A level's own relations its summary rows still print (stream: Senior).
+    SUMMARY_EXTRA_PREFETCH = ()
 
     def _summary_list(self):
         return (getattr(self, "action", None) == "list"
@@ -2337,7 +2520,9 @@ class TermReportSummaryListMixin:
             return queryset
         return (
             queryset.prefetch_related(None)
-            .prefetch_related(_active_enrollments_prefetch(), "trait_ratings")
+            .prefetch_related(*_SHARED_REPORT_RELATIONS,
+                              *self.SUMMARY_EXTRA_PREFETCH,
+                              _active_enrollments_prefetch(), "trait_ratings")
             .annotate(
                 subject_count=Count("subject_results", distinct=True),
                 list_average=self._list_average(),
@@ -2396,61 +2581,20 @@ class SeniorSecondaryTermReportViewSet(
 
         return ctx
 
+    SUMMARY_EXTRA_PREFETCH = ("stream__stream_type_new",)
+
     def get_queryset(self):
         qs = (
             SeniorSecondaryTermReport.objects.all()
-            .select_related(
-                "student",
-                "student__user",
-                "student__student_class",
-                "student__student_class__education_level",
-                "exam_session",
-                "exam_session__academic_session",
-                "exam_session__exam_type",
-                "exam_session__term",
-                "exam_session__term__term_type",
-                # get_report_trait_section reads tenant.settings for every
-                # report; without these it was 22 tenant lookups per page.
-                "tenant",
-                "tenant__settings",
-                "published_by",
-                "approved_by",
-                "stream",
-                "stream__stream_type_new",
-            )
+            .select_related("student", "student__user")
             .prefetch_related(
+                *_SHARED_REPORT_RELATIONS,
+                "stream__stream_type_new",
                 _active_enrollments_prefetch(),
                 # affective_domain / psychomotor_skills filter TraitRating per
                 # report per category -- 40 queries for a page of 20.
                 "trait_ratings",
-                Prefetch(
-                    "subject_results",
-                    queryset=SeniorSecondaryResult.objects.select_related(
-                        "student",
-                        "student__user",
-                        "student__student_class",
-                        "student__student_class__education_level",
-                        "subject",
-                        "exam_session",
-                        "exam_session__academic_session",
-                        "exam_session__exam_type",
-                        "exam_session__term",
-                        "exam_session__term__term_type",
-                        "grading_system",
-                        "entered_by",
-                        "approved_by",
-                        # published_by and term_report go out as ids (fields = "__all__"),
-                        # so joining their rows only added bytes read from Postgres.
-                        "stream",
-                        "stream__stream_type_new",
-
-                    ).prefetch_related(
-                        "grading_system__grades",
-                        _active_enrollments_prefetch(),
-                        Prefetch("component_scores",
-                                 queryset=_component_score_qs()),
-                    ),
-                )
+                _report_subject_results(SeniorSecondaryResult, "stream__stream_type_new"),
             )
             .order_by("-created_at")
         )
@@ -2567,8 +2711,9 @@ class SeniorSecondaryTermReportViewSet(
                     term_report__in=report_ids),
                 request.user,
             )
-            for r in SeniorSecondaryTermReport.objects.filter(tenant=request.tenant, pk__in=report_ids):
-                r.calculate_metrics()
+            # One aggregate for every report, not ~5 queries each.
+            SeniorSecondaryTermReport.bulk_calculate_metrics(
+                SeniorSecondaryTermReport.objects.filter(tenant=request.tenant, pk__in=report_ids))
             for exam_session_id, sc in combos:
                 if exam_session_id and sc:
                     es = ExamSession.objects.get(tenant=request.tenant, pk=exam_session_id)
@@ -2857,53 +3002,14 @@ class JuniorSecondaryTermReportViewSet(
     def get_queryset(self):
         qs = (
             JuniorSecondaryTermReport.objects.all()
-            .select_related(
-                "student",
-                "student__user",
-                "student__student_class__education_level",
-                "exam_session",
-                "exam_session__academic_session",
-                "exam_session__exam_type",
-                "exam_session__term",
-                "exam_session__term__term_type",
-                # get_report_trait_section reads tenant.settings for every
-                # report; without these it was 22 tenant lookups per page.
-                "tenant",
-                "tenant__settings",
-                "published_by",
-                "approved_by",
-            )
+            .select_related("student", "student__user")
             .prefetch_related(
+                *_SHARED_REPORT_RELATIONS,
                 _active_enrollments_prefetch(),
                 # affective_domain / psychomotor_skills filter TraitRating per
                 # report per category -- 40 queries for a page of 20.
                 "trait_ratings",
-                Prefetch(
-                    "subject_results",
-                    queryset=JuniorSecondaryResult.objects.select_related(
-                        "student",
-                        "student__user",
-                        "student__student_class",
-                        "student__student_class__education_level",
-                        "subject",
-                        "exam_session",
-                        "exam_session__academic_session",
-                        "exam_session__exam_type",
-                        "exam_session__term",
-                        "exam_session__term__term_type",
-                        "grading_system",
-                        "entered_by",
-                        "approved_by",
-                        # published_by and term_report go out as ids (fields = "__all__"),
-                        # so joining their rows only added bytes read from Postgres.
-
-                    ).prefetch_related(
-                        "grading_system__grades",
-                        _active_enrollments_prefetch(),
-                        Prefetch("component_scores",
-                                 queryset=_component_score_qs()),
-                    ),
-                )
+                _report_subject_results(JuniorSecondaryResult),
             )
             .order_by("-created_at")
         )
@@ -3015,8 +3121,9 @@ class JuniorSecondaryTermReportViewSet(
                 ),
                 request.user,
             )
-            for r in JuniorSecondaryTermReport.objects.filter(tenant=request.tenant, pk__in=ser.validated_data["result_ids"]):
-                r.calculate_metrics()
+            # One aggregate for every report, not ~5 queries each.
+            JuniorSecondaryTermReport.bulk_calculate_metrics(
+                JuniorSecondaryTermReport.objects.filter(tenant=request.tenant, pk__in=ser.validated_data["result_ids"]))
             for exam_session_id, sc in combos:
                 if exam_session_id and sc:
                     es = ExamSession.objects.get(tenant=request.tenant, pk=exam_session_id)
@@ -3283,53 +3390,14 @@ class PrimaryTermReportViewSet(
     def get_queryset(self):
         qs = (
             PrimaryTermReport.objects.all()
-            .select_related(
-                "student",
-                "student__user",
-                "student__student_class__education_level",
-                "exam_session",
-                "exam_session__academic_session",
-                "exam_session__exam_type",
-                "exam_session__term",
-                "exam_session__term__term_type",
-                # get_report_trait_section reads tenant.settings for every
-                # report; without these it was 22 tenant lookups per page.
-                "tenant",
-                "tenant__settings",
-                "published_by",
-                "approved_by",
-            )
+            .select_related("student", "student__user")
             .prefetch_related(
+                *_SHARED_REPORT_RELATIONS,
                 _active_enrollments_prefetch(),
                 # affective_domain / psychomotor_skills filter TraitRating per
                 # report per category -- 40 queries for a page of 20.
                 "trait_ratings",
-                Prefetch(
-                    "subject_results",
-                    queryset=PrimaryResult.objects.select_related(
-                        "student",
-                        "student__user",
-                        "student__student_class",
-                        "student__student_class__education_level",
-                        "subject",
-                        "exam_session",
-                        "exam_session__academic_session",
-                        "exam_session__exam_type",
-                        "exam_session__term",
-                        "exam_session__term__term_type",
-                        "grading_system",
-                        "entered_by",
-                        "approved_by",
-                        # published_by and term_report go out as ids (fields = "__all__"),
-                        # so joining their rows only added bytes read from Postgres.
-
-                    ).prefetch_related(
-                        "grading_system__grades",
-                        _active_enrollments_prefetch(),
-                        Prefetch("component_scores",
-                                 queryset=_component_score_qs()),
-                    ),
-                )
+                _report_subject_results(PrimaryResult),
             )
             .order_by("-created_at")
         )
@@ -3438,8 +3506,9 @@ class PrimaryTermReportViewSet(
                 ),
                 request.user,
             )
-            for r in PrimaryTermReport.objects.filter(tenant=request.tenant, pk__in=ser.validated_data["result_ids"]):
-                r.calculate_metrics()
+            # One aggregate for every report, not ~5 queries each.
+            PrimaryTermReport.bulk_calculate_metrics(
+                PrimaryTermReport.objects.filter(tenant=request.tenant, pk__in=ser.validated_data["result_ids"]))
             for exam_session_id, sc in combos:
                 if exam_session_id and sc:
                     es = ExamSession.objects.get(tenant=request.tenant, pk=exam_session_id)
@@ -3769,54 +3838,14 @@ class NurseryTermReportViewSet(
     def get_queryset(self):
         qs = (
             NurseryTermReport.objects.all()
-            .select_related(
-                "student",
-                "student__user",
-                "student__student_class__education_level",
-                "exam_session",
-                "exam_session__academic_session",
-                "exam_session__exam_type",
-                "exam_session__term",
-                "exam_session__term__term_type",
-                # get_report_trait_section reads tenant.settings for every
-                # report; without these it was 22 tenant lookups per page.
-                "tenant",
-                "tenant__settings",
-                "published_by",
-                "approved_by",
-            )
+            .select_related("student", "student__user")
             .prefetch_related(
+                *_SHARED_REPORT_RELATIONS,
                 _active_enrollments_prefetch(),
                 # affective_domain / psychomotor_skills filter TraitRating per
                 # report per category -- 40 queries for a page of 20.
                 "trait_ratings",
-                Prefetch(
-                    "subject_results",
-                    queryset=NurseryResult.objects.select_related(
-                        "student",
-                        "student__user",
-                        "student__student_class",
-                        "student__student_class__education_level",
-                        "subject",
-                        "exam_session",
-                        "exam_session__academic_session",
-                        "exam_session__exam_type",
-                        "exam_session__term",
-                        "exam_session__term__term_type",
-                        "grading_system",
-                        "entered_by",
-                        "approved_by",
-                        # published_by goes out as an id; joining its row only added bytes
-                        # read from Postgres. Nursery reads term_report's fields, so it stays.
-                        "term_report",
-
-                    ).prefetch_related(
-                        "grading_system__grades",
-                        # NurseryResult now inherits BaseResult — component_scores exists.
-                        Prefetch("component_scores",
-                                 queryset=_component_score_qs()),
-                    ),
-                )
+                _report_subject_results(NurseryResult, "term_report"),
             )
             .order_by("-created_at")
         )
@@ -4411,10 +4440,23 @@ class StudentResultViewSet(
         qs = (
             super()
             .get_queryset()
-            .select_related(
-                "student", "subject", "exam_session", "grading_system", "stream"
+            # What StudentResultSerializer reads for every row. Without these
+            # joins a page cost ~10 queries per result (the pupil's account,
+            # class, level, enrolments, term name...): 6,400 queries and
+            # 4.6 MB from the database for 640 results.
+            .select_related("student__user")
+            .prefetch_related(
+                _active_enrollments_prefetch(),
+                "student__student_class__education_level",
+                "subject",
+                "exam_session__academic_session",
+                "exam_session__exam_type",
+                "exam_session__term__term_type",
+                "grading_system__grades",
+                "stream",
+                "assessment_scores__assessment_type",
+                "comments__commented_by",
             )
-            .prefetch_related("assessment_scores", "comments")
         )
         if self.request.user.is_authenticated:
             # get_education_levels_for_sections() was never defined, so every

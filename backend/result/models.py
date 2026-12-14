@@ -1384,11 +1384,18 @@ class BaseResult(models.Model):
         scores = ComponentScore.objects.filter(
             **{self.RESULT_FK_NAME: self}
         ).select_related("component")
+        self.apply_component_scores((cs.score, cs.component) for cs in scores)
+
+    def apply_component_scores(self, scores):
+        """
+        calculate_scores() from (score, component) pairs already in memory,
+        for callers that hold every score of this result (a bulk save).
+        """
         ca_sum = total_sum = Decimal(0)
-        for cs in scores:
-            total_sum += cs.score
-            if cs.component.contributes_to_ca:
-                ca_sum += cs.score
+        for score, component in scores:
+            total_sum += score
+            if component.contributes_to_ca:
+                ca_sum += score
         self.ca_total = ca_sum
         self.total_score = total_sum
         gs = getattr(self, "grading_system", None)
@@ -1413,11 +1420,18 @@ class BaseResult(models.Model):
             self.grade = "PASS" if self.is_passed else "FAIL"
             self.grade_point = None
             return
-        grade_obj = (
-            gs.grades.filter(min_score__lte=pct)
-            .order_by("-min_score")
-            .first()
-        )
+        prefetched = getattr(gs, "_prefetched_objects_cache", {}).get("grades")
+        if prefetched is not None:
+            # The same pick as the query below, from grades already loaded.
+            grade_obj = max(
+                (g for g in prefetched if g.min_score <= Decimal(str(pct))),
+                key=lambda g: g.min_score, default=None)
+        else:
+            grade_obj = (
+                gs.grades.filter(min_score__lte=pct)
+                .order_by("-min_score")
+                .first()
+            )
         if grade_obj:
             self.grade = grade_obj.grade
             self.grade_point = grade_obj.grade_point
@@ -1427,7 +1441,12 @@ class BaseResult(models.Model):
             self.grade_point = None
             self.is_passed = pct >= float(gs.pass_mark or 40)
 
-    def save(self, *args, **kwargs):
+    def save(self, *args, recalculate=True, **kwargs):
+        # recalculate=False: the caller has just run calculate_scores() and
+        # determine_grade() (a bulk score save); doing it again here cost a
+        # second read of every score, the grade scale and a second UPDATE.
+        if not recalculate:
+            return super().save(*args, **kwargs)
         # 1. Persist (creates pk for new rows).
         super().save(*args, **kwargs)
         # 2. Compute scores and grade in memory.
@@ -2021,11 +2040,21 @@ class TermReportFields(PhysicalDevelopmentFields, models.Model):
         """
         if grading_system:
             try:
-                grade_obj = (
-                    grading_system.grades.filter(min_score__lte=percentage)
-                    .order_by("-min_score")
-                    .first()
-                )
+                prefetched = getattr(
+                    grading_system, "_prefetched_objects_cache", {}).get("grades")
+                if prefetched is not None:
+                    # Same pick as the query, from grades already loaded
+                    # (bulk_calculate_metrics prefetches them).
+                    pct = Decimal(str(percentage))
+                    grade_obj = max(
+                        (g for g in prefetched if g.min_score <= pct),
+                        key=lambda g: g.min_score, default=None)
+                else:
+                    grade_obj = (
+                        grading_system.grades.filter(min_score__lte=percentage)
+                        .order_by("-min_score")
+                        .first()
+                    )
                 if grade_obj:
                     return grade_obj.grade
             except Exception:
@@ -2125,7 +2154,11 @@ class TermReportFields(PhysicalDevelopmentFields, models.Model):
             queryset.only("pk", "total_score",
                           "average_score", "overall_grade")
         )
+        # updated_at was written back below without being loaded: one more
+        # query per report to fetch a value that was then left unchanged.
+        now = timezone.now()
         for r in reports:
+            r.updated_at = now
             row = agg_map.get(r.pk, {})
             if row.get("_count"):
                 r.total_score = row["_total"] or 0
@@ -3207,14 +3240,20 @@ class NurseryResult(TenantMixin, BaseResult, models.Model):
         sum those; otherwise fall back to direct mark_obtained / max_marks_obtainable.
         ca_total is set to 0 — Nursery has no CA sub-total concept.
         """
+        scores = []
         if self.pk:
-            cs_qs = ComponentScore.objects.filter(nursery_result=self).select_related(
-                "component"
-            )
-            if cs_qs.exists():
-                self.mark_obtained = sum(cs.score for cs in cs_qs)
-                self.max_marks_obtainable = sum(
-                    cs.component.max_score for cs in cs_qs)
+            scores = [(cs.score, cs.component) for cs in
+                      ComponentScore.objects.filter(nursery_result=self)
+                      .select_related("component")]
+        self.apply_component_scores(scores)
+
+    def apply_component_scores(self, scores):
+        """calculate_scores() from (score, component) pairs already loaded."""
+        scores = list(scores)
+        if scores:
+            self.mark_obtained = sum(score for score, _ in scores)
+            self.max_marks_obtainable = sum(
+                component.max_score for _, component in scores)
         self.ca_total = Decimal(0)
         self.total_score = self.mark_obtained
         if self.max_marks_obtainable and self.max_marks_obtainable > 0:

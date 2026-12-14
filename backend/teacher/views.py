@@ -143,6 +143,23 @@ class TeacherModulePermission(drf_permissions.BasePermission):
         return self.has_permission(request, view)
 
 
+def _assignments_prefetch():
+    """A teacher's active class assignments, with what the serializer reads."""
+    optimized_classrooms = Classroom.objects.annotate(
+        student_count=Count("students")
+    ).select_related(
+        "section",
+        "section__class_grade",
+        "section__class_grade__grade_level",
+    )
+    return Prefetch(
+        "classroom_assignments",  # ✅ Matches related_name in model
+        queryset=ClassroomTeacherAssignment.objects.filter(is_active=True)
+        .select_related("subject")
+        .prefetch_related(Prefetch("classroom", queryset=optimized_classrooms)),
+    )
+
+
 class TeacherViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelViewSet):
     """
     CRITICAL: TenantFilterMixin MUST be first to ensure tenant isolation.
@@ -179,22 +196,7 @@ class TeacherViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
         user = self.request.user
         logger.info(f"[TeacherViewSet] Getting queryset for user: {user.username}")
 
-        optimized_classrooms = Classroom.objects.annotate(
-            student_count=Count("students")
-        ).select_related(
-            "section",
-            "section__class_grade",
-            "section__class_grade__grade_level",
-        )
-
-        queryset = queryset.prefetch_related(
-            Prefetch(
-                "classroom_assignments",  # ✅ Matches related_name in model
-                queryset=ClassroomTeacherAssignment.objects.filter(is_active=True)
-                .select_related("subject")
-                .prefetch_related(Prefetch("classroom", queryset=optimized_classrooms)),
-            )
-        )
+        queryset = queryset.prefetch_related(_assignments_prefetch())
 
         # Now it's safe to count after optimization is applied
         logger.info(
@@ -308,7 +310,13 @@ class TeacherViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
 
         # Get the teacher
         try:
-            teacher = Teacher.objects.select_related("user").get(user_id=user_id)
+            # The serializer walks every class assignment: without the same
+            # prefetch as the list, each one cost three more queries.
+            teacher = (
+                Teacher.objects.select_related("user")
+                .prefetch_related(_assignments_prefetch())
+                .get(user_id=user_id)
+            )
             serializer = self.get_serializer(teacher)
             return Response(serializer.data)
         except Teacher.DoesNotExist:

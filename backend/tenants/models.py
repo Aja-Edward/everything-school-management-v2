@@ -42,8 +42,9 @@ class TenantMixin(models.Model):
         abstract = True
 
     def save(self, *args, **kwargs):
-        # Auto-populate tenant from user if available
-        if not self.tenant and hasattr(self, '_request') and self._request:
+        # Auto-populate tenant from user if available. tenant_id, not tenant:
+        # reading the relation fetched the school's row on every save.
+        if not self.tenant_id and hasattr(self, '_request') and self._request:
             self.tenant = getattr(self._request, 'tenant', None)
         super().save(*args, **kwargs)
 

@@ -1662,8 +1662,11 @@ def admin_dashboard_optimized(request):
 
         # Students - optimized query with student_class ForeignKey
         students = (
+            # s.classroom prints section.full_name, which reads the
+            # section's class: without these two (and their fields below)
+            # every pupil cost two more queries.
             Student.objects.filter(tenant=tenant).select_related(
-                "user", "student_class", "section")
+                "user", "student_class", "section__class_grade")
             .only(
                 "id",
                 "registration_number",
@@ -1681,6 +1684,8 @@ def admin_dashboard_optimized(request):
                 "student_class__name",
                 "section__id",
                 "section__name",
+                "section__class_grade__id",
+                "section__class_grade__name",
             )
             .order_by("-admission_date")[offset: offset + page_size]
         )

@@ -663,7 +663,9 @@ class ClassroomViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.Model
             "stream",
             "stream__stream_type_new",
         ).prefetch_related(
-            "students",
+            # No "students": nothing on the list or detail reads it, and it
+            # loaded every pupil's full row a second time beside the
+            # enrolments below.
             "schedules",
             # SubjectSerializer(many=True) on the classroom, one query per row
             # without this.
@@ -689,10 +691,13 @@ class ClassroomViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.Model
             # to render two classrooms.
             Prefetch(
                 "studentenrollment_set",
+                # The pupil's class and stream are shared by the whole room:
+                # loaded once, not joined into every enrolment row.
                 queryset=StudentEnrollment.objects.select_related(
                     "student__user",
+                ).prefetch_related(
                     "student__student_class",
-                    "student__stream",
+                    "student__stream__stream_type_new",
                 ),
             ),
         )
@@ -1544,7 +1549,13 @@ class ClassroomTeacherAssignmentViewSet(TenantFilterMixin, AutoSectionFilterMixi
 
     def get_queryset(self):
         queryset = super().get_queryset()
-        return queryset.order_by("classroom__name")
+        # The serializer prints the teacher's name, email and phone, the
+        # subject and the class's level: three queries per row without these.
+        return queryset.select_related(
+            "teacher__user",
+            "subject",
+            "classroom__section__class_grade__education_level",
+        ).order_by("classroom__name")
 
     @action(detail=False, methods=["get"])
     def by_academic_year(self, request):
@@ -1626,6 +1637,8 @@ class StudentEnrollmentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewse
             "student__user",
             "student__stream",
             "student__stream__stream_type_new",  # NEW: Prefetch stream type
+            # The serializer prints the pupil's class: one query per row.
+            "student__student_class",
             "classroom",
         ).order_by("student__user__first_name")
 

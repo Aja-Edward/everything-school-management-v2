@@ -619,6 +619,9 @@ class StudentListSerializer(serializers.ModelSerializer):
         }
 
     def get_parent_count(self, obj):
+        # The list annotates it (students.views._with_parent_count).
+        if hasattr(obj, "_parent_count"):
+            return obj._parent_count
         from parent.models import ParentStudentRelationship
 
         return ParentStudentRelationship.objects.filter(student=obj).count()

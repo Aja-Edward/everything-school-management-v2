@@ -902,6 +902,29 @@ def student_schedule_view(request):
         return Response({"error": f"Failed to fetch schedule: {str(e)}"}, status=500)
 
 
+def _with_parent_count(queryset):
+    """Count each pupil's parents in the same query.
+
+    StudentListSerializer.parent_count ran a COUNT per pupil, and the list
+    also prefetched every parent's full profile, which nothing read.
+    """
+    from django.db.models import Count, IntegerField, OuterRef, Subquery
+    from django.db.models.functions import Coalesce
+
+    from parent.models import ParentStudentRelationship
+
+    counts = (
+        ParentStudentRelationship.objects.filter(student=OuterRef("pk"))
+        .order_by()
+        .values("student")
+        .annotate(c=Count("id"))
+        .values("c")
+    )
+    return queryset.annotate(
+        _parent_count=Coalesce(Subquery(counts, output_field=IntegerField()), 0)
+    )
+
+
 class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelViewSet):
     """
     CRITICAL: TenantFilterMixin MUST be first to ensure tenant isolation.
@@ -988,10 +1011,13 @@ class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
                 "user",
                 "student_class",  # FK to Class (which is the grade level)
                 "student_class__education_level",
-                "section",
+                # Student.classroom reads section.full_name, which reads
+                # the section's class: one query per row without this.
+                "section__class_grade",
                 "stream",
                 "stream__stream_type_new",
-            ).prefetch_related("parents")
+            )
+            queryset = _with_parent_count(queryset)
 
             # Filter by the specific user
             queryset = queryset.filter(user_id=user_filter)
@@ -1008,10 +1034,11 @@ class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
             "user",
             "student_class",  # FK to Class (which is the grade level)
             "student_class__education_level",
-            "section",
+            "section__class_grade",
             "stream",
             "stream__stream_type_new",
-        ).prefetch_related("parents")
+        )
+        queryset = _with_parent_count(queryset)
 
         # ?education_level=PRIMARY, so the admin list filters every page and
         # not just the one the browser holds.
