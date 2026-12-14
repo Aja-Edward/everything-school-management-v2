@@ -23,6 +23,19 @@ import { ExamService } from '@/services/ExamService';
 // TYPES
 // ─────────────────────────────────────────────────────────────────────────────
 
+type RemarkLevelField =
+  | 'nursery_subject_remark_from_grade'
+  | 'primary_subject_remark_from_grade'
+  | 'junior_secondary_subject_remark_from_grade'
+  | 'senior_secondary_subject_remark_from_grade';
+
+const REMARK_LEVELS: { field: RemarkLevelField; label: string }[] = [
+  { field: 'nursery_subject_remark_from_grade', label: 'Nursery' },
+  { field: 'primary_subject_remark_from_grade', label: 'Primary' },
+  { field: 'junior_secondary_subject_remark_from_grade', label: 'Junior Secondary' },
+  { field: 'senior_secondary_subject_remark_from_grade', label: 'Senior Secondary' },
+];
+
 interface EducationLevel {
   id: number;
   name: string;
@@ -347,6 +360,14 @@ const ExamsResultTab: React.FC = () => {
   const [showSubjectMinMax,     setShowSubjectMinMax]     = useState(false);
   const [showPhysicalDev,       setShowPhysicalDev]       = useState(true);
   const [reportDisplaySaving,   setReportDisplaySaving]   = useState(false);
+  // Subject remark per level: true = grading scale's remark, false = teacher's remark.
+  const [remarkFromGrade,       setRemarkFromGrade]       = useState<Record<RemarkLevelField, boolean>>({
+    nursery_subject_remark_from_grade: false,
+    primary_subject_remark_from_grade: false,
+    junior_secondary_subject_remark_from_grade: false,
+    senior_secondary_subject_remark_from_grade: false,
+  });
+  const [remarkSaving,          setRemarkSaving]          = useState<RemarkLevelField | null>(null);
   const [traitFields, setTraitFields] = useState<TraitField[]>([]);
 const [traitFormLoading, setTraitFormLoading] = useState(false);
 
@@ -483,6 +504,12 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
       try {
         const settings = await tenantService.getTenantSettings();
         setShowSubjectMinMax(!!settings.show_subject_min_max);
+        setRemarkFromGrade({
+          nursery_subject_remark_from_grade: !!settings.nursery_subject_remark_from_grade,
+          primary_subject_remark_from_grade: !!settings.primary_subject_remark_from_grade,
+          junior_secondary_subject_remark_from_grade: !!settings.junior_secondary_subject_remark_from_grade,
+          senior_secondary_subject_remark_from_grade: !!settings.senior_secondary_subject_remark_from_grade,
+        });
         setShowPhysicalDev(settings.show_physical_development ?? true);
         setPhysicalDevAppliesTo(settings.physical_development_applies_to ?? []);
         setShowAffectiveDomain(!!settings.show_affective_domain);
@@ -577,6 +604,22 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
       setReportDisplaySaving(false);
     }
   };
+  const handleSubjectRemarkSource = async (field: RemarkLevelField, fromGrade: boolean) => {
+    if (remarkSaving || remarkFromGrade[field] === fromGrade) return;
+    const previous = remarkFromGrade[field];
+    setRemarkFromGrade((prev) => ({ ...prev, [field]: fromGrade })); // optimistic update
+    setRemarkSaving(field);
+    try {
+      await tenantService.updateTenantSettings({ [field]: fromGrade } as Partial<TenantSettings>);
+      toast.success('Subject remark setting updated');
+    } catch {
+      setRemarkFromGrade((prev) => ({ ...prev, [field]: previous })); // revert on failure
+      toast.error('Failed to update subject remark setting');
+    } finally {
+      setRemarkSaving(null);
+    }
+  };
+
   const handleReportDisplayToggle = async (
     field: 'show_subject_min_max' | 'show_physical_development',
     value: boolean
@@ -1220,6 +1263,56 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
             }`}
           />
         </button>
+      </div>
+
+      <div className="border border-gray-200 rounded-xl p-4 space-y-3">
+        <div>
+          <p className="font-semibold text-gray-900 text-sm">Subject Remarks</p>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Choose, for each level, what the Remark column on term reports shows.{' '}
+            <strong>Grading scale</strong> prints the remark set for each grade in your grading
+            system (for example A+ &rarr; Distinction), so remarks stay short and always match
+            the grade. <strong>Teacher&apos;s remark</strong> prints what was entered with the
+            result. Teachers&apos; remarks are kept either way, so you can switch back at any time.
+          </p>
+        </div>
+        <div className="divide-y divide-gray-100 border border-gray-100 rounded-lg">
+          {REMARK_LEVELS.map(({ field, label }) => {
+            const fromGrade = remarkFromGrade[field];
+            const saving = remarkSaving === field;
+            return (
+              <div key={field} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5">
+                <span className="text-sm font-medium text-gray-800">{label}</span>
+                <div
+                  role="radiogroup"
+                  aria-label={`${label} subject remark`}
+                  className="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50"
+                >
+                  {[
+                    { value: true, text: 'Grading scale' },
+                    { value: false, text: "Teacher's remark" },
+                  ].map((option) => (
+                    <button
+                      key={option.text}
+                      type="button"
+                      role="radio"
+                      aria-checked={fromGrade === option.value}
+                      disabled={remarkSaving !== null}
+                      onClick={() => handleSubjectRemarkSource(field, option.value)}
+                      className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed ${
+                        fromGrade === option.value
+                          ? 'bg-black text-white'
+                          : 'text-gray-600 hover:text-gray-900'
+                      } ${saving ? 'opacity-60' : ''}`}
+                    >
+                      {option.text}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       <div className="border border-gray-200 rounded-xl p-4 space-y-4">

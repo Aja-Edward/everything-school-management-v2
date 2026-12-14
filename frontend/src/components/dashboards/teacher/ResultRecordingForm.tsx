@@ -1450,14 +1450,16 @@ const ResultRecordingForm = ({
     return 'text-gray-600 bg-gray-100';
   };
 
-  // Derive teacher remark from the grade range description in the grading system.
-  // Falls back to empty string — the backend will auto-generate if this is blank.
+  // Default teacher remark: the grade's remark in the grading system (A+ -> Distinction),
+  // then its description, the same order as the backend's _auto_remark. Description came
+  // first here, so God's Treasure's JSS/SSS results saved "This is fourt best in school
+  // or subject" instead of "Merit". Empty string lets the backend fill it in.
   const getAutomatedRemark = (total: number): string => {
     if (grades.length > 0) {
       const range = grades.find((g: any) =>
         total >= parseFloat(String(g.min_score)) && total <= parseFloat(String(g.max_score))
       );
-      return range?.description || range?.remark || '';
+      return range?.remark || range?.description || '';
     }
     return '';
   };

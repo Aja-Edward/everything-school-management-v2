@@ -592,7 +592,7 @@ tbody tr:nth-child(even) {
     </div>
 
     <div class="report-title">Junior Secondary School Termly Report</div>
-    <div class="session-info">{{ term.name }} Term &nbsp;|&nbsp; {{ term.session }} Academic Session</div>
+    <div class="session-info">{{ term.name }}{% if "Term" not in term.name %} Term{% endif %} &nbsp;|&nbsp; {{ term.session }} Academic Session</div>
 </div>
 
 <!-- STUDENT INFO -->

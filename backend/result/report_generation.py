@@ -42,6 +42,7 @@ from django.utils import timezone
 
 from .models import (
     ExamSession,
+    Grade,
     JuniorSecondaryResult,
     JuniorSecondarySessionReport,
     JuniorSecondaryTermReport,
@@ -186,6 +187,10 @@ class ReportGenerator:
 
     def __init__(self, request=None):
         self.request = request
+        # subject_remark(): each grading system's grades, and each school's
+        # per-level remark setting, read once per report.
+        self._grade_cache = {}
+        self._remark_setting = {}
 
     def get_template(self, report_type="term"):
         key = (self.EDUCATION_LEVEL, report_type)
@@ -752,6 +757,44 @@ class ReportGenerator:
             logger.debug(f"build_grade_scale: {e}")
         return []
 
+    def subject_remark(self, result, typed):
+        """
+        The remark printed beside a subject.
+
+        The school chooses per level (TenantSettings.<level>_subject_remark_from_grade):
+        the remark its grading scale gives the subject's grade (A+ -> Distinction),
+        or the remark saved on the result (`typed`). The grade is matched by the
+        letter printed beside it, then by score; a grade with no remark falls back
+        to `typed`, so a row is never left blank because the scale is incomplete.
+        """
+        if not self._remark_from_grade(result.tenant_id):
+            return typed
+        gs_id = getattr(result, "grading_system_id", None)
+        if not gs_id:
+            return typed
+        if gs_id not in self._grade_cache:
+            self._grade_cache[gs_id] = list(
+                Grade.objects.filter(grading_system_id=gs_id).order_by("-min_score")
+                .values("grade", "min_score", "remark"))
+        grades = self._grade_cache[gs_id]
+        letter = (getattr(result, "grade", "") or "").strip()
+        row = next((g for g in grades if letter and g["grade"] == letter), None)
+        if row is None:
+            score = getattr(result, "percentage", None)
+            if score is None:
+                score = getattr(result, "total_score", None)
+            if score is not None:
+                row = next((g for g in grades if g["min_score"] <= score), None)
+        return (row and (row["remark"] or "").strip()) or typed
+
+    def _remark_from_grade(self, tenant_id):
+        if tenant_id not in self._remark_setting:
+            field = f"{(self.EDUCATION_LEVEL or '').lower()}_subject_remark_from_grade"
+            self._remark_setting[tenant_id] = bool(
+                TenantSettings.objects.filter(tenant_id=tenant_id)
+                .values_list(field, flat=True).first())
+        return self._remark_setting[tenant_id]
+
     def compute_overall_grade(self, subject_results, average_score, fallback=""):
         """
         Derive the overall grade from the school's configured GradingSystem,
@@ -995,7 +1038,7 @@ class SeniorSecondaryReportGenerator(ReportGenerator):
                         "percentage": float(result.percentage or 0),
                         "grade": result.grade or "",
                         "position": self.format_grade_suffix(position_map.get(result.subject_id)),
-                        "remark": result.teacher_remark or "",
+                        "remark": self.subject_remark(result, result.teacher_remark or ""),
                         "is_passed": result.is_passed,
                         "class_max": class_max,
                         "class_min": class_min,
@@ -1232,7 +1275,7 @@ class JuniorSecondaryReportGenerator(ReportGenerator):
                         "percentage": float(result.percentage or 0),
                         "grade": result.grade or "",
                         "position": self.format_grade_suffix(position_map.get(result.subject_id)),
-                        "remark": result.teacher_remark or "",
+                        "remark": self.subject_remark(result, result.teacher_remark or ""),
                         "is_passed": result.is_passed,
                         "class_max": class_max,
                         "class_min": class_min,
@@ -1444,7 +1487,7 @@ class PrimaryReportGenerator(ReportGenerator):
                         "percentage": float(result.percentage or 0),
                         "grade": result.grade or "",
                         "position": self.format_grade_suffix(position_map.get(result.subject_id)),
-                        "remark": result.teacher_remark or "",
+                        "remark": self.subject_remark(result, result.teacher_remark or ""),
                         "is_passed": result.is_passed,
                         "class_max": class_max,
                         "class_min": class_min,
@@ -1648,7 +1691,7 @@ class NurseryReportGenerator(ReportGenerator):
                 "percentage": float(result.percentage or 0),
                 "grade": result.grade or "",
                 "position": self.format_grade_suffix(position_map.get(result.subject_id)),
-                "remark": result.teacher_remark or result.academic_comment or "",
+                "remark": self.subject_remark(result, result.teacher_remark or result.academic_comment or ""),
                 "is_passed": result.is_passed,
                 "class_max": class_max,
                 "class_min": class_min,
@@ -1702,7 +1745,7 @@ class NurseryReportGenerator(ReportGenerator):
                 "class_min": class_min,
                 "grade": r.grade or "",
                 "position": self.format_grade_suffix(position) if position else "N/A",
-                "remark": r.teacher_remark or r.academic_comment or "",
+                "remark": self.subject_remark(r, r.teacher_remark or r.academic_comment or ""),
             })
         return subjects_data
 

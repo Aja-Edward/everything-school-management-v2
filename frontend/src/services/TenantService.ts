@@ -108,6 +108,12 @@ export interface TenantSettings {
   show_class_average_on_result: boolean;
   require_token_for_result: boolean;
   show_subject_min_max: boolean;
+  // Per level: true prints the grading scale's remark for each subject's
+  // grade (A+ -> Distinction); false prints the remark saved on the result.
+  nursery_subject_remark_from_grade: boolean;
+  primary_subject_remark_from_grade: boolean;
+  junior_secondary_subject_remark_from_grade: boolean;
+  senior_secondary_subject_remark_from_grade: boolean;
   show_physical_development: boolean;
   physical_development_applies_to: string[];
   show_affective_domain: boolean;

@@ -1193,6 +1193,27 @@ class TenantSettings(models.Model):
         help_text="Show 'Highest in Class' / 'Lowest in Class' columns for each "
         "subject on term reports.",
     )
+    # Subject remarks on term reports, per education level: the remark the
+    # school's grading scale gives the grade (A+ -> Distinction), or the
+    # remark saved on the result (typed by the teacher). God's Treasure's JSS
+    # and SSS results held the grade's long description ("This is fourt best
+    # in school or subject"), which squeezed the score columns.
+    nursery_subject_remark_from_grade = models.BooleanField(
+        default=False,
+        help_text="Nursery reports print the grading scale's remark for each subject's grade",
+    )
+    primary_subject_remark_from_grade = models.BooleanField(
+        default=False,
+        help_text="Primary reports print the grading scale's remark for each subject's grade",
+    )
+    junior_secondary_subject_remark_from_grade = models.BooleanField(
+        default=False,
+        help_text="Junior Secondary reports print the grading scale's remark for each subject's grade",
+    )
+    senior_secondary_subject_remark_from_grade = models.BooleanField(
+        default=False,
+        help_text="Senior Secondary reports print the grading scale's remark for each subject's grade",
+    )
     show_physical_development = models.BooleanField(
         default=True,
         help_text="Master on/off switch for the Physical Development / Growth "
