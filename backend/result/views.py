@@ -5164,6 +5164,34 @@ class ReportGenerationViewSet(TenantFilterMixin, viewsets.ViewSet):
         except model.DoesNotExist:
             return Response({"exists": False, "error": "Not found"}, status=404)
 
+    @action(detail=False, methods=["get"], url_path="preview-term-report")
+    def preview_term_report(self, request):
+        """
+        The school's newest term report for a level, printed with its current
+        report card settings, so an admin can see a change before parents do.
+        """
+        if not _is_results_admin(request.user):
+            return Response({"error": "Permission denied."}, status=403)
+        level = (request.query_params.get("education_level") or "").upper()
+        model = _TERM_REPORT_MODEL_MAP.get(level)
+        if not model:
+            return Response({"error": "Choose Nursery, Primary, Junior Secondary or Senior Secondary."},
+                            status=400)
+        report = (
+            model.objects.filter(tenant=getattr(request, "tenant", None),
+                                 subject_results__isnull=False)
+            .order_by("-updated_at").values_list("pk", flat=True).first()
+        )
+        if not report:
+            return Response(
+                {"error": "There is no term report with results at this level yet to preview."},
+                status=404)
+        try:
+            return get_report_generator(level, request).generate_term_report(report)
+        except Exception as exc:
+            logger.error("Error generating preview report: %s", exc, exc_info=True)
+            return Response({"error": str(exc)}, status=500)
+
     @action(detail=False, methods=["get"], url_path="download-term-report")
     def download_term_report(self, request):
         report_id = request.query_params.get("report_id")

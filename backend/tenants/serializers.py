@@ -279,6 +279,7 @@ class TenantSettingsSerializer(serializers.ModelSerializer):
             "primary_subject_remark_from_grade",
             "junior_secondary_subject_remark_from_grade",
             "senior_secondary_subject_remark_from_grade",
+            "report_card",
             "show_physical_development",
             "physical_development_applies_to",
             "show_affective_domain",
@@ -323,6 +324,14 @@ class TenantSettingsSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ['tenant', 'created_at', 'updated_at']
+
+    def validate_report_card(self, value):
+        from result.report_card import clean_report_card
+
+        try:
+            return clean_report_card(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc))
 
 
 class DesignSettingsSerializer(serializers.ModelSerializer):

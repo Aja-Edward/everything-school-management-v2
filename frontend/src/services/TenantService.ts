@@ -58,6 +58,11 @@ export type PublicTenant = Pick<          // <-- was missing the `<`
   'id' | 'name' | 'slug' | 'status' | 'is_active' | 'subdomain_url'
 >;
 
+export interface ReportCardSettings {
+  labels?: Record<string, string>;
+  hide?: string[];
+}
+
 export interface TenantSettings {
   id: number;
   tenant: string;
@@ -108,6 +113,9 @@ export interface TenantSettings {
   show_class_average_on_result: boolean;
   require_token_for_result: boolean;
   show_subject_min_max: boolean;
+  // The school's own report card wording and hidden items; only what the
+  // school changed is stored (see backend result/report_card.py).
+  report_card?: ReportCardSettings;
   // Per level: true prints the grading scale's remark for each subject's
   // grade (A+ -> Distinction); false prints the remark saved on the result.
   nursery_subject_remark_from_grade: boolean;

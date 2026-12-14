@@ -551,52 +551,58 @@
                 </div>
             </div>
 
-            <div class="report-banner">Nursery School Termly Report Card</div>
+            <div class="report-banner">{{ school.rc.label.report_title|default:"Nursery School Termly Report Card" }}</div>
             <div class="session-info">{{ term.name }}{% if "Term" not in term.name %} Term{% endif %}, {{ term.session }} Academic Session</div>
 
             <!-- Student Info -->
             <div class="student-grid">
                 <div class="info-item">
-                    <span class="info-label">NAME:</span>
+                    <span class="info-label">{{ school.rc.label.name|default:"NAME"|upper }}:</span>
                     <span class="info-value">{{ student.name|upper }}</span>
                 </div>
                 <div class="info-item">
-                    <span class="info-label">CLASS:</span>
+                    <span class="info-label">{{ school.rc.label.class|default:"CLASS"|upper }}:</span>
                     <span class="info-value">{{ student.class }}</span>
                 </div>
+                {% if not school.rc.hide.age %}
                 <div class="info-item">
-                    <span class="info-label">AGE:</span>
+                    <span class="info-label">{{ school.rc.label.age|default:"AGE"|upper }}:</span>
                     <span class="info-value">{{ student.age|default:"N/A" }}</span>
                 </div>
+                {% endif %}
+                {% if not school.rc.hide.adm_no %}
                 <div class="info-item">
-                    <span class="info-label">ADMISSION NO:</span>
+                    <span class="info-label">{{ school.rc.label.adm_no|default:"ADMISSION NO"|upper }}:</span>
                     <span class="info-value">{{ student.admission_number }}</span>
                 </div>
+                {% endif %}
                 {% if not school.hide_class_position %}
                 <div class="info-item">
-                    <span class="info-label">POSITION:</span>
+                    <span class="info-label">{{ school.rc.label.position|default:"POSITION"|upper }}:</span>
                     <span class="info-value">{{ summary.position }} of {{ summary.total_students }}</span>
                 </div>
                 {% endif %}
+                {% if not school.rc.hide.next_term %}
                 <div class="info-item">
-                    <span class="info-label">NEXT TERM:</span>
+                    <span class="info-label">{{ school.rc.label.next_term|default:"NEXT TERM"|upper }}:</span>
                     <span class="info-value">{{ next_term_begins }}</span>
                 </div>
+                {% endif %}
             </div>
 
             <!-- Academic Performance -->
-            <div class="section-header">📚 Academic Performance</div>
+            <div class="section-header">📚 {{ school.rc.label.academic_performance|default:"Academic Performance" }}</div>
             <table>
                 <thead>
                     <tr>
-                        <th style="text-align: left; width: 28%;">SUBJECT</th>
+                        <th style="text-align: left; width: 28%;">{{ school.rc.label.col_subject|default:"SUBJECT"|upper }}</th>
                         <th style="width: 11%;">MARKS<br>OBTAINABLE</th>
                         <th style="width: 10%;">MARKS<br>OBTAINED</th>
                         <th style="width: 9%;">CLASS<br>HIGHEST</th>
                         <th style="width: 9%;">%</th>
-                        <th style="width: 8%;">GRADE</th>
-                        <th style="width: 10%;">POSITION</th>
-                        <th style="width: 15%;">REMARK</th>
+                        {% if not school.rc.hide.col_grade %}<th style="width: 8%;">{{ school.rc.label.col_grade|default:"GRADE"|upper }}</th>{% endif %}
+                        {% if not school.rc.hide.col_position %}<th style="width: 10%;">{{ school.rc.label.col_position|default:"POSITION"|upper }}</th>{% endif %}
+                        {% if not school.rc.hide.col_remark %}<th style="width: 15%;">{{ school.rc.label.col_remark|default:"REMARK"|upper }}</th>{% endif %}
                     </tr>
                 </thead>
                 <tbody>
@@ -607,9 +613,9 @@
                         <td class="score-value">{{ subject.mark_obtained|floatformat:"-1" }}</td>
                         <td>{{ subject.class_max|floatformat:"-1" }}</td>
                         <td class="score-value">{{ subject.percentage|floatformat:1 }}%</td>
-                        <td class="score-value">{{ subject.grade }}</td>
-                        <td>{{ subject.position }}</td>
-                        <td style="font-size: 7px;">{{ subject.remark|truncatewords:4 }}</td>
+                        {% if not school.rc.hide.col_grade %}<td class="score-value">{{ subject.grade }}</td>{% endif %}
+                        {% if not school.rc.hide.col_position %}<td>{{ subject.position }}</td>{% endif %}
+                        {% if not school.rc.hide.col_remark %}<td style="font-size: 7px;">{{ subject.remark|truncatewords:4 }}</td>{% endif %}
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -618,7 +624,7 @@
             <!-- Summary and Development -->
             <div class="two-col">
                 <div class="summary-box">
-                    <div class="summary-title">Performance Summary</div>
+                    <div class="summary-title">{{ school.rc.label.performance_summary|default:"Performance Summary" }}</div>
                     <div class="summary-row">
                         <span class="summary-label">Total Marks Obtained:</span>
                         <span class="summary-value">{{ summary.total_marks_obtained|floatformat:0 }}</span>
@@ -639,7 +645,7 @@
 
                 {% if developmental_block == "TRAITS" %}
                 <div class="dev-box">
-                    <div class="dev-title">Affective Domain</div>
+                    <div class="dev-title">{{ school.rc.label.affective_domain|default:"Affective Domain" }}</div>
                     {% if has_affective_domain %}
                     <table class="trait-grid">
                         <thead>
@@ -685,7 +691,7 @@
 
             <!-- Attendance -->
             <div class="attendance-box">
-                <div class="attendance-title">Attendance Record</div>
+                <div class="attendance-title">{{ school.rc.label.attendance_record|default:"Attendance Record" }}</div>
                 <div class="attendance-value">
                     {{ attendance.times_present }} / {{ attendance.times_opened }} Days Present
                 </div>
@@ -695,7 +701,7 @@
             <!-- Psychomotor Skills -->
             {% if has_psychomotor_skills %}
             <div class="hw-box">
-                <div class="hw-title">Psychomotor Skills</div>
+                <div class="hw-title">{{ school.rc.label.psychomotor_skills|default:"Psychomotor Skills" }}</div>
                 <table class="trait-grid">
                     <thead>
                         <tr><th></th>{% for n in trait_rating_scale %}<th>{{ n }}</th>{% endfor %}</tr>
@@ -745,7 +751,7 @@
             <div class="remarks-section">
                 <!-- Class Teacher Remark -->
                 <div class="remark-box">
-                    <div class="remark-title">Class Teacher's Comment</div>
+                    <div class="remark-title">{{ school.rc.label.class_teacher_remark|default:"Class Teacher's Comment" }}</div>
                     <div class="remark-content">
                         <div class="remark-text">
                             {{ remarks.class_teacher|default:"Good progress observed throughout the term." }}
@@ -768,7 +774,7 @@
 
                 <!-- Head Teacher Remark -->
                 <div class="remark-box">
-                    <div class="remark-title">Head Teacher's Comment</div>
+                    <div class="remark-title">{{ school.rc.label.head_teacher_remark|default:"Head Teacher's Comment" }}</div>
                     <div class="remark-content">
                         <div class="remark-text">
                             {{ remarks.head_teacher|default:"Keep up the good work and excellent behavior." }}

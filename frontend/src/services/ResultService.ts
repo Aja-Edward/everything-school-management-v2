@@ -1199,6 +1199,25 @@ async getAllSubjectResultsPaginated(
   }
 
   /**
+   * The school's newest term report at a level, printed with its current
+   * report card settings (Settings › Report Card › Preview).
+   */
+  async previewTermReportPDF(level: EducationLevelType): Promise<Blob> {
+    const params = new URLSearchParams({ education_level: level });
+    const res = await fetch(
+      `${API_BASE_URL}/results/report-generation/preview-term-report/?${params}`,
+      { method: 'GET', credentials: 'include', headers: buildHeaders() }
+    );
+    if (!res.ok) {
+      if (res.status === 401) throw new Error('Session expired. Please log in again.');
+      await throwFromResponse(res);
+    }
+    const blob = await res.blob();
+    if (blob.size === 0) throw new Error('Received empty PDF.');
+    return blob;
+  }
+
+  /**
    * Download a session report PDF.
    * @param reportId   - The session report UUID
    * @param level      - Education level

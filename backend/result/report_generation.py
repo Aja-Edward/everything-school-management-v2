@@ -38,6 +38,8 @@ from django.db.models import F, Max, Min, Q, Window
 from django.db.models.functions import DenseRank
 from django.http import HttpResponse, JsonResponse
 from django.template.loader import render_to_string
+
+from .report_card import report_card_context
 from django.utils import timezone
 
 from .models import (
@@ -231,6 +233,8 @@ class ReportGenerator:
                 # positions always print; some schools do not want pupils ranked
                 # against the whole class.
                 "hide_class_position": not tenant_settings.show_position_on_result,
+                # The school's own report wording and hidden items.
+                "rc": report_card_context(tenant_settings, self.EDUCATION_LEVEL),
             }
         except Exception as e:
             logger.error(f"Error fetching school info: {e}", exc_info=True)

@@ -1215,6 +1215,14 @@ class TenantSettings(models.Model):
         default=False,
         help_text="Senior Secondary reports print the grading scale's remark for each subject's grade",
     )
+    # The school's own wording on its report cards and what it leaves off:
+    # {"labels": {"section": "Arm", ...}, "hide": ["age", ...]}. Only what
+    # the school changed is stored; see result/report_card.py.
+    report_card = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text="This school's report card labels and hidden items",
+    )
     show_physical_development = models.BooleanField(
         default=True,
         help_text="Master on/off switch for the Physical Development / Growth "

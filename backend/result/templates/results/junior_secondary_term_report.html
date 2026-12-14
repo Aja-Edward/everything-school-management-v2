@@ -591,40 +591,48 @@ tbody tr:nth-child(even) {
         </div>
     </div>
 
-    <div class="report-title">Junior Secondary School Termly Report</div>
+    <div class="report-title">{{ school.rc.label.report_title|default:"Junior Secondary School Termly Report" }}</div>
     <div class="session-info">{{ term.name }}{% if "Term" not in term.name %} Term{% endif %} &nbsp;|&nbsp; {{ term.session }} Academic Session</div>
 </div>
 
 <!-- STUDENT INFO -->
 <div class="student-info">
     <div class="info-grid">
-        <span class="info-label">NAME:</span>
+        <span class="info-label">{{ school.rc.label.name|default:"NAME"|upper }}:</span>
         <span class="info-value">{{ student.name|upper }}</span>
-        <span class="info-label">ADM NO:</span>
+        {% if not school.rc.hide.adm_no %}
+        <span class="info-label">{{ school.rc.label.adm_no|default:"ADM NO"|upper }}:</span>
         <span class="info-value">{{ student.admission_number|default:"—" }}</span>
-        <span class="info-label">AGE:</span>
+        {% endif %}
+        {% if not school.rc.hide.age %}
+        <span class="info-label">{{ school.rc.label.age|default:"AGE"|upper }}:</span>
         <span class="info-value">{{ student.age|default:"N/A" }}</span>
+        {% endif %}
 
-        <span class="info-label">CLASS:</span>
+        <span class="info-label">{{ school.rc.label.class|default:"CLASS"|upper }}:</span>
         <span class="info-value">{{ student.class }}</span>
-        {% if student.section %}
-        <span class="info-label">SECTION:</span>
+        {% if student.section and not school.rc.hide.section %}
+        <span class="info-label">{{ school.rc.label.section|default:"SECTION"|upper }}:</span>
         <span class="info-value">{{ student.section }}</span>
         {% endif %}
-        <span class="info-label">NO. IN CLASS:</span>
+        {% if not school.rc.hide.no_in_class %}
+        <span class="info-label">{{ school.rc.label.no_in_class|default:"NO. IN CLASS"|upper }}:</span>
         <span class="info-value">{{ summary.total_students }}</span>
+        {% endif %}
 
         {% if not school.hide_class_position %}
-        <span class="info-label">POSITION:</span>
+        <span class="info-label">{{ school.rc.label.position|default:"POSITION"|upper }}:</span>
         <span class="info-value">{{ summary.position }} of {{ summary.total_students }}</span>
         {% endif %}
-        <span class="info-label">NEXT TERM:</span>
+        {% if not school.rc.hide.next_term %}
+        <span class="info-label">{{ school.rc.label.next_term|default:"NEXT TERM"|upper }}:</span>
         <span class="info-value">{{ next_term_begins|default:"TBA" }}</span>
+        {% endif %}
     </div>
 </div>
 
 <!-- ACADEMICS -->
-<div class="section-title">Academic Performance</div>
+<div class="section-title">{{ school.rc.label.academic_performance|default:"Academic Performance" }}</div>
 
 <div class="table-wrapper">
     {% if subjects %}
@@ -632,13 +640,13 @@ tbody tr:nth-child(even) {
         <table>
             <thead>
                 <tr>
-                    <th class="col-subject" rowspan="2">SUBJECT</th>
+                    <th class="col-subject" rowspan="2">{{ school.rc.label.col_subject|default:"SUBJECT"|upper }}</th>
 
                     {# ── CA components grouped under one spanning header ── #}
                     {# Only show_in_printed_report=True components appear as columns #}
                     {% if first.visible_ca_components %}
                         <th colspan="{{ first.visible_ca_components|length }}">
-                            CONTINUOUS ASSESSMENT
+                            {{ school.rc.label.col_ca_group|default:"CONTINUOUS ASSESSMENT"|upper }}
                         </th>
                     {% endif %}
 
@@ -647,16 +655,16 @@ tbody tr:nth-child(even) {
                         <th rowspan="2">{{ c.short_name }}<br>({{ c.max|floatformat:0 }})</th>
                     {% endfor %}
 
-                    <th rowspan="2">CA</th>
-                    <th rowspan="2">TOTAL</th>
+                    {% if not school.rc.hide.col_ca %}<th rowspan="2">{{ school.rc.label.col_ca|default:"CA"|upper }}</th>{% endif %}
+                    {% if not school.rc.hide.col_total %}<th rowspan="2">{{ school.rc.label.col_total|default:"TOTAL"|upper }}</th>{% endif %}
                     {# ── Class min/max columns, only when the tenant has enabled them ── #}
                     {% if show_subject_min_max %}
-                        <th rowspan="2">MAX</th>
-                        <th rowspan="2">MIN</th>
+                        <th rowspan="2">{{ school.rc.label.col_max|default:"MAX"|upper }}</th>
+                        <th rowspan="2">{{ school.rc.label.col_min|default:"MIN"|upper }}</th>
                     {% endif %}
-                    <th rowspan="2">POS</th>
-                    <th rowspan="2">GRD</th>
-                    <th rowspan="2">REMARK</th>
+                    {% if not school.rc.hide.col_position %}<th rowspan="2">{{ school.rc.label.col_position|default:"POS"|upper }}</th>{% endif %}
+                    {% if not school.rc.hide.col_grade %}<th rowspan="2">{{ school.rc.label.col_grade|default:"GRD"|upper }}</th>{% endif %}
+                    {% if not school.rc.hide.col_remark %}<th rowspan="2">{{ school.rc.label.col_remark|default:"REMARK"|upper }}</th>{% endif %}
                 </tr>
                 <tr>
                     {# ── Individual CA sub-headers (visible only) ── #}
@@ -678,15 +686,15 @@ tbody tr:nth-child(even) {
                         <td>{{ c.score|floatformat:1 }}</td>
                     {% endfor %}
 
-                    <td class="bold">{{ subject.ca_total|floatformat:1 }}</td>
-                    <td class="bold">{{ subject.total|floatformat:1 }}</td>
+                    {% if not school.rc.hide.col_ca %}<td class="bold">{{ subject.ca_total|floatformat:1 }}</td>{% endif %}
+                    {% if not school.rc.hide.col_total %}<td class="bold">{{ subject.total|floatformat:1 }}</td>{% endif %}
                     {% if show_subject_min_max %}
                         <td class="minmax-col">{{ subject.class_max|floatformat:1 }}</td>
                         <td class="minmax-col">{{ subject.class_min|floatformat:1 }}</td>
                     {% endif %}
-                    <td>{{ subject.position }}</td>
-                    <td class="bold">{{ subject.grade }}</td>
-                    <td>{{ subject.remark }}</td>
+                    {% if not school.rc.hide.col_position %}<td>{{ subject.position }}</td>{% endif %}
+                    {% if not school.rc.hide.col_grade %}<td class="bold">{{ subject.grade }}</td>{% endif %}
+                    {% if not school.rc.hide.col_remark %}<td>{{ subject.remark }}</td>{% endif %}
                 </tr>
                 {% endfor %}
             </tbody>
@@ -707,7 +715,7 @@ tbody tr:nth-child(even) {
 <div class="traits-row{% if has_affective_domain and has_psychomotor_skills %}{% elif has_affective_domain or has_psychomotor_skills %} two-column{% else %} single-column{% endif %}">
     {% if has_affective_domain %}
     <div class="trait-box">
-        <h3>Affective Domain</h3>
+        <h3>{{ school.rc.label.affective_domain|default:"Affective Domain" }}</h3>
         <table class="trait-table">
             <thead>
                 <tr>
@@ -731,7 +739,7 @@ tbody tr:nth-child(even) {
 
     {% if has_psychomotor_skills %}
     <div class="trait-box">
-        <h3>Psychomotor Skills</h3>
+        <h3>{{ school.rc.label.psychomotor_skills|default:"Psychomotor Skills" }}</h3>
         <table class="trait-table">
             <thead>
                 <tr>
@@ -754,7 +762,7 @@ tbody tr:nth-child(even) {
     {% endif %}
 
     <div class="trait-box grade-box">
-        <h3>Grading Scale</h3>
+        <h3>{{ school.rc.label.grading_scale|default:"Grading Scale" }}</h3>
         <div class="grade-mini-list">
             {% if grade_scale %}
                 {% for g in grade_scale %}
@@ -777,7 +785,7 @@ tbody tr:nth-child(even) {
 <!-- PERFORMANCE SUMMARY & ATTENDANCE -->
 <div class="summary-attendance-row">
     <div class="summary-box">
-        <h3>Performance Summary</h3>
+        <h3>{{ school.rc.label.performance_summary|default:"Performance Summary" }}</h3>
         <div class="summary-item">
             <span class="label">Total Subjects</span>
             <span class="value">{{ summary.total_subjects }}</span>
@@ -803,7 +811,7 @@ tbody tr:nth-child(even) {
     </div>
 
     <div class="summary-box">
-        <h3>Attendance Record</h3>
+        <h3>{{ school.rc.label.attendance_record|default:"Attendance Record" }}</h3>
         <div class="summary-item">
             <span class="label">School Opened</span>
             <span class="value">{{ attendance.times_opened }}</span>
@@ -837,7 +845,7 @@ tbody tr:nth-child(even) {
 <!-- REMARKS -->
 <div class="remarks-row">
     <div class="remark-block">
-        <div class="remark-label">Class Teacher's Remark</div>
+        <div class="remark-label">{{ school.rc.label.class_teacher_remark|default:"Class Teacher's Remark" }}</div>
         <p class="remark-text">{{ remarks.class_teacher|default:"" }}</p>
         <div class="signature-line">
             {% if signatures.class_teacher.url %}
@@ -853,7 +861,7 @@ tbody tr:nth-child(even) {
     </div>
 
     <div class="remark-block">
-        <div class="remark-label">Head Teacher's Remark</div>
+        <div class="remark-label">{{ school.rc.label.head_teacher_remark|default:"Head Teacher's Remark" }}</div>
         <p class="remark-text">{{ remarks.head_teacher|default:"" }}</p>
         <div class="signature-line">
             {% if signatures.head_teacher.url %}

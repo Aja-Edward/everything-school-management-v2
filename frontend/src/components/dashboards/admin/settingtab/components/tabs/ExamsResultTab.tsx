@@ -18,6 +18,7 @@ import {TraitRatingMode} from '@/services/ResultService'
 import tenantService, { NurseryDevelopmentalBlock, NurseryReportStyle, TenantSettings } from '@/services/TenantService';
 import { AcademicSession } from '@/types/types';
 import { ExamService } from '@/services/ExamService';
+import ReportCardSettings from './ReportCardSettings';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -1370,6 +1371,21 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
       )}
     </div>
   )}
+</div>
+
+{/* ══════════════════════════════════════════════════════════════════════
+    REPORT CARD: the school's own labels, titles and columns
+══════════════════════════════════════════════════════════════════════ */}
+<div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
+  <SettingsSectionHeader
+    title="Report Card Labels & Columns"
+    subtitle="Your own wording on printed term reports, and the details and columns to leave off"
+    icon={FileText}
+    sectionKey="report-card"
+    activeSections={activeSections}
+    onToggle={toggleSection}
+  />
+  {activeSections.has('report-card') && <ReportCardSettings />}
 </div>
 
 {/* ══════════════════════════════════════════════════════════════════════
