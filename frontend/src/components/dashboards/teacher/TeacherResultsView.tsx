@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import TeacherDashboardLayout from '@/components/layouts/TeacherDashboardLayout';
 import TeacherDashboardService from '@/services/TeacherDashboardService';
 import TeacherService from '@/services/TeacherService';
 import TenantService, { TenantSettings } from '@/services/TenantService';
 import ResultService from '@/services/ResultService';
+import AcademicsService from '@/services/AcademicsService';
 import type { EducationLevelType } from '@/services/ResultService';
 import ResultCreateTab from '@/components/dashboards/teacher/ResultCreateTab';
 import TraitsRecordingForm from '@/components/dashboards/teacher/TraitsRecordingForm';
@@ -166,12 +167,72 @@ const TeacherResults: React.FC = () => {
   }, []);
 
   // ── Data loading ────────────────────────────────────────────────────────────
+  //
+  // The page used to download every result the teacher had ever recorded,
+  // 200 at a time one page after another, before showing anything; the term
+  // tabs only filtered that list. Now each tab asks the server for its own
+  // term of the current session (By Session: the chosen exam session), pages
+  // after the first come in parallel, and a tab already opened is kept.
 
-  async function loadTeacherData() {
-    try {
-      setLoading(true);
-      setError(null);
+  type TermTab = 'FIRST' | 'SECOND' | 'THIRD' | 'SESSION';
+  type Selection = Record<string, number | string> | 'none';
 
+  const subjectIdsRef     = useRef<Set<number>>(new Set());
+  const resultsCacheRef   = useRef<Map<string, StudentResult[]>>(new Map());
+  const examSessionsRef   = useRef<any[]>([]);
+  const currentSessionRef = useRef<number | null>(null);
+  const loadSeqRef        = useRef(0);
+  const filterTermRef     = useRef<TermTab>('SESSION');
+  const filterSessionRef  = useRef<string>('');
+  const [examSessions, setExamSessions]     = useState<any[]>([]);
+  const [initialised, setInitialised]       = useState(false);
+  const [resultsLoading, setResultsLoading] = useState(false);
+
+  const termKeyOf = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => {
+    const t = (termStr || '').toString().toUpperCase().trim();
+    if (t.includes('FIRST') || t === '1ST' || t.startsWith('1') || t.includes('TERM 1') || t.includes('TERM ONE')) return 'FIRST';
+    if (t.includes('SECOND') || t === '2ND' || t.startsWith('2') || t.includes('TERM 2') || t.includes('TERM TWO')) return 'SECOND';
+    if (t.includes('THIRD') || t === '3RD' || t.startsWith('3') || t.includes('TERM 3') || t.includes('TERM THREE')) return 'THIRD';
+    return 'OTHER';
+  };
+  const sessionIdOf = (es: any): number =>
+    Number(typeof es?.academic_session === 'object' ? es.academic_session?.id : es?.academic_session);
+
+  /** What the server is asked for: one term of the current session, one exam session, or everything. */
+  const selectionFor = (term: TermTab, sessionPick: string): Selection => {
+    const sessions = examSessionsRef.current;
+    if (term === 'SESSION') {
+      if (!sessionPick) return {};
+      const es = sessions.find((x) => String(x.id) === sessionPick);
+      return es ? { exam_session__academic_session: sessionIdOf(es), exam_session__term: Number(es.term) } : {};
+    }
+    const current = currentSessionRef.current;
+    if (current == null) {
+      // No current session known: match the term's name in any session.
+      return { term_name: ({ FIRST: 'First', SECOND: 'Second', THIRD: 'Third' } as const)[term] };
+    }
+    const es = sessions.find((x) => sessionIdOf(x) === current && termKeyOf(x.term_name || '') === term);
+    return es ? { exam_session__academic_session: current, exam_session__term: Number(es.term) } : 'none';
+  };
+
+  async function fetchAllPages(params: Record<string, number | string>): Promise<any[]> {
+    const PAGE_SIZE = 200;
+    const first = await ResultService.getAllSubjectResultsPaginated({ page: 1, page_size: PAGE_SIZE, ...params } as any);
+    const rows: any[] = Array.isArray(first?.results) ? [...first.results] : [];
+    // The endpoint hardcodes next to null, so paging keys off count.
+    const total = Number.isFinite(Number(first?.count)) ? Number(first.count) : rows.length;
+    const pages = Math.ceil(total / PAGE_SIZE);
+    for (let p = 2; p <= pages; p += 4) {
+      const batch = await Promise.all(
+        Array.from({ length: Math.min(4, pages - p + 1) }, (_, i) =>
+          ResultService.getAllSubjectResultsPaginated({ page: p + i, page_size: PAGE_SIZE, ...params } as any))
+      );
+      batch.forEach((res) => rows.push(...(Array.isArray(res?.results) ? res.results : [])));
+    }
+    return rows;
+  }
+
+  async function loadAssignments() {
       const teacherId = await TeacherDashboardService.getTeacherIdFromUser(user as any);
       if (!teacherId) throw new Error('Teacher ID not found');
 
@@ -242,12 +303,6 @@ const TeacherResults: React.FC = () => {
       }
 
       setTeacherAssignments(assignments as unknown as TeacherAssignment[]);
-      console.log('DEBUG TeacherResultsView.loadTeacherData: assignments', {
-        teacherId,
-        assignmentCount: assignments.length,
-        subjectPayloadCount: subjects.length,
-        assignmentsPreview: assignments.slice(0, 10),
-      });
 
       // ── Group subject IDs by education level ───────────────────────────────
       const subjectsByLevel: Record<EducationLevel, number[]> = {
@@ -288,80 +343,17 @@ const TeacherResults: React.FC = () => {
       const allSubjectIds = new Set(
         Object.values(subjectsByLevel).flat()
       );
-      console.log('DEBUG TeacherResultsView.loadTeacherData: subjectsByLevel', {
-        subjectsByLevel,
-        allSubjectIds: Array.from(allSubjectIds),
-        classroomIdsBySubject: Array.from(classroomIdsBySubject.entries()).map(([subjectId, ids]) => [subjectId, Array.from(ids)]),
-        classroomNamesBySubject: Array.from(classroomNamesBySubject.entries()).map(([subjectId, names]) => [subjectId, Array.from(names)]),
-      });
+      subjectIdsRef.current = allSubjectIds;
 
-      if (allSubjectIds.size === 0) {
-        console.log('DEBUG TeacherResultsView.loadTeacherData: no subjects to fetch', { subjectsByLevel });
-        setResults([]);
-        return;
-      }
+  }
 
-      // ── Fetch every result this teacher can see, in ONE paged stream ─────
-      // Previously this fanned out: one fetchAllPages loop PER SUBJECT, each
-      // internally walking every page, all in parallel. A subject teacher
-      // covering the school fired dozens of requests (the logs showed 12
-      // concurrent calls at ~58KB each) to assemble one page of UI.
-      //
-      // The unified endpoint returns the same rows with the same serializers,
-      // tagged with education_level, and the backend role filter now matches
-      // (classroom, subject) pairs exactly -- so a single stream returns
-      // precisely this teacher's results with no client-side narrowing.
-      const raw: any[] = [];
-      const PAGE_SIZE = 200;
-
-      try {
-        let page = 1;
-        let fetched = 0;
-        let total = Infinity;
-
-        while (fetched < total) {
-          const res = await ResultService.getAllSubjectResultsPaginated({
-            page,
-            page_size: PAGE_SIZE,
-          });
-
-          const batch = Array.isArray(res?.results) ? res.results : [];
-          raw.push(...batch);
-
-          // The unified endpoint hardcodes next/previous to null, so paging
-          // has to key off count -- checking `next` would stop after page 1.
-          total = Number.isFinite(Number(res?.count)) ? Number(res.count) : batch.length;
-          fetched += batch.length;
-
-          if (batch.length === 0) break;      // defensive: never spin
-          if (fetched >= total) break;
-          page += 1;
-        }
-      } catch (err) {
-        console.error('Failed to load teacher results:', err);
-        setError('Failed to load results');
-        setResults([]);
-        return;
-      }
-
-      // ── Normalize ──────────────────────────────────────────────────────────
-      const normalized: StudentResult[] = raw.map((r: any): StudentResult => {
+  const normalizeResult = (r: any): StudentResult => {
         const studentId      = r.student?.id ?? r.student_id;
         const subjectId      = r.subject?.id ?? r.subject_id;
         const examSessionId  = r.exam_session?.id ?? r.exam_session_id ?? r.session_id;
         const educationLevel = (r.education_level ?? r.student?.education_level) as EducationLevel;
         
 
-        // 🔍 TEMP DEBUG — remove after diagnosing
-          if (educationLevel !== 'NURSERY') {
-            console.log('RAW RECORD', {
-              studentId,
-              educationLevel,
-              exam_session: r.exam_session,
-              term_name: r.term_name,
-              term_display: r.term_display,
-            });
-          }
         let ca_score = 0, exam_score = 0, total_score = 0;
 
         // component_scores is the source of truth — flat score fields no longer exist.
@@ -372,97 +364,166 @@ const TeacherResults: React.FC = () => {
         const caComps  = comps.filter((c: any) => c.contributes_to_ca);
 
         if (educationLevel === 'NURSERY') {
-          total_score = safeNum(r.mark_obtained);
-          exam_score  = total_score;
+      total_score = safeNum(r.mark_obtained);
+      exam_score  = total_score;
         } else {
-          ca_score = caComps.length > 0
-            ? caComps.reduce((s: number, c: any) => s + (parseFloat(c.score) || 0), 0)
-            : safeNum(r.ca_total);
-          exam_score  = examComp ? (parseFloat(examComp.score) || 0) : 0;
-          total_score = safeNum(r.total_score) || (ca_score + exam_score);
+      ca_score = caComps.length > 0
+        ? caComps.reduce((s: number, c: any) => s + (parseFloat(c.score) || 0), 0)
+        : safeNum(r.ca_total);
+      exam_score  = examComp ? (parseFloat(examComp.score) || 0) : 0;
+      total_score = safeNum(r.total_score) || (ca_score + exam_score);
         }
 
         const examSession     = typeof r.exam_session === 'object' ? r.exam_session : null;
         // Use term_name (human-readable) not term (FK integer)
         const termDisplay     = examSession?.term_name
-                             ?? examSession?.term_display
-                             ?? (typeof examSession?.term === 'string' ? examSession.term : null)
-                             ?? r.term_name ?? r.term_display ?? 'N/A';
+                         ?? examSession?.term_display
+                         ?? (typeof examSession?.term === 'string' ? examSession.term : null)
+                         ?? r.term_name ?? r.term_display ?? 'N/A';
         const examSessionName = examSession?.name ?? r.exam_session_name ?? 'N/A';
 
         // Academic session may be nested inside exam_session or at top level
         const nestedSession  = examSession?.academic_session;
         const rawSession     = nestedSession && typeof nestedSession === 'object'
-          ? nestedSession
-          : (r.academic_session && typeof r.academic_session === 'object' ? r.academic_session : null);
+      ? nestedSession
+      : (r.academic_session && typeof r.academic_session === 'object' ? r.academic_session : null);
 
         let academicSessionName = rawSession?.name ?? 'N/A';
         if (academicSessionName === 'N/A') {
-          if (examSession?.academic_session_name)             academicSessionName = String(examSession.academic_session_name);
-          else if (typeof nestedSession === 'string')         academicSessionName = nestedSession;
-          else if (r.academic_session_name)                   academicSessionName = String(r.academic_session_name);
-          else if (typeof r.academic_session === 'string')    academicSessionName = r.academic_session;
+      if (examSession?.academic_session_name)             academicSessionName = String(examSession.academic_session_name);
+      else if (typeof nestedSession === 'string')         academicSessionName = nestedSession;
+      else if (r.academic_session_name)                   academicSessionName = String(r.academic_session_name);
+      else if (typeof r.academic_session === 'string')    academicSessionName = r.academic_session;
         }
 
         return {
-          id: (r.id ?? 0) as number,           // preserve raw (int or UUID-as-string treated as 0)
-          student: {
-            id: safeNum(studentId),
-            full_name: r.student?.full_name ?? r.student_name ?? 'Unknown Student',
-            // admission_number is the serializer field (source="registration_number")
-            registration_number: r.student?.admission_number ?? r.student?.username ?? r.registration_number ?? '',
-            profile_picture: r.student?.profile_picture ?? null,
-            education_level: educationLevel,
-          },
-          subject: {
-            id: safeNum(subjectId),
-            name: r.subject?.name ?? r.subject_name ?? 'Unknown Subject',
-            code: r.subject?.code ?? r.subject_code ?? '',
-          },
-          exam_session: {
-            id: safeNum(examSessionId),
-            name: examSessionName,
-            term: termDisplay,
-            academic_session: academicSessionName,
-          },
-          academic_session: {
-            id: String(rawSession?.id ?? 0),
-            name: rawSession?.name || academicSessionName,
-            start_date: rawSession?.start_date ?? '',
-            end_date: rawSession?.end_date ?? '',
-            is_current: rawSession?.is_current ?? false,
-            is_active: rawSession?.is_active ?? false,
-            created_at: rawSession?.created_at ?? '',
-            updated_at: rawSession?.updated_at ?? '',
-          } as AcademicSession,
-          ca_score,
-          ca_total: ca_score,
-          exam_score,
-          total_score,
-          education_level: educationLevel,
-          grade: r.grade ?? r.letter_grade,
-          status: (typeof r.status === 'string' ? r.status.toUpperCase() : 'DRAFT') as ResultStatus,
-          remarks: r.remarks ?? '',
-          teacher_remark: r.teacher_remark ?? '',
-          created_at: r.created_at ?? '',
-          updated_at: r.updated_at ?? '',
-          component_scores: r.component_scores ?? [],
+      id: (r.id ?? 0) as number,           // preserve raw (int or UUID-as-string treated as 0)
+      student: {
+        id: safeNum(studentId),
+        full_name: r.student?.full_name ?? r.student_name ?? 'Unknown Student',
+        // admission_number is the serializer field (source="registration_number")
+        registration_number: r.student?.admission_number ?? r.student?.username ?? r.registration_number ?? '',
+        profile_picture: r.student?.profile_picture ?? null,
+        education_level: educationLevel,
+      },
+      subject: {
+        id: safeNum(subjectId),
+        name: r.subject?.name ?? r.subject_name ?? 'Unknown Subject',
+        code: r.subject?.code ?? r.subject_code ?? '',
+      },
+      exam_session: {
+        id: safeNum(examSessionId),
+        name: examSessionName,
+        term: termDisplay,
+        academic_session: academicSessionName,
+      },
+      academic_session: {
+        id: String(rawSession?.id ?? 0),
+        name: rawSession?.name || academicSessionName,
+        start_date: rawSession?.start_date ?? '',
+        end_date: rawSession?.end_date ?? '',
+        is_current: rawSession?.is_current ?? false,
+        is_active: rawSession?.is_active ?? false,
+        created_at: rawSession?.created_at ?? '',
+        updated_at: rawSession?.updated_at ?? '',
+      } as AcademicSession,
+      ca_score,
+      ca_total: ca_score,
+      exam_score,
+      total_score,
+      education_level: educationLevel,
+      grade: r.grade ?? r.letter_grade,
+      status: (typeof r.status === 'string' ? r.status.toUpperCase() : 'DRAFT') as ResultStatus,
+      remarks: r.remarks ?? '',
+      teacher_remark: r.teacher_remark ?? '',
+      created_at: r.created_at ?? '',
+      updated_at: r.updated_at ?? '',
+      component_scores: r.component_scores ?? [],
         };
-      });
+  };
 
-      
+  async function loadResults(term: TermTab, sessionPick: string, force = false) {
+    const selection = selectionFor(term, sessionPick);
+    const key = JSON.stringify(selection);
+    const seq = ++loadSeqRef.current;
+    try {
+      if (selection === 'none' || subjectIdsRef.current.size === 0) {
+        setResults([]);
+        return;
+      }
+      const cached = resultsCacheRef.current.get(key);
+      if (cached && !force) {
+        setResults(cached);
+        return;
+      }
+      setResults([]);
+      setResultsLoading(true);
+      const raw = await fetchAllPages(selection);
+      // Only subjects this teacher teaches
+      const rows = raw.map(normalizeResult).filter((r) => subjectIdsRef.current.has(Number(r.subject.id)));
+      resultsCacheRef.current.set(key, rows);
+      if (seq === loadSeqRef.current) setResults(rows);
+    } catch (err) {
+      console.error('Failed to load teacher results:', err);
+      if (seq === loadSeqRef.current) setError('Failed to load results');
+    } finally {
+      if (seq === loadSeqRef.current) {
+        setResultsLoading(false);
+        setLoading(false);
+      }
+    }
+  }
 
-      // Final filter: only subjects this teacher teaches
-      const finalResults = normalized.filter((r) => allSubjectIds.has(Number(r.subject.id)));
-      setResults(finalResults);
-      console.log('TERM VALUES:', finalResults.map(r => r.exam_session?.term));
+  /** First visit: assignments, exam sessions and the current term together, then open the current term. */
+  async function initialise() {
+    try {
+      setLoading(true);
+      setError(null);
+      const [, sessions, currentTerm] = await Promise.all([
+        loadAssignments(),
+        ResultService.getExamSessions().catch(() => []),
+        AcademicsService.getCurrentTerm().catch(() => null),
+      ]);
+      const list = Array.isArray(sessions) ? sessions : [];
+      examSessionsRef.current = list;
+      setExamSessions(list);
+
+      let tab: TermTab = 'SESSION';
+      const cur: any = currentTerm;
+      if (cur?.academic_session != null) {
+        currentSessionRef.current = Number(typeof cur.academic_session === 'object' ? cur.academic_session.id : cur.academic_session);
+        const key = termKeyOf(cur.name || cur.name_display || '');
+        if (key !== 'OTHER') tab = key;
+      } else if (list.length > 0) {
+        // No current term set: open the newest exam session's term.
+        const newest = [...list].sort((a, b) => String(b.start_date || '').localeCompare(String(a.start_date || '')))[0];
+        currentSessionRef.current = sessionIdOf(newest);
+        const key = termKeyOf(newest.term_name || '');
+        if (key !== 'OTHER') tab = key;
+      }
+      filterTermRef.current = tab;
+      filterSessionRef.current = '';
+      setFilterTerm(tab);
+      setFilterSession('');
+      setInitialised(true); // the selection effect below fetches the opening term
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load data';
-      console.error('❌ Error loading teacher data:', err);
+      console.error('Error loading teacher data:', err);
       setError(msg);
-    } finally {
       setLoading(false);
     }
+  }
+
+  /** Refresh, and after a result is saved: reload what is on screen, fresh from the server. */
+  async function loadTeacherData() {
+    setError(null);
+    resultsCacheRef.current.clear();
+    try {
+      await loadAssignments();
+    } catch (err) {
+      console.error('Error loading teacher assignments:', err);
+    }
+    await loadResults(filterTermRef.current, filterSessionRef.current, true);
   }
 
   // ── Action manager ──────────────────────────────────────────────────────────
@@ -475,8 +536,17 @@ const TeacherResults: React.FC = () => {
   } = useResultActionsManager(loadTeacherData);
 
   useEffect(() => {
-    if (user && !authLoading) void loadTeacherData();
+    if (user && !authLoading) void initialise();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading]);
+
+  // A tab or exam session picked: fetch that one (or show it from memory).
+  useEffect(() => {
+    filterTermRef.current = filterTerm;
+    filterSessionRef.current = filterSession;
+    if (initialised) void loadResults(filterTerm, filterSession);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialised, filterTerm, filterSession]);
 
   // ── Derived data ────────────────────────────────────────────────────────────
 
@@ -508,23 +578,21 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
   return 'OTHER';
 };
 
-  // Unique exam sessions from loaded results (for Session tab dropdown)
-  const uniqueExamSessions = useMemo(() => {
-    const seen = new Set<string>();
-    const sessions: { id: string; name: string; term: string }[] = [];
-    results.forEach(r => {
-      const id = String(r.exam_session?.id ?? '');
-      if (id && !seen.has(id)) {
-        seen.add(id);
-        sessions.push({
-          id,
-          name: r.exam_session?.name || id,
-          term: r.exam_session?.term || '',
-        });
-      }
-    });
-    return sessions.sort((a, b) => a.name.localeCompare(b.name));
-  }, [results]);
+  // Exam sessions for the By Session dropdown, newest first. Built from the
+  // school's exam sessions, not the loaded results (only one term is loaded).
+  const sessionOptions = useMemo(
+    () =>
+      [...examSessions]
+        .sort((a, b) => String(b.start_date || '').localeCompare(String(a.start_date || '')))
+        .map((es: any) => ({
+          id: String(es.id),
+          label: [
+            typeof es.academic_session === 'object' ? es.academic_session?.name : es.academic_session_name,
+            es.term_name,
+          ].filter(Boolean).join(' · ') + (es.exam_type_name ? ` (${es.exam_type_name})` : ''),
+        })),
+    [examSessions]
+  );
 
   const filteredResults = useMemo(() => {
   const q = searchTerm.toLowerCase();
@@ -796,7 +864,12 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
 
   // ── Main view ───────────────────────────────────────────────────────────────
 
-  const EmptyState = () => (
+  const EmptyState = () => resultsLoading ? (
+    <div className="p-8 md:p-12 flex flex-col items-center gap-3 text-gray-600">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-4 border-blue-600" />
+      <p className="text-sm font-medium">Loading results…</p>
+    </div>
+  ) : (
     <div className="p-8 md:p-12 text-center">
       <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
         <FileText className="w-8 h-8 text-gray-400" />
@@ -831,9 +904,9 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <button onClick={loadTeacherData} disabled={loading}
+              <button onClick={loadTeacherData} disabled={loading || resultsLoading}
                 className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg disabled:opacity-50" title="Refresh">
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${loading || resultsLoading ? 'animate-spin' : ''}`} />
               </button>
               <button
                 onClick={() => setShowComponentModal(true)}
@@ -868,7 +941,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
           <div className="flex gap-1 bg-white rounded-xl border border-gray-100 shadow-sm p-1 w-fit overflow-x-auto">
             {(['FIRST', 'SECOND', 'THIRD'] as const).map((t, i) => {
               const label = ['1st Term', '2nd Term', '3rd Term'][i];
-              const count = results.filter(r => getTermKey(r.exam_session?.term || '') === t).length;
+              const count = filterTerm === t && !resultsLoading ? results.length : 0;
               return (
                 <button key={t} onClick={() => { setFilterTerm(t); setFilterSession(''); }}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap ${
@@ -883,7 +956,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                 </button>
               );
             })}
-            <button onClick={() => { setFilterTerm('SESSION'); setFilterSession(''); }}
+            <button onClick={() => { setFilterTerm('SESSION'); setFilterSession(sessionOptions[0]?.id ?? ''); }}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 filterTerm === 'SESSION' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               }`}>
@@ -897,9 +970,9 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
               <label className="block text-xs font-medium text-gray-600 mb-1.5">Select Exam Session</label>
               <select value={filterSession} onChange={e => setFilterSession(e.target.value)}
                 className="w-full max-w-sm px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                <option value="">— All sessions —</option>
-                {uniqueExamSessions.map(s => (
-                  <option key={s.id} value={s.id}>{s.name}{s.term ? ` · ${s.term}` : ''}</option>
+                <option value="">— All sessions (slower: loads every result) —</option>
+                {sessionOptions.map(s => (
+                  <option key={s.id} value={s.id}>{s.label}</option>
                 ))}
               </select>
             </div>

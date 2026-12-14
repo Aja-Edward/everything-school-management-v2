@@ -438,6 +438,9 @@ def _result_qs_base(ModelClass, extra_selects=(), tenant=None):
         "student__student_class__education_level",
         "subject", "exam_session", "exam_session__academic_session",
         "exam_session__exam_type", "exam_session__term",
+        # The term's name lives on its term type: without this, every row
+        # cost one more query (200 per page on the teacher Results page).
+        "exam_session__term__term_type",
         "grading_system", "entered_by", "approved_by",
         "published_by", "last_edited_by",
     ]
