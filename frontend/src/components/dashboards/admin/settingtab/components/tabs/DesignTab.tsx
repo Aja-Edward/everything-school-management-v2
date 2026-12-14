@@ -3,27 +3,13 @@ import { Palette, Save, Loader2, RotateCcw, Check, AlertCircle } from 'lucide-re
 import { useDesign } from '@/contexts/DesignContext';
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import DesignSettingsService, { DesignSettings } from '@/services/DesignSettingsService';
+import { THEMES, themeById, themeSwatch } from '@/theme/themes';
 
 interface DesignTabProps {
   onSettingsUpdate?: (settings: any) => void;
 }
 
-const themes = [
-  { id: 'default',   name: 'Default',         preview: 'bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950' },
-  { id: 'modern',    name: 'Modern',           preview: 'bg-gradient-to-br from-blue-500 to-purple-600' },
-  { id: 'classic',   name: 'Classic',          preview: 'bg-gradient-to-br from-slate-600 to-slate-800' },
-  { id: 'vibrant',   name: 'Vibrant',          preview: 'bg-gradient-to-br from-pink-500 to-orange-500' },
-  { id: 'minimal',   name: 'Minimal',          preview: 'bg-gradient-to-br from-gray-100 to-gray-200' },
-  { id: 'corporate', name: 'Corporate',        preview: 'bg-gradient-to-br from-indigo-600 to-blue-700' },
-  { id: 'premium',   name: 'Premium',          preview: 'bg-gradient-to-br from-rose-950 via-slate-950 to-blue-950' },
-  { id: 'dark',      name: 'Dark',             preview: 'bg-gradient-to-br from-gray-900 to-gray-800' },
-  { id: 'obsidian',  name: 'Obsidian',         preview: 'bg-gradient-to-br from-gray-950 via-black to-slate-950' },
-  { id: 'aurora',    name: 'Aurora',           preview: 'bg-gradient-to-br from-indigo-950 via-violet-950 to-pink-950' },
-  { id: 'midnight',  name: 'Midnight',         preview: 'bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950' },
-  { id: 'crimson',   name: 'Crimson',          preview: 'bg-gradient-to-br from-red-950 via-rose-950 to-pink-950' },
-  { id: 'forest',    name: 'Forest',           preview: 'bg-gradient-to-br from-green-950 via-emerald-950 to-teal-950' },
-  { id: 'golden',    name: 'Golden',           preview: 'bg-gradient-to-br from-yellow-950 via-amber-950 to-orange-950' },
-];
+// The themes and what each changes live in src/theme/themes.ts.
 
 const fonts = [
   { value: 'Inter',       label: 'Inter',         sample: 'Aa' },
@@ -33,14 +19,87 @@ const fonts = [
   { value: 'Montserrat',  label: 'Montserrat',    sample: 'Aa' },
 ];
 
-const DEFAULTS: Pick<DesignSettings, 'primary_color' | 'theme' | 'typography'> = {
+const DEFAULTS: Pick<DesignSettings, 'primary_color' | 'secondary_color' | 'theme' | 'typography'> = {
   primary_color: '#3B82F6',
+  secondary_color: '#10B981',
   theme: 'default',
   typography: 'Inter',
 };
 
+const QUICK_COLOURS = ['#3B82F6','#8B5CF6','#EF4444','#F97316','#10B981','#06B6D4','#EC4899','#6366F1','#84CC16','#F59E0B','#1E293B','#334155'];
+const HEX6 = /^#[0-9A-Fa-f]{6}$/;
+
+/** A small drawing of the portal in a theme: sidebar, header, card and button. */
+const ThemePreview: React.FC<{ id: string; primary: string; secondary: string }> = ({ id, primary, secondary }) => {
+  const sw = themeSwatch(id, HEX6.test(primary) ? primary : '#3B82F6', HEX6.test(secondary) ? secondary : '#10B981');
+  const shadow = {
+    standard: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+    flat: `0 0 0 1px ${sw.border}`,
+    crisp: '0 2px 4px -1px rgb(0 0 0 / 0.16)',
+    soft: '0 6px 14px -6px rgb(0 0 0 / 0.14)',
+    lifted: `0 8px 16px -8px ${sw.accent}`,
+  }[sw.shadow];
+  const r = `calc(${sw.radius} * 0.6)`;
+  return (
+    <div className="h-24 w-full flex" style={{ background: sw.page }} aria-hidden>
+      <div className="w-1/4 h-full flex flex-col gap-1 p-1.5" style={{ background: '#ffffff', borderRight: `1px solid ${sw.border}` }}>
+        <div className="h-3 w-3" style={{ background: sw.ink, borderRadius: r }} />
+        <div className="h-2" style={{ background: sw.ink, borderRadius: r }} />
+        <div className="h-1.5 w-4/5" style={{ background: sw.border, borderRadius: r }} />
+        <div className="h-1.5 w-3/5" style={{ background: sw.border, borderRadius: r }} />
+      </div>
+      <div className="flex-1 p-1.5 flex flex-col gap-1.5">
+        <div className="h-4 flex items-center px-1" style={{ background: sw.ink, borderRadius: r }}>
+          <div className="h-1 w-1/2 bg-white/70" style={{ borderRadius: r }} />
+        </div>
+        <div className="flex-1 bg-white p-1.5 flex flex-col gap-1" style={{ borderRadius: r, boxShadow: shadow }}>
+          <div className="h-1.5 w-2/3" style={{ background: sw.text, borderRadius: r, opacity: 0.8 }} />
+          <div className="h-1 w-full" style={{ background: sw.border, borderRadius: r }} />
+          <div className="flex gap-1 mt-auto">
+            <div className="h-2.5 w-8" style={{ background: sw.accent, borderRadius: r }} />
+            <div className="h-2.5 w-5" style={{ background: sw.accentSoft, borderRadius: r }} />
+            <div className="h-2.5 w-2.5 rounded-full" style={{ background: sw.second }} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** A colour box with a picker, hex field and quick colours. */
+const ColourField: React.FC<{
+  title: string; hint: string; value: string; onChange: (v: string) => void;
+}> = ({ title, hint, value, onChange }) => (
+  <div>
+    <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider mb-1">{title}</h3>
+    <p className="text-xs text-gray-500 mb-3">{hint}</p>
+    <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100">
+      <label className="cursor-pointer">
+        <div className="w-12 h-12 rounded-xl border-2 border-white shadow-md transition-transform hover:scale-105"
+          style={{ backgroundColor: value }} />
+        <input type="color" value={HEX6.test(value) ? value : '#000000'}
+          onChange={e => onChange(e.target.value)} className="sr-only" aria-label={`${title} picker`} />
+      </label>
+      <div className="flex-1">
+        <p className="text-xs text-gray-500 mb-1 font-medium">Hex value</p>
+        <input type="text" value={value} aria-label={`${title} hex value`}
+          onChange={e => { const v = e.target.value; if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) onChange(v); }}
+          className="w-full font-mono text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+    </div>
+    <div className="flex flex-wrap gap-2 mt-3">
+      {QUICK_COLOURS.map(c => (
+        <button key={c} type="button" onClick={() => onChange(c)} title={c}
+          className={`w-7 h-7 rounded-lg border-2 transition-transform hover:scale-110 focus:outline-none
+            ${value.toLowerCase() === c.toLowerCase() ? 'border-gray-900 scale-110' : 'border-transparent'}`}
+          style={{ backgroundColor: c }} />
+      ))}
+    </div>
+  </div>
+);
+
 const DesignTab: React.FC<DesignTabProps> = ({ onSettingsUpdate }) => {
-  const { updateSettings: updateDesignCtx } = useDesign();
+  const { settings: liveSettings, updateSettings: updateDesignCtx, applyDesignSettings } = useDesign();
 
   const [s, setS] = useState(DEFAULTS);
   const [orig, setOrig] = useState(DEFAULTS);
@@ -53,7 +112,7 @@ const DesignTab: React.FC<DesignTabProps> = ({ onSettingsUpdate }) => {
     if (ready.current) return;
     ready.current = true;
     DesignSettingsService.getDesignSettings().then(d => {
-      const cur = { primary_color: d.primary_color, theme: d.theme, typography: d.typography };
+      const cur = { primary_color: d.primary_color, secondary_color: d.secondary_color || '#10B981', theme: d.theme, typography: d.typography };
       setS(cur); setOrig(cur);
       DesignSettingsService.applyDesignSettings(d);
       updateDesignCtx(d);
@@ -61,8 +120,26 @@ const DesignTab: React.FC<DesignTabProps> = ({ onSettingsUpdate }) => {
   }, []);
 
   const changed = JSON.stringify(s) !== JSON.stringify(orig);
+  const coloursValid = HEX6.test(s.primary_color) && HEX6.test(s.secondary_color);
+
+  // Live preview: the whole portal shows the choice before it is saved.
+  const savedRef = useRef(liveSettings);
+  savedRef.current = liveSettings;
+  useEffect(() => {
+    if (loading || !savedRef.current || !coloursValid) return;
+    applyDesignSettings({ ...savedRef.current, ...s } as any);
+  }, [s, loading, coloursValid, applyDesignSettings]);
+  // Leaving without saving puts the saved design back.
+  useEffect(() => () => {
+    if (savedRef.current) applyDesignSettings(savedRef.current);
+  }, [applyDesignSettings]);
 
   const save = async () => {
+    if (!coloursValid) {
+      setToast({ msg: 'Colours must be six-digit hex values, like #1E40AF.', ok: false });
+      setTimeout(() => setToast(null), 3000);
+      return;
+    }
     setSaving(true);
     try {
       const full = await DesignSettingsService.getDesignSettings();
@@ -70,7 +147,7 @@ const DesignTab: React.FC<DesignTabProps> = ({ onSettingsUpdate }) => {
       const saved = await DesignSettingsService.updateDesignSettings(payload);
       DesignSettingsService.applyDesignSettings(saved);
       updateDesignCtx(saved);
-      const next = { primary_color: saved.primary_color, theme: saved.theme, typography: saved.typography };
+      const next = { primary_color: saved.primary_color, secondary_color: saved.secondary_color || '#10B981', theme: saved.theme, typography: saved.typography };
       setOrig(next); setS(next);
       setToast({ msg: 'Design saved!', ok: true });
       if (onSettingsUpdate) onSettingsUpdate(saved);
@@ -130,72 +207,46 @@ const DesignTab: React.FC<DesignTabProps> = ({ onSettingsUpdate }) => {
         </div>
       </div>
 
-      {/* ── Theme ── */}
-      <section>
-        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider mb-4">Theme</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-          {themes.map(t => (
-            <button key={t.id} onClick={() => setS(p => ({ ...p, theme: t.id as DesignSettings['theme'] }))}
-              className={`group relative rounded-2xl overflow-hidden border-2 transition-all focus:outline-none
-                ${s.theme === t.id ? 'border-blue-500 ring-2 ring-blue-200' : 'border-transparent hover:border-gray-300'}`}>
-              {/* Preview swatch */}
-              <div className={`h-16 w-full ${t.preview}`} />
-              {/* Label */}
-              <div className={`py-2 px-2 text-center text-xs font-medium truncate
-                ${s.theme === t.id ? 'bg-blue-50 text-blue-700' : 'bg-white text-gray-700'}`}>
-                {t.name}
-              </div>
-              {/* Selected indicator */}
-              {s.theme === t.id && (
-                <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
-                  <Check className="w-3 h-3 text-white" />
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
+      {/* ── Colours ── */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <ColourField title="Primary Colour"
+          hint="Buttons, links, highlights and active items across the portal."
+          value={s.primary_color} onChange={v => setS(p => ({ ...p, primary_color: v }))} />
+        <ColourField title="Secondary Colour"
+          hint="Second accents, badges and gradients. Also used by the report card's brand colours."
+          value={s.secondary_color} onChange={v => setS(p => ({ ...p, secondary_color: v }))} />
       </section>
 
-      {/* ── Primary Colour ── */}
+      {/* ── Theme ── */}
       <section>
-        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider mb-4">Primary Colour</h3>
-        <div className="flex items-center gap-4 p-5 bg-gray-50 rounded-2xl border border-gray-100 max-w-sm">
-          {/* Native colour picker */}
-          <label className="cursor-pointer">
-            <div
-              className="w-14 h-14 rounded-xl border-2 border-white shadow-md transition-transform hover:scale-105"
-              style={{ backgroundColor: s.primary_color }}
-            />
-            <input type="color" value={s.primary_color}
-              onChange={e => setS(p => ({ ...p, primary_color: e.target.value }))}
-              className="sr-only" />
-          </label>
-
-          {/* Hex input */}
-          <div className="flex-1">
-            <p className="text-xs text-gray-500 mb-1 font-medium">Hex value</p>
-            <input type="text" value={s.primary_color}
-              onChange={e => {
-                const v = e.target.value;
-                if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) setS(p => ({ ...p, primary_color: v }));
-              }}
-              className="w-full font-mono text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-
-          {/* Live preview dot */}
-          <div className="w-8 h-8 rounded-full shadow-inner"
-            style={{ background: `radial-gradient(circle at 35% 35%, ${s.primary_color}cc, ${s.primary_color})` }} />
-        </div>
-
-        {/* Quick colour palette */}
-        <div className="flex flex-wrap gap-2 mt-3">
-          {['#3B82F6','#8B5CF6','#EF4444','#F97316','#10B981','#06B6D4','#EC4899','#6366F1','#84CC16','#F59E0B','#1E293B','#334155'].map(c => (
-            <button key={c} onClick={() => setS(p => ({ ...p, primary_color: c }))}
-              title={c}
-              className={`w-7 h-7 rounded-lg border-2 transition-transform hover:scale-110 focus:outline-none
-                ${s.primary_color === c ? 'border-gray-900 scale-110' : 'border-transparent'}`}
-              style={{ backgroundColor: c }} />
-          ))}
+        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wider mb-1">Theme</h3>
+        <p className="text-xs text-gray-500 mb-4">
+          Each theme sets the greys, corners, shadows and how strongly your colours show, on
+          every screen for staff, pupils and parents. Click one to see it on this page now; it
+          only applies once you save.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {THEMES.map(t => {
+            const selected = themeById(s.theme).id === t.id;
+            return (
+              <button key={t.id} type="button" onClick={() => setS(p => ({ ...p, theme: t.id }))}
+                aria-pressed={selected}
+                className={`group relative text-left rounded-2xl overflow-hidden border-2 bg-white transition-all focus:outline-none
+                  ${selected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100 hover:border-gray-300'}`}>
+                <ThemePreview id={t.id} primary={s.primary_color} secondary={s.secondary_color} />
+                <div className="px-3 py-2.5 border-t border-gray-100">
+                  <p className={`text-sm font-semibold ${selected ? 'text-blue-700' : 'text-gray-900'}`}>{t.name}</p>
+                  <p className="text-xs text-gray-500 leading-snug">{t.tagline}</p>
+                  <p className="text-[11px] text-gray-400 mt-1">Best for: {t.bestFor}</p>
+                </div>
+                {selected && (
+                  <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
+                    <Check className="w-3 h-3 text-white" />
+                  </div>
+                )}
+              </button>
+            );
+          })}
         </div>
       </section>
 

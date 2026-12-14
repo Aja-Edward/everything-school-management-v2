@@ -940,8 +940,18 @@ class TenantSettings(models.Model):
     theme = models.CharField(
         max_length=50,
         default="default",
+        # The first eight are the themes the Design screen offers (see
+        # frontend/src/theme/themes.ts); the rest are ids schools saved before
+        # those existed, which the portal draws as Classic.
         choices=[
-            ("default", "Default (Recommended)"),
+            ("default", "Classic"),
+            ("brand", "Signature"),
+            ("bold", "Bold"),
+            ("studio", "Studio"),
+            ("clean", "Clean"),
+            ("warm", "Heritage"),
+            ("executive", "Executive"),
+            ("playful", "Playful"),
             ("modern", "Modern"),
             ("classic", "Classic"),
             ("vibrant", "Vibrant"),

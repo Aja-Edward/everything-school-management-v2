@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api, { getTenantSlug } from '@/services/api';
+import { ALL_THEME_VARS, themeById, themeOutput } from '@/theme/themes';
 
 // ============================================================================
 // UTILS
@@ -46,6 +47,7 @@ const primaryScale = (hex: string): Array<[number, string]> => {
 
 const DEFAULT_SETTINGS: DesignSettings = {
   primary_color: '#3B82F6',
+  secondary_color: '#10B981',
   theme: 'default',
   animations_enabled: true,
   compact_mode: false,
@@ -60,6 +62,7 @@ const DEFAULT_SETTINGS: DesignSettings = {
 
 interface DesignSettings {
   primary_color: string;
+  secondary_color?: string;
   theme: string;
   animations_enabled: boolean;
   compact_mode: boolean;
@@ -114,7 +117,25 @@ export const DesignProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       root.style.setProperty(`--color-primary-${shade}`, channels);
     });
 
-    // Theme
+    // Theme: colours, greys, corners and shadows across the app (src/theme/themes.ts).
+    // Classic sets nothing, so the stylesheet's own values apply.
+    ALL_THEME_VARS.forEach((v) => root.style.removeProperty(v));
+    const out = themeOutput(s.theme, s.primary_color, s.secondary_color || DEFAULT_SETTINGS.secondary_color!);
+    Object.entries(out.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+    let styleTag = document.getElementById('app-theme-css') as HTMLStyleElement | null;
+    if (out.css) {
+      if (!styleTag) {
+        styleTag = document.createElement('style');
+        styleTag.id = 'app-theme-css';
+        document.head.appendChild(styleTag);
+      }
+      styleTag.textContent = out.css;
+      root.setAttribute('data-app-theme', themeById(s.theme).id);
+    } else {
+      styleTag?.remove();
+      root.removeAttribute('data-app-theme');
+    }
+
     const themeClass = s.theme === 'default' ? 'theme-default' : `theme-${s.theme}`;
     body.className = body.className.replace(/theme-\w+/g, '').trim();
     body.classList.add(themeClass);
@@ -156,6 +177,7 @@ export const DesignProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const data = await api.get('/school-settings/school-settings/');
         const resolved: DesignSettings = {
           primary_color: data.primary_color || DEFAULT_SETTINGS.primary_color,
+          secondary_color: data.secondary_color || DEFAULT_SETTINGS.secondary_color,
           theme: data.theme || DEFAULT_SETTINGS.theme,
           animations_enabled: data.animations_enabled ?? DEFAULT_SETTINGS.animations_enabled,
           compact_mode: data.compact_mode ?? DEFAULT_SETTINGS.compact_mode,

@@ -1,4 +1,22 @@
 /** @type {import('tailwindcss').Config} */
+import defaultColors from 'tailwindcss/colors.js';
+
+// School themes (src/theme/themes.ts) recolour the app through CSS variables.
+// Each colour falls back to Tailwind's own value, so with no theme variables
+// set (the Classic theme) every class renders exactly as before.
+const channels = (hex) => {
+  const h = hex.replace('#', '');
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(' ');
+};
+const themed = (name, family = defaultColors[name]) =>
+  Object.fromEntries(
+    Object.entries(family).map(([shade, hex]) => [
+      shade,
+      `rgb(var(--th-${name}-${shade}, ${channels(hex)}) / <alpha-value>)`,
+    ]),
+  );
+const radius = (key, value) => `var(--th-radius-${key}, ${value})`;
+
 export default {
   content: [
     "./index.html",
@@ -8,6 +26,13 @@ export default {
   theme: {
     extend: {
       colors: {
+        gray: themed('gray'),
+        slate: themed('slate'),
+        blue: themed('blue'),
+        indigo: themed('indigo'),
+        purple: themed('purple'),
+        violet: themed('violet'),
+        black: 'rgb(var(--th-black, 0 0 0) / <alpha-value>)',
         // Primary brand colors - Professional indigo
         // Driven by DesignContext from the school's primary_color.
         // Fallbacks are the previous indigo palette, so the UI is
@@ -26,7 +51,8 @@ export default {
           950: 'rgb(var(--color-primary-950, 30 27 75) / <alpha-value>)',
         },
         // Secondary colors - Slate for neutrals
-        secondary: {
+        // A neutral (slate) palette in this app: themes give it their greys.
+        secondary: themed('slate', {
           50: '#f8fafc',
           100: '#f1f5f9',
           200: '#e2e8f0',
@@ -38,7 +64,7 @@ export default {
           800: '#1e293b',
           900: '#0f172a',
           950: '#020617',
-        },
+        }),
         // Success colors
         success: {
           50: '#ecfdf5',
@@ -147,13 +173,13 @@ export default {
         '30': '7.5rem',
       },
       borderRadius: {
-        'sm': '0.25rem',
-        'DEFAULT': '0.375rem',
-        'md': '0.5rem',
-        'lg': '0.625rem',
-        'xl': '0.75rem',
-        '2xl': '1rem',
-        '3xl': '1.5rem',
+        'sm': radius('sm', '0.25rem'),
+        'DEFAULT': radius('DEFAULT', '0.375rem'),
+        'md': radius('md', '0.5rem'),
+        'lg': radius('lg', '0.625rem'),
+        'xl': radius('xl', '0.75rem'),
+        '2xl': radius('2xl', '1rem'),
+        '3xl': radius('3xl', '1.5rem'),
       },
       boxShadow: {
         'xs': '0 1px 2px 0 rgb(0 0 0 / 0.05)',

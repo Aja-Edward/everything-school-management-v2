@@ -12,7 +12,8 @@ export interface DesignSettings {
   secondary_color: string;
   
   // Theme & Typography
-  theme: 'default' | 'modern' | 'classic' | 'vibrant' | 'minimal' | 'corporate' | 'premium' | 'dark' | 'obsidian' | 'aurora' | 'midnight' | 'crimson' | 'forest' | 'golden';
+  // A theme id from src/theme/themes.ts; older saved ids look like Classic.
+  theme: string;
   typography: 'Inter' | 'Roboto' | 'Open Sans' | 'Poppins' | 'Montserrat';
   
   // Design Customization
