@@ -16,7 +16,8 @@ from django.test import SimpleTestCase
 from tenants.models import Tenant, TenantSettings
 
 from .models import PrimaryResult, PrimaryTermReport
-from .report_card import FIELDS, clean_report_card, report_card_context
+from .report_card import (
+    FIELDS, clean_report_card, contrast_with_white, recolor, report_card_context, report_colors)
 from .report_generation import PrimaryReportGenerator
 from . import tests_section_ranking as ranking
 
@@ -54,9 +55,48 @@ class CleanReportCardTest(SimpleTestCase):
         self.assertEqual(rc["label"]["report_title"], "Pupil Report")
         self.assertEqual(rc["hide"], {"col_ca": True})  # "name" cannot be hidden
 
+    def test_colours(self):
+        self.assertEqual(clean_report_card({"colors": {"mode": "default"}}), {})
+        self.assertEqual(clean_report_card({"colors": {"mode": "brand", "primary": "#ffffff"}}),
+                         {"colors": {"mode": "brand"}})
+        self.assertEqual(
+            clean_report_card({"colors": {"mode": "custom", "primary": "#0B6E4F ", "secondary": "#7A1F1F"}}),
+            {"colors": {"mode": "custom", "primary": "#0b6e4f", "secondary": "#7a1f1f"}})
+        for bad in ({"mode": "neon"}, {"mode": "custom", "primary": "#0b6e4f"},
+                    {"mode": "custom", "primary": "green", "secondary": "#7a1f1f"},
+                    {"mode": "custom", "primary": "#ffeb3b", "secondary": "#7a1f1f"}):  # too light
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                clean_report_card({"colors": bad})
+
+    def test_photo_can_be_hidden_but_not_renamed(self):
+        self.assertEqual(clean_report_card({"hide": ["student_photo"]}), {"hide": ["student_photo"]})
+        with self.assertRaises(ValueError):
+            clean_report_card({"labels": {"student_photo": "Picture"}})
+
+    def test_brand_colours_are_darkened_until_white_writing_reads(self):
+        settings = mock.Mock(report_card={"colors": {"mode": "brand"}},
+                             primary_color="#013499", secondary_color="#10B981")
+        colors = report_colors(settings)
+        self.assertEqual(colors["primary"], "#013499")  # already dark enough
+        self.assertNotEqual(colors["secondary"], "#10b981")
+        self.assertGreaterEqual(contrast_with_white(colors["secondary"]), 3)
+
+    def test_recolor_swaps_the_palette_and_leaves_the_default_alone(self):
+        html = ("a{color:#1e40af} b{color:#1E3A8A} c{background:#bfdbfe} "
+                "d{box-shadow:0 0 rgba(30, 64, 175, 0.06)} e{color:#374151} f{color:#3498db}")
+        self.assertEqual(recolor(html, None), html)
+        out = recolor(html, {"primary": "#0b6e4f", "secondary": "#7a1f1f"})
+        self.assertIn("a{color:#0b6e4f}", out)
+        self.assertIn("b{color:#7a1f1f}", out)
+        self.assertIn("f{color:#0b6e4f}", out)
+        self.assertIn("rgba(11, 110, 79, 0.06)", out)
+        self.assertIn("e{color:#374151}", out)  # grey text keeps its colour
+        self.assertNotIn("#bfdbfe", out)
+        self.assertNotIn("1e40af", out.lower())
+
     def test_every_field_has_a_group_the_screen_knows(self):
         for key, (group, default, _hideable) in FIELDS.items():
-            self.assertIn(group, {"header", "column", "title", "report_title"}, key)
+            self.assertIn(group, {"header", "column", "title", "report_title", "photo"}, key)
             self.assertTrue(default, key)
 
 
@@ -150,6 +190,47 @@ class ReportCardOnTheReportTest(ranking.SectionRankingTest):
         self.assertIn("&lt;B&gt;ARM&lt;/B&gt;:", html)
         self.assertNotIn("<B>ARM</B>", html)
 
+    def test_student_photo_can_be_left_off(self):
+        from django.template.loader import render_to_string
+
+        # The fixture pupil has no photo, so render the template with one.
+        ctx = {"student": {"picture": "https://example.com/p.jpg", "name": "Ade"},
+               "school": {"rc": {"hide": {}}}}
+        for tpl in ("primary", "junior_secondary", "senior_secondary", "nursery_standard"):
+            with self.subTest(tpl=tpl):
+                name = f"results/{tpl}_term_report.html"
+                ctx["school"]["rc"]["hide"] = {}
+                self.assertIn('class="student-photo"', render_to_string(name, ctx))
+                ctx["school"]["rc"]["hide"] = {"student_photo": True}
+                self.assertNotIn('class="student-photo"', render_to_string(name, ctx))
+
+    def test_report_prints_in_the_schools_colours(self):
+        self.set({"colors": {"mode": "custom", "primary": "#0b6e4f", "secondary": "#7a1f1f"}})
+        generator = PrimaryReportGenerator()
+        captured = {}
+        with mock.patch("result.report_fit.render_fitted",
+                        side_effect=lambda html, base_url=None: captured.setdefault("html", html) and b"%PDF"):
+            generator.generate_pdf(self.html_with(generator), "x.pdf")
+
+        self.assertIn("#0b6e4f", captured["html"])
+        self.assertIn("#7a1f1f", captured["html"])
+        self.assertNotIn("#1e40af", captured["html"].lower())
+
+    def test_default_colours_leave_the_report_as_it_was(self):
+        generator = PrimaryReportGenerator()
+        html = self.html_with(generator)
+        captured = {}
+        with mock.patch("result.report_fit.render_fitted",
+                        side_effect=lambda html, base_url=None: captured.setdefault("html", html) and b"%PDF"):
+            generator.generate_pdf(html, "x.pdf")
+        self.assertEqual(captured["html"], html)
+
+    def html_with(self, generator):
+        with mock.patch.object(generator, "generate_pdf", side_effect=lambda html, filename: html), \
+                mock.patch.object(PrimaryReportGenerator, "get_classroom_context",
+                                  return_value={"name": "Primary 3", "section": "Gold"}):
+            return generator.generate_term_report(self.report.id)
+
     def test_hidden_header_details(self):
         self.set({"hide": ["age", "no_in_class", "section", "adm_no", "next_term"]})
         html = self.html()
@@ -164,7 +245,7 @@ class ReportCardOnTheReportTest(ranking.SectionRankingTest):
         other = Tenant.objects.create(name="Other School", slug="other-rc", status="active")
         other_settings = TenantSettings.objects.create(tenant=other)
 
-        self.assertEqual(report_card_context(other_settings, "PRIMARY"), {"label": {}, "hide": {}})
+        self.assertEqual(report_card_context(other_settings, "PRIMARY"), {"label": {}, "hide": {}, "colors": None})
         self.assertIn("ARM:", self.html())
 
     def admin_client(self, role="admin"):

@@ -58,9 +58,16 @@ export type PublicTenant = Pick<          // <-- was missing the `<`
   'id' | 'name' | 'slug' | 'status' | 'is_active' | 'subdomain_url'
 >;
 
+export interface ReportCardColors {
+  mode: 'default' | 'brand' | 'custom';
+  primary?: string;
+  secondary?: string;
+}
+
 export interface ReportCardSettings {
   labels?: Record<string, string>;
   hide?: string[];
+  colors?: ReportCardColors;
 }
 
 export interface TenantSettings {

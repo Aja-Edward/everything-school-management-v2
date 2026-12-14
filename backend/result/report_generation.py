@@ -39,7 +39,7 @@ from django.db.models.functions import DenseRank
 from django.http import HttpResponse, JsonResponse
 from django.template.loader import render_to_string
 
-from .report_card import report_card_context
+from .report_card import recolor, report_card_context
 from django.utils import timezone
 
 from .models import (
@@ -222,6 +222,9 @@ class ReportGenerator:
                 tenant_settings = tenant.settings
             except TenantSettings.DoesNotExist:
                 tenant_settings = TenantSettings.objects.create(tenant=tenant)
+            rc = report_card_context(tenant_settings, self.EDUCATION_LEVEL)
+            # generate_pdf prints the report in the school's colours.
+            self._report_colors = rc["colors"]
             return {
                 "name": tenant.name or "",
                 "address": tenant_settings.address or "",
@@ -234,7 +237,7 @@ class ReportGenerator:
                 # against the whole class.
                 "hide_class_position": not tenant_settings.show_position_on_result,
                 # The school's own report wording and hidden items.
-                "rc": report_card_context(tenant_settings, self.EDUCATION_LEVEL),
+                "rc": rc,
             }
         except Exception as e:
             logger.error(f"Error fetching school info: {e}", exc_info=True)
@@ -901,6 +904,7 @@ class ReportGenerator:
             )
             from .report_fit import render_fitted
 
+            html_string = recolor(html_string, getattr(self, "_report_colors", None))
             pdf = render_fitted(html_string, base_url=base_url)
             response = HttpResponse(pdf, content_type="application/pdf")
             response["Content-Disposition"] = f'attachment; filename="{filename}"'

@@ -581,7 +581,7 @@ tbody tr:nth-child(even) {
             {% endif %}
         </div>
         <div>
-            {% if student.picture %}
+            {% if student.picture and not school.rc.hide.student_photo %}
                 <img src="{{ student.picture }}" class="student-photo" alt="Student Photo">
             {% endif %}
         </div>
