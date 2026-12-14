@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import tenantService from '@/services/TenantService';
 import { useAuth } from '@/hooks/useAuth';
 import TeacherDashboardService from '@/services/TeacherDashboardService';
 import ResultService from '@/services/ResultService';
@@ -381,6 +382,23 @@ const ResultRecordingForm = ({
 
   const [currentTeacherId, setCurrentTeacherId] = useState<number | null>(null);
   const [grades, setGrades] = useState<any[]>([]); // grade ranges from active grading system
+  // The school's Subject Remarks setting: levels whose report cards print the
+  // grading scale's remark instead of the teacher's.
+  const [remarkFromGradeLevels, setRemarkFromGradeLevels] = useState<Record<string, boolean>>({});
+  const remarkSeedRef = useRef<string>('');
+
+  // Texts the grading scale writes by itself. A saved remark that is one of
+  // these was filled in automatically, so the form shows it as "Auto" (an
+  // empty box) and lets the server work it out again from the final grade.
+  const scaleTexts = new Set(
+    grades.flatMap((g: any) => [g.remark, g.description])
+      .filter((t: any) => typeof t === 'string' && t.trim())
+      .map((t: string) => t.trim())
+  );
+  const customRemark = (text?: string | null): string => {
+    const t = (text || '').trim();
+    return t && !scaleTexts.has(t) ? t : '';
+  };
 
   const rowTotal = (componentScores: Record<number, string>): number => {
     if (assessmentComponents.length === 0) return 0;
@@ -609,7 +627,36 @@ const ResultRecordingForm = ({
   // The teacher can still manually toggle via the UI.
   useEffect(() => {
     setScoringMode(assessmentComponents.length > 0 ? 'component' : 'single');
-  }, [assessmentComponents.length]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assessmentComponents.length, selectedEducationLevel]);
+
+  // Single result, create mode: when a pupil who already has a result for
+  // this subject is picked, show the remark a teacher wrote for them (an
+  // automatic remark shows as an empty box). Picking another pupil resets it.
+  useEffect(() => {
+    if (editResult || !formData.student) return;
+    const existing = existingResultsByStudentId[String(formData.student)];
+    const key = `${formData.student}:${existing?.id ?? ''}`;
+    if (remarkSeedRef.current === key) return;
+    remarkSeedRef.current = key;
+    const isNurseryLevel = normalizeEducationLevelForApi(selectedEducationLevel) === 'NURSERY';
+    const saved = isNurseryLevel
+      ? (existing?.academic_comment || existing?.teacher_remark)
+      : existing?.teacher_remark;
+    setAssessmentScores(prev => ({ ...prev, remarks: existing ? customRemark(saved) : undefined }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.student, existingResultsByStudentId]);
+
+  // Grade column and "Auto" remark follow the grading system picked in the form.
+  useEffect(() => {
+    if (gradingSystemId == null) return;
+    const gs = gradingSystems.find((g: any) => g.id === gradingSystemId);
+    if (Array.isArray(gs?.grades) && gs.grades.length > 0) { setGrades(gs.grades); return; }
+    ResultSettingsService.getGrades({ grading_system: String(gradingSystemId) })
+      .then(g => { if (Array.isArray(g) && g.length > 0) setGrades(g); })
+      .catch(() => { /* keep the grades already loaded */ });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gradingSystemId]);
 
   // ── FIX 1: When the selected student changes in create mode, seed the exam
   //    score field from their existing component_scores (if any). ──────────────
@@ -642,7 +689,8 @@ const ResultRecordingForm = ({
   // Seed singleComponentScores when student or existing results change (single mode).
   useEffect(() => {
     if (!formData.student || assessmentComponents.length === 0) return;
-    const existing = existingResultsByStudentId[String(formData.student)];
+    // Edit mode never fetches existingResultsByStudentId; use the result being edited.
+    const existing = editResult ?? existingResultsByStudentId[String(formData.student)];
     const seeded: Record<number, string> = {};
     if (existing?.component_scores?.length) {
       (existing.component_scores as any[]).forEach((cs: any) => {
@@ -658,7 +706,7 @@ const ResultRecordingForm = ({
       return merged;
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formData.student, existingResultsByStudentId, assessmentComponents]);
+  }, [formData.student, existingResultsByStudentId, assessmentComponents, editResult]);
 
   // Rebuild / repopulate bulk rows whenever students or existing results change.
   useEffect(() => {
@@ -679,9 +727,14 @@ const ResultRecordingForm = ({
           });
         }
 
+        // A remark the teacher wrote shows in the box; an automatic one shows
+        // as an empty box. undefined = nothing loaded yet, so the save leaves
+        // the stored remark alone.
+        const seededRemark = existing ? customRemark(existing.teacher_remark) : undefined;
+
         const current = byStudentId.get(String(student.id));
         if (!current) {
-          return { student_id: student.id, student_name: student.full_name, componentScores: seeded };
+          return { student_id: student.id, student_name: student.full_name, componentScores: seeded, remarks: seededRemark };
         }
 
         // Merge — don't overwrite values the teacher has already typed
@@ -689,7 +742,11 @@ const ResultRecordingForm = ({
         Object.entries(seeded).forEach(([id, val]) => {
           if (!merged[Number(id)] && val) merged[Number(id)] = val;
         });
-        return { ...current, componentScores: merged };
+        return {
+          ...current,
+          componentScores: merged,
+          remarks: current.remarks !== undefined ? current.remarks : seededRemark,
+        };
       });
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -708,7 +765,7 @@ const ResultRecordingForm = ({
           next[key] = {
             markObtained: ex ? String(parseFloat(ex.mark_obtained || '0') || '') : '',
             maxMarks: ex ? String(parseFloat(ex.max_marks_obtainable || '100') || '100') : '100',
-            remark: ex?.academic_comment || ex?.teacher_remark || '',
+            remark: customRemark(ex?.academic_comment || ex?.teacher_remark),
             resultId: ex?.id,
           };
         }
@@ -812,13 +869,18 @@ const ResultRecordingForm = ({
       
       const educationLevel = normalizedLevel.replace(/\s+/g, '_').toUpperCase();
 
-      const extractedRemarks =
+      // Nursery keeps its subject remark in academic_comment. An automatic
+      // (grading-scale) remark shows as an empty box, so saving new scores
+      // lets it follow the new grade instead of sticking.
+      const extractedRemarks = customRemark(
+        (educationLevel === 'NURSERY' ? editResult.academic_comment : '') ||
         editResult.teacher_remark ||
         editResult.remarks ||
-        editResult.comment || 
-        editResult.teacher_comment || 
+        editResult.comment ||
+        editResult.teacher_comment ||
         editResult.remark ||
-        '';
+        ''
+      );
       
       console.log('📝 Education level:', educationLevel);
       
@@ -969,6 +1031,18 @@ const ResultRecordingForm = ({
       setTeacherAssignments(assignments);
       setSubjects(uniqueSubjects);
 
+      try {
+        const s: any = await tenantService.getTenantSettings();
+        setRemarkFromGradeLevels({
+          NURSERY: !!s?.nursery_subject_remark_from_grade,
+          PRIMARY: !!s?.primary_subject_remark_from_grade,
+          JUNIOR_SECONDARY: !!s?.junior_secondary_subject_remark_from_grade,
+          SENIOR_SECONDARY: !!s?.senior_secondary_subject_remark_from_grade,
+        });
+      } catch {
+        setRemarkFromGradeLevels({}); // only a hint for teachers; saving is unaffected
+      }
+
       const sessionsResponse = await ResultService.getExamSessions();
       const sessions = Array.isArray(sessionsResponse) ? sessionsResponse : [];
       setExamSessions(sessions as any);
@@ -1059,8 +1133,28 @@ const ResultRecordingForm = ({
 
       // ── PATH A: Component-based scoring (teacher chose component mode) ─────────
       if (scoringMode === 'component' && assessmentComponents.length > 0) {
+        // When the CA is already saved, the form shows a separate Exam Score
+        // box. Its mark belongs to the exam component; without this it was
+        // dropped on save.
+        const componentValues: Record<number, string> = { ...singleComponentScores };
+        if (hasCAViaComponents && !hasExamViaComponents) {
+          const examComponent = assessmentComponents.find(c => c.component_type === 'EXAM');
+          const structure = getAssessmentStructure(selectedEducationLevel, activeScoringConfig);
+          const examField = (structure.fields.find(f => f === 'exam' || f === 'exam_score') ?? 'exam') as keyof AssessmentScores;
+          const typed = assessmentScores[examField];
+          if (examComponent && typed !== undefined && typed !== '') {
+            const examMark = parseFloat(String(typed));
+            const examMax = parseFloat(examComponent.max_score) || 0;
+            if (isNaN(examMark) || examMark < 0 || (examMax > 0 && examMark > examMax)) {
+              toast.error(`${examComponent.name} must be between 0 and ${examMax}`);
+              setSaving(false);
+              return;
+            }
+            componentValues[examComponent.id] = String(examMark);
+          }
+        }
         const scores = assessmentComponents
-          .map(c => ({ component_id: c.id, score: parseFloat(singleComponentScores[c.id] || '0') || 0 }))
+          .map(c => ({ component_id: c.id, score: parseFloat(componentValues[c.id] || '0') || 0 }))
           .filter(s => s.score > 0);
 
         if (scores.length === 0) {
@@ -1069,14 +1163,17 @@ const ResultRecordingForm = ({
           return;
         }
 
-        const total = scores.reduce((sum, s) => sum + s.score, 0);
         const entry: BulkComponentScoreEntry = {
           student: String(formData.student),
           subject: Number(formData.subject),
           exam_session: formData.exam_session,
           ...(gsId != null ? { grading_system: gsId } : {}),
-          // Prefer the teacher's manual remark; fall back to automated grade description
-          teacher_remark: assessmentScores.remarks || getAutomatedRemark(total),
+          // The teacher's own remark, or blank for the server to take the
+          // grading scale's remark for the FINAL grade. Not sent at all when
+          // the pupil's saved result hasn't loaded, so nothing is overwritten.
+          ...(assessmentScores.remarks !== undefined
+            ? { teacher_remark: String(assessmentScores.remarks).trim() }
+            : {}),
           scores,
         };
 
@@ -1090,7 +1187,10 @@ const ResultRecordingForm = ({
       // ── PATH B: No-component mode (Nursery — direct mark_obtained) ───────────
       const maxMarks = parseFloat(assessmentScores.max_marks_obtainable?.toString() || '100') || 100;
       const markObtained = parseFloat(assessmentScores.mark_obtained?.toString() || '0') || 0;
-      const remark = assessmentScores.remarks || assessmentScores.teacher_remark || getAutomatedRemark(markObtained);
+      // The grading scale works on percentages, so a mark out of 20 needs
+      // converting before its remark is looked up.
+      const pct = maxMarks > 0 ? (markObtained / maxMarks) * 100 : 0;
+      const remark = customRemark(assessmentScores.remarks) || getAutomatedRemark(pct);
 
       const nurseryPayload: Record<string, unknown> = {
         max_marks_obtainable: maxMarks,
@@ -1242,7 +1342,7 @@ const ResultRecordingForm = ({
             exam_session: formData.exam_session,
             mark_obtained: parseFloat(entry.markObtained) || 0,
             max_marks_obtainable: parseFloat(entry.maxMarks) || 100,
-            academic_comment: entry.remark || autoRemark,
+            academic_comment: customRemark(entry.remark) || autoRemark,
             ...(gsId != null ? { grading_system: gsId } : {}),
           };
           if (entry.resultId) {
@@ -1279,19 +1379,19 @@ const ResultRecordingForm = ({
 
       const level = normalizeEducationLevelForApi(selectedEducationLevel);
 
-      const entries: BulkComponentScoreEntry[] = validResults.map(r => {
-        const total = rowTotal(r.componentScores);
-        return {
-          student: String(r.student_id),
-          subject: Number(formData.subject),
-          exam_session: formData.exam_session,
-          grading_system: gsId ?? undefined,
-          teacher_remark: getAutomatedRemark(total),
-          scores: assessmentComponents
-            .map(c => ({ component_id: c.id, score: parseFloat(r.componentScores[c.id] || '0') || 0 }))
-            .filter(s => s.score > 0),
-        };
-      });
+      const entries: BulkComponentScoreEntry[] = validResults.map(r => ({
+        student: String(r.student_id),
+        subject: Number(formData.subject),
+        exam_session: formData.exam_session,
+        grading_system: gsId ?? undefined,
+        // The teacher's own remark, or blank for the server to take the
+        // grading scale's remark for the FINAL grade. Left out when the
+        // pupil's saved result hasn't loaded, so nothing is overwritten.
+        ...(r.remarks !== undefined ? { teacher_remark: r.remarks.trim() } : {}),
+        scores: assessmentComponents
+          .map(c => ({ component_id: c.id, score: parseFloat(r.componentScores[c.id] || '0') || 0 }))
+          .filter(s => s.score > 0),
+      }));
 
       await ResultService.bulkRecordComponentScores(level as any, entries);
 
@@ -1311,6 +1411,14 @@ const ResultRecordingForm = ({
     if (!formData.subject)      { toast.error('Please select a subject');        return false; }
     if (!selectedClass)         { toast.error('Please select a class');          return false; }
     if (!formData.exam_session) { toast.error('Please select an exam session');  return false; }
+
+    // Only Nursery stores a single total mark. Primary, JSS and SSS keep their
+    // scores per assessment component, so a single mark sent for them was
+    // silently dropped and the pupil got a result with no score.
+    if (scoringMode === 'single' && effectiveLevel && effectiveLevel !== 'NURSERY') {
+      toast.error('Single-score entry is only for Nursery. Ask your admin to set up assessment components for this level, then record by component.');
+      return false;
+    }
 
     // ── Case 1: component-based mode (teacher chose component mode) ──────────
     if (scoringMode === 'component' && assessmentComponents.length > 0 && !hasCAViaComponents) {
@@ -1358,6 +1466,14 @@ const ResultRecordingForm = ({
     if (!selectedClass)    { toast.error('Please select a class');   return false; }
     if (!formData.exam_session) { toast.error('Please select an exam session'); return false; }
 
+    // Only Nursery stores a single total mark. Primary, JSS and SSS keep their
+    // scores per assessment component, so a single mark sent for them was
+    // silently dropped and the pupil got a result with no score.
+    if (scoringMode === 'single' && effectiveLevel && effectiveLevel !== 'NURSERY') {
+      toast.error('Single-score entry is only for Nursery. Ask your admin to set up assessment components for this level, then record by component.');
+      return false;
+    }
+
     // Single-score mode (no components configured)
     if (scoringMode === 'single') {
       const hasAny = (filteredStudents as Student[]).some(
@@ -1399,6 +1515,10 @@ const ResultRecordingForm = ({
       setTimeout(recomputeClassStats, 0);
       return updated;
     });
+  };
+
+  const updateBulkRemark = (index: number, value: string) => {
+    setBulkResults(prev => prev.map((row, i) => (i === index ? { ...row, remarks: value } : row)));
   };
 
   const updateAssessmentScore = (field: keyof AssessmentScores, value: string) => {
@@ -1476,6 +1596,7 @@ const ResultRecordingForm = ({
     setClassStatistics({});
     setPhysicalDevelopment({});
     setBulkResults([]);
+    remarkSeedRef.current = '';
     setFilteredStudents([]);
     setSelectedEducationLevel('');
     setAvailableClasses([]);
@@ -1780,6 +1901,24 @@ const ResultRecordingForm = ({
     );
   };
 
+  // Tells the teacher whether what they type will print on the report card.
+  const remarksFromScale = !!remarkFromGradeLevels[effectiveLevel];
+  const renderRemarkNote = () => (
+    remarksFromScale ? (
+      <div className="flex items-start gap-2 text-xs rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 px-3 py-2">
+        <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
+        <span>
+          Report cards for this level print the grading scale's remark (for example "Distinction"), so remarks typed here
+          won't appear on them. They're still saved, in case the school switches to teacher's remarks.
+        </span>
+      </div>
+    ) : (
+      <p className="text-xs text-gray-500 dark:text-gray-400">
+        Remarks are optional. Leave a box empty to use the grading scale's remark for the final grade.
+      </p>
+    )
+  );
+
   if (!isOpen) return null;
 
   return (
@@ -1846,6 +1985,7 @@ const ResultRecordingForm = ({
                 >
                   By Component ({assessmentComponents.length})
                 </button>
+                {effectiveLevel === 'NURSERY' && (
                 <button
                   type="button"
                   onClick={() => setScoringMode('single')}
@@ -1857,12 +1997,23 @@ const ResultRecordingForm = ({
                 >
                   Single Score
                 </button>
+                )}
               </div>
               <p className="text-xs text-gray-400 dark:text-gray-500 hidden sm:block">
                 {scoringMode === 'component'
                   ? 'Enter a score for each assessment component'
                   : 'Enter one total mark and the maximum obtainable'}
               </p>
+            </div>
+          )}
+
+          {!loading && formData.subject && effectiveLevel && effectiveLevel !== 'NURSERY' && assessmentComponents.length === 0 && (
+            <div className="flex items-start gap-2 mb-5 text-sm rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 px-4 py-3">
+              <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <span>
+                No assessment components (CA, Exam and so on) are set up for this level, so scores can't be saved yet.
+                Ask your school admin to set them up under Exams &amp; Results settings.
+              </span>
             </div>
           )}
 
@@ -1948,7 +2099,7 @@ const ResultRecordingForm = ({
                         <option value="">Select Exam Session</option>
                         {examSessions.map(session => (
                           <option key={session.id} value={session.id}>
-                            {session.academic_session?.name} - {session.term}
+                            {session.academic_session?.name} - {(session as any).term_name || session.name}{(session as any).exam_type_name ? ` (${(session as any).exam_type_name})` : ''}
                           </option>
                         ))}
                       </select>
@@ -2137,9 +2288,11 @@ const ResultRecordingForm = ({
                           value={assessmentScores.remarks || ''}
                           onChange={(e) => updateAssessmentScore('remarks', e.target.value)}
                           rows={3}
+                          maxLength={200}
                           className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
-                          placeholder="Enter remarks..."
+                          placeholder="Optional. Leave empty to use the grading scale's remark."
                         />
+                        <div className="mt-2">{renderRemarkNote()}</div>
                       </div>
 
                       {renderClassStatistics(classStatistics)}
@@ -2153,7 +2306,7 @@ const ResultRecordingForm = ({
                         >
                           {allScoresViaComponents ? 'Close' : 'Cancel'}
                         </button>
-                        {!allScoresViaComponents && (
+                        {(
                           <button
                             type="submit"
                             disabled={saving}
@@ -2164,7 +2317,7 @@ const ResultRecordingForm = ({
                             ) : (
                               <Save className="w-4 h-4 mr-2" />
                             )}
-                            {editResult ? 'Update Result' : 'Record Result'}
+                            {allScoresViaComponents ? 'Save Remark' : editResult ? 'Update Result' : 'Record Result'}
                           </button>
                         )}
                       </div>
@@ -2234,7 +2387,7 @@ const ResultRecordingForm = ({
                         <option value="">Select Exam Session</option>
                         {examSessions.map(session => (
                           <option key={session.id} value={session.id}>
-                            {session.academic_session?.name} - {session.term}
+                            {session.academic_session?.name} - {(session as any).term_name || session.name}{(session as any).exam_type_name ? ` (${(session as any).exam_type_name})` : ''}
                           </option>
                         ))}
                       </select>
@@ -2266,6 +2419,7 @@ const ResultRecordingForm = ({
                         <GraduationCap className="w-5 h-5 mr-2" />
                         Enter Scores ({assessmentComponents.length} component{assessmentComponents.length !== 1 ? 's' : ''})
                       </h4>
+                      <div className="mb-3">{renderRemarkNote()}</div>
                       <div className="overflow-x-auto">
                         <table className="min-w-full">
                           <thead>
@@ -2281,6 +2435,7 @@ const ResultRecordingForm = ({
                               ))}
                               <th className="text-left py-2 px-3 text-sm font-medium text-gray-700 dark:text-gray-300">Total</th>
                               <th className="text-left py-2 px-3 text-sm font-medium text-gray-700 dark:text-gray-300">Grade</th>
+                              <th className="text-left py-2 px-3 text-sm font-medium text-gray-700 dark:text-gray-300 min-w-[180px]">Remark</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -2316,6 +2471,17 @@ const ResultRecordingForm = ({
                                       </span>
                                     )}
                                   </td>
+                                  <td className="py-2 px-3">
+                                    <input
+                                      type="text"
+                                      maxLength={200}
+                                      value={result.remarks || ''}
+                                      onChange={e => updateBulkRemark(index, e.target.value)}
+                                      aria-label={`Remark for ${result.student_name}`}
+                                      className="w-44 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white text-sm"
+                                      placeholder={total > 0 && getAutomatedRemark(total) ? `Auto: ${getAutomatedRemark(total)}` : 'Optional remark'}
+                                    />
+                                  </td>
                                 </tr>
                               );
                             })}
@@ -2338,8 +2504,9 @@ const ResultRecordingForm = ({
                         </span>
                       </div>
                       <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                        No assessment components are configured for this level. Enter a total mark and the maximum obtainable for each student.
+                        Enter a total mark and the maximum obtainable for each student.
                       </p>
+                      <div className="mb-3">{renderRemarkNote()}</div>
                       <div className="overflow-x-auto">
                         <table className="min-w-full">
                           <thead>
@@ -2408,8 +2575,10 @@ const ResultRecordingForm = ({
                                         ...prev,
                                         [String(s.id)]: { ...prev[String(s.id)] || { markObtained: '', maxMarks: '100' }, remark: e.target.value },
                                       }))}
-                                      className="w-36 px-2 py-1 border border-gray-300 dark:border-gray-500 rounded focus:ring-2 focus:ring-blue-500 dark:bg-gray-600 dark:text-white text-sm"
-                                      placeholder="Optional remark"
+                                      maxLength={200}
+                                      aria-label={`Remark for ${s.full_name}`}
+                                      className="w-44 px-2 py-1 border border-gray-300 dark:border-gray-500 rounded focus:ring-2 focus:ring-blue-500 dark:bg-gray-600 dark:text-white text-sm"
+                                      placeholder={grade && getAutomatedRemark(pct) ? `Auto: ${getAutomatedRemark(pct)}` : 'Optional remark'}
                                     />
                                   </td>
                                 </tr>

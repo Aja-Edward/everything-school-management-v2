@@ -368,6 +368,43 @@ def _auto_remark(grade: str, score, grading_system_id=None) -> str:
     return ''
 
 
+def _scale_texts(grading_system_id) -> set:
+    """Every remark and description the grading system can write itself."""
+    if not grading_system_id:
+        return set()
+    texts = set()
+    for remark, description in Grade.objects.filter(
+            grading_system_id=grading_system_id).values_list("remark", "description"):
+        for t in (remark, description):
+            if t and t.strip():
+                texts.add(t.strip())
+    return texts
+
+
+def _resolve_subject_remark(sent, existing, grade, score, grading_system_id,
+                            scale_texts=None):
+    """
+    The subject remark to store after a score save.
+
+    ``sent`` is None when the caller sent no remark at all (Record by
+    Component): a remark a teacher wrote is then kept. Blank, or one of the
+    grading scale's own texts, means "work it out from the grade", so an
+    automatic remark follows the grade when scores change. Anything else is
+    the teacher's own remark and is kept as typed.
+    """
+    if scale_texts is None:
+        scale_texts = _scale_texts(grading_system_id)
+    if sent is None:
+        current = (existing or "").strip()
+        if current and current not in scale_texts:
+            return existing
+        sent = ""
+    typed = str(sent).strip()
+    if typed and typed not in scale_texts:
+        return typed
+    return _auto_remark(grade, score, grading_system_id)
+
+
 def _term_report_average(term_report):
     """
     Normalised average score for any term report type.
@@ -1521,6 +1558,14 @@ class BaseResultViewSetMixin:
         serializer.is_valid(raise_exception=True)
         try:
             updated = serializer.save(result_instance=result)
+            # The grade may have changed: an automatic remark follows it,
+            # a teacher's own remark stays.
+            remark = _resolve_subject_remark(
+                None, updated.teacher_remark, getattr(updated, "grade", ""),
+                getattr(updated, "total_score", None), updated.grading_system_id)
+            if remark != updated.teacher_remark:
+                updated.teacher_remark = remark
+                updated.save(update_fields=["teacher_remark"])
             return Response(
                 self.get_serializer_class()(
                     updated, context={"request": request}).data
@@ -1600,7 +1645,8 @@ class BaseResultViewSetMixin:
                 errors.append({"index": i, "errors": score_errors})
                 continue
 
-            teacher_remark = item.get("teacher_remark", "")
+            # None = no remark sent (keep a teacher's own); "" = work it out.
+            teacher_remark = item.get("teacher_remark")
             grading_system_id = item.get("grading_system")
             validated.append((student_id, subject_id, exam_session_id,
                              scores_data, teacher_remark, grading_system_id))
@@ -1654,6 +1700,7 @@ class BaseResultViewSetMixin:
             with transaction.atomic():
                 count = 0
                 saved_results = []  # collect to ensure term reports exist after the loop
+                scale_cache = {}  # grading system id -> its own remark texts
                 for student_id, subject_id, exam_session_id, scores_data, teacher_remark, grading_system_id in validated:
                     lookup = {
                         "tenant": tenant,
@@ -1692,10 +1739,12 @@ class BaseResultViewSetMixin:
 
                     result.calculate_scores()
                     result.determine_grade()
-                    # Use provided remark or auto-generate from grade
-                    result.teacher_remark = teacher_remark or _auto_remark(
-                        result.grade, result.total_score, result.grading_system_id
-                    )
+                    gs_id = result.grading_system_id
+                    if gs_id not in scale_cache:
+                        scale_cache[gs_id] = _scale_texts(gs_id)
+                    result.teacher_remark = _resolve_subject_remark(
+                        teacher_remark, result.teacher_remark, result.grade,
+                        result.total_score, gs_id, scale_cache[gs_id])
                     result.save(
                         update_fields=[*result.SCORE_FIELDS, "teacher_remark"])
 
