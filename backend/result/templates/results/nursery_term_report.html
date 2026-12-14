@@ -16,18 +16,6 @@
             margin: 8mm;
         }
 
-        @media print {
-            body {
-                margin: 0;
-                padding: 0;
-            }
-            .container {
-                box-shadow: none;
-                margin: 0;
-                padding: 12mm;
-            }
-        }
-
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #2c3e50;
@@ -433,9 +421,10 @@
             margin-bottom: 4px;
         }
 
+        /* Same cap as the Standard report, so a large upload can't push the page. */
         .signature-image {
-            max-width: 240px;
-            max-height: 90px;
+            max-width: 190px;
+            max-height: 60px;
             display: block;
             margin: 4px 0;
             border-bottom: 1px solid #bdc3c7;
@@ -501,6 +490,29 @@
         .dev-box .trait-grid td:last-child {
             text-align: center !important;
         }
+
+        /* Last, so it wins over the screen rules above (it used to come
+           first and never applied: a grey strip and a 10px gap sat at the
+           top of every PDF). */
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+                background: #ffffff;
+            }
+            /* The page already has an 8mm margin; 12mm more here left a
+               20mm border and pushed the report onto a second page. */
+            .container {
+                max-width: none;
+                box-shadow: none;
+                margin: 0;
+                padding: 4mm;
+            }
+            .report-banner {
+                margin-left: -4mm;
+                margin-right: -4mm;
+            }
+        }
     </style>
 </head>
 
@@ -540,7 +552,7 @@
             </div>
 
             <div class="report-banner">Nursery School Termly Report Card</div>
-            <div class="session-info">{{ term.name }} Term, {{ term.session }} Academic Session</div>
+            <div class="session-info">{{ term.name }}{% if "Term" not in term.name %} Term{% endif %}, {{ term.session }} Academic Session</div>
 
             <!-- Student Info -->
             <div class="student-grid">

@@ -9,9 +9,9 @@ wider gaps between blocks until it reaches the bottom of the page. If it runs
 onto a second page, it is drawn tighter instead.
 
 The spacing is one number, `airiness`: 0 is about the templates' own
-spacing, 1 is generous, negative is tighter than the templates. Other
-reports (the developmental Nursery report, session reports) are drawn as
-they are.
+spacing, 1 is generous, negative is tighter than the templates. The
+developmental Nursery report keeps its own design and is fitted the same
+way through its own blocks. Session reports are drawn as they are.
 """
 import logging
 
@@ -21,6 +21,8 @@ logger = logging.getLogger(__name__)
 
 # Only the compact term reports have these blocks.
 COMPACT_MARKER = 'class="traits-row'
+# The developmental Nursery report (nursery_term_report.html).
+DEVELOPMENTAL_MARKER = 'class="dev-box'
 
 # Leave this much (CSS px) clear above the page's bottom margin.
 BOTTOM_SLACK = 6
@@ -66,8 +68,70 @@ def spacing_css(airiness):
 """
 
 
-def _with_spacing(html, airiness):
-    css = spacing_css(airiness)
+def developmental_spacing_css(airiness):
+    """
+    The same idea for the developmental Nursery report; 0 is its own spacing.
+    Gaps stop shrinking at -1; from -1 to -2 the text gets a little smaller
+    instead, for a long report with long teacher comments.
+    """
+    a = max(airiness, -1)
+    small = min(max(-airiness - 1, 0), 1)
+
+    def px(base, up, down=None):
+        return f"{_scale(a, base, up, down):.2f}px"
+
+    def font(base, smallest):
+        return f"{base - (base - smallest) * small:.2f}px"
+
+    return f"""
+<style id="fit-to-page">
+table {{ font-size: {font(8, 7)}; }}
+th {{ font-size: {font(7.5, 6.6)}; }}
+.dev-box table, .hw-box table {{ font-size: {font(7.5, 6.6)}; }}
+.trait-grid th, .trait-grid td {{ font-size: {font(8, 6.8)}; }}
+.summary-row {{ font-size: {font(8, 7)}; }}
+.remark-text {{ font-size: {font(7.5, 6.8)}; line-height: {1.5 - 0.15 * small:.2f}; }}
+table {{ margin-bottom: {px(10, 6, 7)}; }}
+th {{ padding-top: {px(5, 3, 3.5)}; padding-bottom: {px(5, 3, 3.5)}; }}
+td {{ padding-top: {px(5, 4, 3.5)}; padding-bottom: {px(5, 4, 3.5)}; }}
+.dev-box td {{ padding-top: {px(4, 3, 3)}; padding-bottom: {px(4, 3, 3)}; }}
+.trait-grid th, .trait-grid td {{ padding-top: {px(3, 3, 2.2)}; padding-bottom: {px(3, 3, 2.2)}; }}
+.hw-box th {{ padding-top: {px(3, 2, 2)}; padding-bottom: {px(3, 2, 2)}; }}
+.hw-box td {{ padding-top: {px(4, 3, 3)}; padding-bottom: {px(4, 3, 3)}; }}
+.header {{ margin-bottom: {px(12, 4, 8)}; padding-bottom: {px(10, 2, 6)}; }}
+.report-banner {{ margin-top: {px(8, 4, 5)}; margin-bottom: {px(12, 4, 3)}; }}
+.session-info {{ margin-bottom: {px(10, 4, 6)}; }}
+.student-grid {{ margin-bottom: {px(10, 4, 6)}; row-gap: {px(6, 2, 3)}; }}
+.section-header {{ margin-top: {px(10, 6, 6)}; margin-bottom: {px(6, 4, 4)}; }}
+.two-col {{ margin-bottom: {px(10, 6, 6)}; }}
+.summary-row {{ padding-top: {px(3, 2, 2)}; padding-bottom: {px(3, 2, 2)}; }}
+.attendance-box {{ margin-bottom: {px(10, 6, 6)}; padding-top: {px(6, 3, 3)}; padding-bottom: {px(6, 3, 3)}; }}
+.hw-box {{ margin-bottom: {px(10, 6, 6)}; }}
+.remarks-section {{ margin-top: {px(12, 6, 8)}; }}
+.remark-text {{ min-height: {px(45, 20, 25)}; }}
+.footer {{ margin-top: {px(10, 6, 6)}; }}
+</style>
+"""
+
+
+# How far each kind of report may be tightened when it runs onto a second page.
+TIGHTEN_STEPS = {
+    spacing_css: (-0.5, -1.0),
+    developmental_spacing_css: (-0.5, -1.0, -1.5, -2.0),
+}
+
+
+def _spacing_for(html):
+    """The spacing rules for this kind of report, or None if it isn't fitted."""
+    if COMPACT_MARKER in html:
+        return spacing_css
+    if DEVELOPMENTAL_MARKER in html:
+        return developmental_spacing_css
+    return None
+
+
+def _with_spacing(html, airiness, spacing=spacing_css):
+    css = spacing(airiness)
     if "</head>" in html:
         return html.replace("</head>", css + "</head>", 1)
     return css + html
@@ -107,23 +171,35 @@ def _measure(document):
 def fit(html, base_url=None):
     """The report laid out (a WeasyPrint Document), filling one page where it can."""
     natural = HTML(string=html, base_url=base_url).render()
-    if COMPACT_MARKER not in html:
+    spacing = _spacing_for(html)
+    if spacing is None:
         return natural
 
     try:
         def draw(airiness):
-            doc = HTML(string=_with_spacing(html, airiness), base_url=base_url).render()
+            doc = HTML(string=_with_spacing(html, airiness, spacing), base_url=base_url).render()
             return (doc,) + _measure(doc)
 
         pages, spare = _measure(natural)
 
         if pages > 1:
             # Too long: tighten until it fits, else leave it as it was.
-            for airiness in (-0.5, -1.0):
-                doc, pages, _ = draw(airiness)
+            for airiness in TIGHTEN_STEPS[spacing]:
+                doc, pages, tight_spare = draw(airiness)
                 if pages == 1:
-                    return doc
-            return natural
+                    break
+            else:
+                return natural
+            # Tighten only as much as it needs: the step that fits usually
+            # leaves a gap at the bottom, so ease back toward the template's
+            # own spacing by what that gap is worth.
+            per_step = (tight_spare - spare) / -airiness
+            if tight_spare > MIN_SPARE and per_step > 0:
+                eased = min(airiness + (tight_spare - BOTTOM_SLACK) / per_step, 0)
+                eased_doc, eased_pages, eased_spare = draw(eased)
+                if eased_pages == 1 and eased_spare >= 0:
+                    return eased_doc
+            return doc
 
         if spare < MIN_SPARE:
             return natural
