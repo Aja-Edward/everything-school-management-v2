@@ -435,11 +435,11 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
 
       {/* Summary Stats */}
       {studentsData && (
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4 sm:p-6">
+        <div className=" bg-gray-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-xl p-4 sm:p-6">
           <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-3 sm:mb-4">
             {studentsData.exam_session.name} - Summary
             {selectedEducationLevelFilter !== 'ALL' && (
-              <span className="ml-2 text-sm font-normal text-blue-600 dark:text-blue-400">
+              <span className="ml-2 text-sm font-normal text-primary-600 dark:text-primary-400">
                 ({selectedEducationLevelFilter.replace('_', ' ')})
               </span>
             )}
@@ -447,7 +447,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             <div className="bg-white dark:bg-slate-800 rounded-lg p-3 sm:p-4 shadow-sm">
               <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">Total Students</div>
-              <div className="text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400">
+              <div className="text-xl sm:text-2xl font-bold text-primary-600 dark:text-primary-400">
                 {filteredSummary.total_students}
               </div>
             </div>
@@ -474,7 +474,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
             onClick={() => setActiveView('signature')}
             className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-medium text-sm sm:text-base transition-all ${
               activeView === 'signature'
-                ? 'bg-blue-600 text-white shadow-md'
+                ? 'bg-primary-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
@@ -486,7 +486,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
             onClick={() => setActiveView('remarks')}
             className={`flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl font-medium text-sm sm:text-base transition-all ${
               activeView === 'remarks'
-                ? 'bg-blue-600 text-white shadow-md'
+                ? 'bg-primary-600 text-white shadow-md'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700'
             }`}
           >
@@ -510,7 +510,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                   onClick={() => setSignatureMode('existing')}
                   className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
                     signatureMode === 'existing'
-                      ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-400 shadow-sm'
+                      ? 'bg-white dark:bg-slate-600 text-primary-600 dark:text-primary-400 shadow-sm'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
                   }`}
                 >
@@ -520,7 +520,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                   onClick={() => setSignatureMode('new')}
                   className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
                     signatureMode === 'new'
-                      ? 'bg-white dark:bg-slate-600 text-blue-600 dark:text-blue-400 shadow-sm'
+                      ? 'bg-white dark:bg-slate-600 text-primary-600 dark:text-primary-400 shadow-sm'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'
                   }`}
                 >
@@ -561,7 +561,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                     <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
                       Upload New Signature
                     </label>
-                    <div className="border-2 border-dashed border-blue-300 dark:border-blue-600 rounded-xl p-4 sm:p-6 text-center hover:border-blue-500 transition-colors bg-blue-50 dark:bg-blue-900/20">
+                    <div className="border-2 border-dashed border-primary-300 dark:border-primary-600 rounded-xl p-4 sm:p-6 text-center hover:border-primary-500 transition-colors bg-primary-50 dark:bg-primary-900/20">
                       <input
                         type="file"
                         accept="image/png,image/jpeg,image/jpg"
@@ -570,7 +570,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                         id="signature-upload"
                       />
                       <label htmlFor="signature-upload" className="cursor-pointer">
-                        <Upload className="w-10 h-10 sm:w-12 sm:h-12 text-blue-600 dark:text-blue-400 mx-auto mb-2 sm:mb-3" />
+                        <Upload className="w-10 h-10 sm:w-12 sm:h-12 text-primary-600 dark:text-primary-400 mx-auto mb-2 sm:mb-3" />
                         <p className="text-slate-700 dark:text-slate-300 font-medium mb-1 text-sm sm:text-base">
                           Click to select signature image
                         </p>
@@ -594,7 +594,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                     <button
                       onClick={handleSignatureSubmit}
                       disabled={isLoading}
-                      className="w-full flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all font-medium text-sm sm:text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-all font-medium text-sm sm:text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Save className="w-4 h-4 sm:w-5 sm:h-5" />
                       {isLoading ? 'Uploading...' : 'Save & Use This Signature'}
@@ -603,9 +603,9 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                 </>
               )}
 
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-3 sm:p-4">
-                <h3 className="font-semibold text-blue-900 dark:text-blue-200 mb-2 text-sm sm:text-base">Guidelines:</h3>
-                <ul className="space-y-1 text-xs sm:text-sm text-blue-800 dark:text-blue-300">
+              <div className="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-xl p-3 sm:p-4">
+                <h3 className="font-semibold text-primary-900 dark:text-primary-200 mb-2 text-sm sm:text-base">Guidelines:</h3>
+                <ul className="space-y-1 text-xs sm:text-sm text-primary-800 dark:text-primary-300">
                   <li>• Sign on white paper with black or blue ink</li>
                   <li>• Take a clear photo or scan</li>
                   <li>• Ensure signature is centered and visible</li>
@@ -623,7 +623,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Apply Signature to Reports</h2>
                 <button
                   onClick={() => setShowBulkSignatureModal(true)}
-                  className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all text-sm font-medium"
+                  className="flex items-center justify-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-all text-sm font-medium"
                 >
                   <CheckCircle className="w-4 h-4" />
                   Bulk Apply
@@ -651,7 +651,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                 placeholder="Search by name or admission number..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 sm:pl-10 pr-4 py-2 text-sm sm:text-base border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                className="w-full pl-9 sm:pl-10 pr-4 py-2 text-sm sm:text-base border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-slate-700 dark:text-white"
               />
             </div>
 
@@ -664,7 +664,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                     onClick={() => setSelectedEducationLevelFilter('ALL')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                       selectedEducationLevelFilter === 'ALL'
-                        ? 'bg-blue-600 text-white shadow-sm'
+                        ? 'bg-primary-600 text-white shadow-sm'
                         : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
                     }`}
                   >
@@ -676,7 +676,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                       onClick={() => setSelectedEducationLevelFilter(level)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                         selectedEducationLevelFilter === level
-                          ? 'bg-blue-600 text-white shadow-sm'
+                          ? 'bg-primary-600 text-white shadow-sm'
                           : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
                       }`}
                     >
@@ -694,7 +694,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
               <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                 Enrolled Students ({filteredStudents.length})
                 {selectedEducationLevelFilter !== 'ALL' && (
-                  <span className="text-sm font-normal text-blue-600 dark:text-blue-400 ml-2">
+                  <span className="text-sm font-normal text-primary-600 dark:text-primary-400 ml-2">
                     - {selectedEducationLevelFilter.replace('_', ' ')}
                   </span>
                 )}
@@ -715,7 +715,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                   <div
                     key={student.id}
                     className={`p-3 sm:p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors ${
-                      selectedStudent?.id === student.id ? 'bg-blue-50 dark:bg-blue-900/20' : ''
+                      selectedStudent?.id === student.id ? 'bg-primary-50 dark:bg-primary-900/20' : ''
                     }`}
                     onClick={() => {
                       setSelectedStudent(student);
@@ -724,7 +724,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xs sm:text-sm flex-shrink-0">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary-600 rounded-lg flex items-center justify-center text-white font-bold text-xs sm:text-sm flex-shrink-0">
                           {student.full_name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -738,14 +738,14 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                       </div>
                       <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
                         {student.average_score !== null && (
-                          <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-lg text-xs font-medium">
+                          <span className="px-2 py-1 bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 rounded-lg text-xs font-medium">
                             {student.average_score.toFixed(1)}%
                           </span>
                         )}
                         {student.remark_status === 'completed' && (
                           <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-600 flex-shrink-0" />
                         )}
-                        <button className="text-blue-600 dark:text-blue-400 hover:text-blue-700 p-1">
+                        <button className="text-primary-600 dark:text-primary-400 hover:text-primary-700 p-1">
                           <Eye className="w-4 h-4 sm:w-5 sm:h-5" />
                         </button>
                       </div>
@@ -792,7 +792,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                               <button
                                 key={`${remarkKey}-${performanceKey}-${idx}`}
                                 onClick={() => insertTemplate(template)}
-                                className="px-2 sm:px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-xs sm:text-sm hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors capitalize text-left"
+                                className="px-2 sm:px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-xs sm:text-sm hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors capitalize text-left"
                               >
                                 {performanceKey.replace(/_/g, " ")}
                               </button>
@@ -803,7 +803,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                   </div>
                 )}
 
-                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 sm:p-4">
+                <div className="bg-primary-50 dark:bg-primary-900/20 rounded-lg p-3 sm:p-4">
                   <div className="grid grid-cols-2 gap-3 text-xs sm:text-sm">
                     <div>
                       <span className="text-slate-600 dark:text-slate-400">Class:</span>
@@ -831,7 +831,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                     onChange={(e) => setRemarkText(e.target.value)}
                     rows={6}
                     placeholder="Enter your remark for this student... (minimum 50 characters)"
-                    className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 sm:px-4 py-2 sm:py-3 text-sm sm:text-base border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-slate-700 dark:text-white"
                   />
                   {remarkText.length > 0 && remarkText.length < 50 && (
                     <p className="text-xs sm:text-sm text-amber-600 dark:text-amber-400 mt-1">
@@ -848,7 +848,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                 <button
                   onClick={handleRemarkSubmit}
                   disabled={isLoading || remarkText.length < 50 || remarkText.length > 500}
-                  className="w-full flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all font-medium text-sm sm:text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-all font-medium text-sm sm:text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Save className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span>{isLoading ? 'Saving...' : 'Save Remark'}</span>
@@ -895,7 +895,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
               <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mb-4">
                 <button
                   onClick={selectAllReports}
-                  className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all text-xs sm:text-sm font-medium"
+                  className="flex-1 px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-all text-xs sm:text-sm font-medium"
                 >
                   Select All ({filteredStudents.filter(s => s.term_report_id).length})
                 </button>
@@ -916,7 +916,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                         key={student.id}
                         className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${
                           selectedReportsForSignature.includes(String(student.term_report_id!))
-                            ? 'bg-blue-100 dark:bg-blue-900/30'
+                            ? 'bg-primary-100 dark:bg-primary-900/30'
                             : 'bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600'
                         }`}
                       >
@@ -924,7 +924,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                           type="checkbox"
                           checked={selectedReportsForSignature.includes(String(student.term_report_id!))}
                           onChange={() => toggleReportSelection(String(student.term_report_id!))}
-                          className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 rounded"
+                          className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 rounded"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="font-semibold text-slate-900 dark:text-white text-sm sm:text-base truncate">
@@ -946,7 +946,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
                 <button
                   onClick={handleApplySignatureToSelected}
                   disabled={isLoading || selectedReportsForSignature.length === 0}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all font-medium text-sm sm:text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-all font-medium text-sm sm:text-base shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Upload className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span>

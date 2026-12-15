@@ -47,7 +47,7 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
     textSecondary: isDarkMode ? 'text-gray-300' : 'text-gray-600',
     textTertiary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
-    iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
+    iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
     iconSecondary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
   };
 
@@ -67,7 +67,7 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
   // Get status color
   const getStatusColor = (status: string) => {
     const colors = {
-      scheduled: 'text-blue-600 bg-blue-100',
+      scheduled: 'text-primary-600 bg-primary-100',
       in_progress: 'text-orange-600 bg-orange-100',
       completed: 'text-green-600 bg-green-100',
       cancelled: 'text-red-600 bg-red-100',
@@ -79,7 +79,7 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
   // Get lesson type color
   const getTypeColor = (type: string) => {
     const colors = {
-      lecture: 'text-blue-600 bg-blue-100',
+      lecture: 'text-primary-600 bg-primary-100',
       practical: 'text-green-600 bg-green-100',
       assessment: 'text-purple-600 bg-purple-100',
       discussion: 'text-orange-600 bg-orange-100',
@@ -94,10 +94,10 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className={`${themeClasses.bgCard} rounded-2xl p-6 shadow-lg border ${themeClasses.border} hover:shadow-xl transition-all duration-300`}>
           <div className="flex items-center justify-between mb-4">
-            <div className="p-3 bg-blue-100 rounded-full">
-              <BookOpen size={24} className="text-blue-600" />
+            <div className="p-3 bg-primary-100 rounded-full">
+              <BookOpen size={24} className="text-primary-600" />
             </div>
-            <span className="text-2xl font-bold text-blue-600">{safeStats.total_lessons}</span>
+            <span className="text-2xl font-bold text-primary-600">{safeStats.total_lessons}</span>
           </div>
           <h3 className="font-semibold mb-1">Total Lessons</h3>
           <p className={`text-sm ${themeClasses.textSecondary}`}>All time lessons</p>
@@ -149,11 +149,11 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
             <div>
               <div className="flex justify-between mb-2">
                 <span className="font-medium">Completion Rate</span>
-                <span className="font-bold text-blue-600">{completionRate}%</span>
+                <span className="font-bold text-primary-600">{completionRate}%</span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3">
                 <div
-                  className="bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full transition-all duration-500"
+                  className=" bg-primary-500 h-3 rounded-full transition-all duration-500"
                   style={{ width: `${completionRate}%` }}
                 ></div>
               </div>
@@ -166,7 +166,7 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3">
                 <div
-                  className="bg-gradient-to-r from-green-500 to-emerald-600 h-3 rounded-full transition-all duration-500"
+                  className=" bg-green-500 h-3 rounded-full transition-all duration-500"
                   style={{ width: `${Math.min(averageAttendance * 10, 100)}%` }}
                 ></div>
               </div>
@@ -179,7 +179,7 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
               </div>
               <div className="w-full bg-gray-200 rounded-full h-3">
                 <div
-                  className="bg-gradient-to-r from-orange-500 to-yellow-600 h-3 rounded-full transition-all duration-500"
+                  className=" bg-orange-500 h-3 rounded-full transition-all duration-500"
                   style={{ width: `${averageParticipation}%` }}
                 ></div>
               </div>
@@ -273,7 +273,7 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
                   <div className={`p-2 rounded-full ${getStatusColor(lesson.status).split(' ')[1]}`}>
                     {lesson.status === 'completed' && <CheckCircle size={16} className="text-green-600" />}
                     {lesson.status === 'in_progress' && <Activity size={16} className="text-orange-600" />}
-                    {lesson.status === 'scheduled' && <Clock size={16} className="text-blue-600" />}
+                    {lesson.status === 'scheduled' && <Clock size={16} className="text-primary-600" />}
                     {lesson.status === 'cancelled' && <AlertTriangle size={16} className="text-red-600" />}
                   </div>
                   <div className="flex-1">
@@ -300,16 +300,16 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
       {/* Achievement Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className={`${themeClasses.bgCard} rounded-2xl p-6 shadow-lg border ${themeClasses.border} text-center hover:shadow-xl transition-all duration-300`}>
-          <div className="p-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-full w-fit mx-auto mb-4">
-            <Trophy size={24} className="text-blue-600" />
+          <div className="bg-gray-50 p-3 rounded-full w-fit mx-auto mb-4">
+            <Trophy size={24} className="text-primary-600" />
           </div>
           <h3 className="font-semibold mb-2">Success Rate</h3>
-          <p className="text-2xl font-bold text-blue-600 mb-1">{completionRate}%</p>
+          <p className="text-2xl font-bold text-primary-600 mb-1">{completionRate}%</p>
           <p className={`text-sm ${themeClasses.textSecondary}`}>Lesson completion</p>
         </div>
 
         <div className={`${themeClasses.bgCard} rounded-2xl p-6 shadow-lg border ${themeClasses.border} text-center hover:shadow-xl transition-all duration-300`}>
-          <div className="p-3 bg-gradient-to-br from-green-50 to-green-100 rounded-full w-fit mx-auto mb-4">
+          <div className="bg-green-50 p-3 rounded-full w-fit mx-auto mb-4">
             <Heart size={24} className="text-green-600" />
           </div>
           <h3 className="font-semibold mb-2">Engagement</h3>
@@ -318,7 +318,7 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
         </div>
 
         <div className={`${themeClasses.bgCard} rounded-2xl p-6 shadow-lg border ${themeClasses.border} text-center hover:shadow-xl transition-all duration-300`}>
-          <div className="p-3 bg-gradient-to-br from-purple-50 to-purple-100 rounded-full w-fit mx-auto mb-4">
+          <div className="bg-gray-50 p-3 rounded-full w-fit mx-auto mb-4">
             <Sparkles size={24} className="text-purple-600" />
           </div>
           <h3 className="font-semibold mb-2">Attendance</h3>
@@ -327,7 +327,7 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
         </div>
 
         <div className={`${themeClasses.bgCard} rounded-2xl p-6 shadow-lg border ${themeClasses.border} text-center hover:shadow-xl transition-all duration-300`}>
-          <div className="p-3 bg-gradient-to-br from-orange-50 to-orange-100 rounded-full w-fit mx-auto mb-4">
+          <div className="bg-orange-50 p-3 rounded-full w-fit mx-auto mb-4">
             <GraduationCap size={24} className="text-orange-600" />
           </div>
           <h3 className="font-semibold mb-2">Efficiency</h3>
@@ -345,7 +345,7 @@ const LessonStatistics: React.FC<LessonStatisticsProps> = ({ statistics, lessons
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           <div className="text-center">
-            <div className="text-3xl font-bold text-blue-600 mb-1">{safeStats.upcoming_lessons}</div>
+            <div className="text-3xl font-bold text-primary-600 mb-1">{safeStats.upcoming_lessons}</div>
             <div className={`text-sm ${themeClasses.textSecondary}`}>Upcoming</div>
           </div>
           <div className="text-center">

@@ -306,7 +306,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
       pending_approval: { color: 'bg-yellow-100 text-yellow-800', icon: Clock3, text: 'Pending Approval' },
       rejected: { color: 'bg-red-100 text-red-800', icon: XCircle, text: 'Rejected' },
       approved: { color: 'bg-emerald-100 text-emerald-800', icon: CheckCircle, text: 'Approved' },
-      scheduled: { color: 'bg-blue-100 text-blue-800', icon: Clock, text: 'Scheduled' },
+      scheduled: { color: 'bg-primary-100 text-primary-800', icon: Clock, text: 'Scheduled' },
       in_progress: { color: 'bg-yellow-100 text-yellow-800', icon: AlertCircle, text: 'In Progress' },
       completed: { color: 'bg-green-100 text-green-800', icon: CheckCircle, text: 'Completed' },
       cancelled: { color: 'bg-red-100 text-red-800', icon: X, text: 'Cancelled' },
@@ -332,7 +332,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-slate-200 dark:border-slate-700">
           <div className="flex items-center space-x-3">
-            <BookOpen className="w-6 h-6 text-blue-600" />
+            <BookOpen className="w-6 h-6 text-primary-600" />
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
               {editingTest ? 'Edit Test' : 'Create New Test'}
             </h2>
@@ -352,7 +352,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
             onClick={() => setActiveTab('basic')}
             className={`px-6 py-3 text-sm font-medium ${
               activeTab === 'basic'
-                ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400'
+                ? 'border-b-2 border-primary-500 text-primary-600 dark:text-primary-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
@@ -362,7 +362,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
             onClick={() => setActiveTab('questions')}
             className={`px-6 py-3 text-sm font-medium ${
               activeTab === 'questions'
-                ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400'
+                ? 'border-b-2 border-primary-500 text-primary-600 dark:text-primary-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
@@ -384,7 +384,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                     type="text"
                     value={formData.title}
                     onChange={(e) => handleInputChange('title', e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     placeholder="Enter test title"
                   />
                 </div>
@@ -396,7 +396,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                   <select
                     value={formData.exam_type}
                     onChange={(e) => handleInputChange('exam_type', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   >
                     <option value={0}>Select Test Type</option>
                     {examTypes.map((t: any) => (
@@ -412,7 +412,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                   <select
                     value={formData.subject}
                     onChange={(e) => handleInputChange('subject', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   >
                     <option value={0}>Select Subject</option>
                     {teacherAssignments.map((assignment: any) => (
@@ -430,7 +430,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                   <select
                     value={formData.grade_level}
                     onChange={(e) => handleInputChange('grade_level', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   >
                     <option value={0}>Select Grade Level</option>
                     {teacherAssignments.map((assignment: any) => (
@@ -448,7 +448,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                   <select
                     value={formData.difficulty_level}
                     onChange={(e) => handleInputChange('difficulty_level', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   >
                     <option value={0}>Select Difficulty</option>
                     {difficultyLevels.map((d: any) => (
@@ -465,7 +465,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                     type="number"
                     value={formData.duration_minutes}
                     onChange={(e) => handleInputChange('duration_minutes', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     min="15"
                     max="120"
                   />
@@ -481,7 +481,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                   <textarea
                     value={formData.instructions}
                     onChange={(e) => handleInputChange('instructions', e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     rows={3}
                     placeholder="Instructions for students"
                   />
@@ -495,7 +495,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                     type="number"
                     value={formData.pass_marks}
                     onChange={(e) => handleInputChange('pass_marks', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     min="1"
                     max={formData.total_marks}
                   />
@@ -527,7 +527,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                     </h3>
                     <button
                       onClick={addObjectiveQuestion}
-                      className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      className="flex items-center space-x-2 px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Add Question</span>
@@ -554,7 +554,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                             <MathTextInput
                               value={question.question}
                               onChange={(value) => updateObjectiveQuestion(index, 'question', value)}
-                              className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                              className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                               placeholder="Enter question"
                             />
                             <SoundClipField value={question.audio} onChange={(audio) => replaceObjectiveQuestion(index, { ...question, audio })} />
@@ -566,7 +566,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                                 <MathTextInput
                                   value={question[`option${letter}`] ?? ''}
                                   onChange={(value) => updateObjectiveQuestion(index, `option${letter}`, value)}
-                                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                                   placeholder={`Option ${letter}`}
                                 />
                               )}
@@ -577,7 +577,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                                 type="number"
                                 value={question.marks}
                                 onChange={(e) => updateObjectiveQuestion(index, 'marks', e.target.value)}
-                                className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                                className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                                 placeholder="Marks"
                                 min="1"
                               />
@@ -624,7 +624,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                             <textarea
                               value={question.question}
                               onChange={(e) => updateTheoryQuestion(index, 'question', e.target.value)}
-                              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                               rows={3}
                               placeholder="Enter question"
                             />
@@ -634,14 +634,14 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                                 type="text"
                                 value={question.expectedPoints}
                                 onChange={(e) => updateTheoryQuestion(index, 'expectedPoints', e.target.value)}
-                                className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                                className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                                 placeholder="Expected points"
                               />
                               <input
                                 type="number"
                                 value={question.marks}
                                 onChange={(e) => updateTheoryQuestion(index, 'marks', parseInt(e.target.value))}
-                                className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                                className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                                 placeholder="Marks"
                                 min="1"
                               />
@@ -649,7 +649,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
                                 type="text"
                                 value={question.wordLimit}
                                 onChange={(e) => updateTheoryQuestion(index, 'wordLimit', e.target.value)}
-                                className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                                className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                                 placeholder="Word limit"
                               />
                             </div>
@@ -703,7 +703,7 @@ const TestCreationForm: React.FC<TestCreationFormProps> = ({
               <button
                 onClick={submitForApproval}
                 disabled={loading}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                className="flex items-center space-x-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
               >
                 <CheckCircle className="w-4 h-4" />
                 <span>{loading ? 'Submitting...' : 'Submit for Approval'}</span>

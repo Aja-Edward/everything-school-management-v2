@@ -330,7 +330,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
         {/* Title row */}
         <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3 border-b border-gray-100">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="flex-shrink-0 flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-600">
+            <div className="flex-shrink-0 flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-primary-600">
               <ClipboardList size={13} className="text-white" />
             </div>
             <div className="min-w-0">
@@ -386,21 +386,21 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
 
             {/* 1. Education Level */}
             <div className="sm:flex-1 sm:min-w-[160px] sm:max-w-[200px]">
-              <label className="block text-[10px] font-bold text-indigo-500 uppercase tracking-wider mb-1">
+              <label className="block text-[10px] font-bold text-primary-500 uppercase tracking-wider mb-1">
                 1. Level
               </label>
               <div className="relative">
                 <select
                   value={selectedLevel}
                   onChange={e => setSelectedLevel(e.target.value)}
-                  className="w-full h-9 sm:h-8 border border-indigo-200 rounded-lg pl-2.5 sm:pl-3 pr-7 text-xs font-medium text-gray-800 bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 appearance-none cursor-pointer"
+                  className="w-full h-9 sm:h-8 border border-primary-200 rounded-lg pl-2.5 sm:pl-3 pr-7 text-xs font-medium text-gray-800 bg-primary-50 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 appearance-none cursor-pointer"
                 >
                   <option value="">Select level…</option>
                   {availableLevels.map(lv => (
                     <option key={lv} value={lv}>{LEVEL_LABELS[lv] ?? lv}</option>
                   ))}
                 </select>
-                <ChevronDown size={11} className="absolute right-2 top-1/2 -translate-y-1/2 text-indigo-400 pointer-events-none" />
+                <ChevronDown size={11} className="absolute right-2 top-1/2 -translate-y-1/2 text-primary-400 pointer-events-none" />
               </div>
             </div>
 
@@ -414,7 +414,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                   value={selectedSubjectId}
                   onChange={e => setSelectedSubjectId(Number(e.target.value))}
                   disabled={!selectedLevel || subjects.length === 0}
-                  className="w-full h-9 sm:h-8 border border-gray-200 rounded-lg pl-2.5 sm:pl-3 pr-7 text-xs font-medium text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 appearance-none cursor-pointer disabled:opacity-40"
+                  className="w-full h-9 sm:h-8 border border-gray-200 rounded-lg pl-2.5 sm:pl-3 pr-7 text-xs font-medium text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 appearance-none cursor-pointer disabled:opacity-40"
                 >
                   <option value={0}>Select subject…</option>
                   {subjects.map(s => (
@@ -431,14 +431,14 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
             <div className="sm:flex-1 sm:min-w-[140px] sm:max-w-[220px]">
               <label className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
                 3. Class
-                {loadingClasses && <span className="ml-1 text-indigo-400">Loading…</span>}
+                {loadingClasses && <span className="ml-1 text-primary-400">Loading…</span>}
               </label>
               <div className="relative">
                 <select
                   value={selectedClassroomId}
                   onChange={e => setSelectedClassroomId(Number(e.target.value))}
                   disabled={!selectedLevel || loadingClasses}
-                  className="w-full h-9 sm:h-8 border border-gray-200 rounded-lg pl-2.5 sm:pl-3 pr-7 text-xs font-medium text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 appearance-none cursor-pointer disabled:opacity-40"
+                  className="w-full h-9 sm:h-8 border border-gray-200 rounded-lg pl-2.5 sm:pl-3 pr-7 text-xs font-medium text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 appearance-none cursor-pointer disabled:opacity-40"
                 >
                   <option value={0}>Select class…</option>
                   {allClassesForLevel.map(c => (
@@ -458,7 +458,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                 <select
                   value={selectedSessionId}
                   onChange={e => setSelectedSessionId(e.target.value)}
-                  className="w-full h-9 sm:h-8 border border-gray-200 rounded-lg pl-2.5 sm:pl-3 pr-7 text-xs font-medium text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 appearance-none cursor-pointer"
+                  className="w-full h-9 sm:h-8 border border-gray-200 rounded-lg pl-2.5 sm:pl-3 pr-7 text-xs font-medium text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-400 appearance-none cursor-pointer"
                 >
                   <option value="">Select session…</option>
                   {examSessions.map(s => (
@@ -474,7 +474,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
           <div className="flex items-center justify-between mt-2.5 sm:mt-2">
             <div className="flex items-center gap-1.5 flex-wrap">
               {selectedSubject && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700 bg-primary-50 border border-primary-100 px-2 py-0.5 rounded-full">
                   {selectedSubject.subject_name}
                 </span>
               )}
@@ -531,7 +531,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
           {/* Loading */}
           {loadingStudents && (
             <div className="flex items-center justify-center h-full gap-3">
-              <div className="w-5 h-5 rounded-full border-2 border-indigo-200 border-t-indigo-600 animate-spin" />
+              <div className="w-5 h-5 rounded-full border-2 border-primary-200 border-t-primary-600 animate-spin" />
               <span className="text-sm text-gray-400">Loading students…</span>
             </div>
           )}
@@ -602,16 +602,16 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                       <th key={comp.id} className="text-center py-2.5 sm:py-3 px-1.5 sm:px-2">
                         <div className={`inline-flex flex-col items-center px-1.5 sm:px-2.5 py-1 rounded-lg ${
                           comp.contributes_to_ca
-                            ? 'bg-indigo-50 border border-indigo-100'
+                            ? 'bg-primary-50 border border-primary-100'
                             : 'bg-amber-50 border border-amber-100'
                         }`}>
                           <span className={`text-[10px] font-bold uppercase tracking-wide leading-tight ${
-                            comp.contributes_to_ca ? 'text-indigo-600' : 'text-amber-600'
+                            comp.contributes_to_ca ? 'text-primary-600' : 'text-amber-600'
                           }`}>
                             {comp.name}
                           </span>
                           <span className={`text-[9px] font-medium ${
-                            comp.contributes_to_ca ? 'text-indigo-400' : 'text-amber-400'
+                            comp.contributes_to_ca ? 'text-primary-400' : 'text-amber-400'
                           }`}>
                             /{comp.max_score}
                           </span>
@@ -632,7 +632,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                         key={student.id}
                         className={`transition-colors ${
                           isEven ? 'bg-white' : 'bg-gray-50/60'
-                        } hover:bg-indigo-50/30 ${
+                        } hover:bg-primary-50/30 ${
                           isFullyComplete ? 'border-l-2 border-l-emerald-400' : 'border-l-2 border-l-transparent'
                         }`}
                       >
@@ -656,7 +656,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                             <div className={`flex-shrink-0 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-bold ${
                               isFullyComplete
                                 ? 'bg-emerald-100 text-emerald-700'
-                                : 'bg-indigo-100 text-indigo-600'
+                                : 'bg-primary-100 text-primary-600'
                             }`}>
                               {student.full_name.charAt(0).toUpperCase()}
                             </div>
@@ -703,11 +703,11 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                                       ? 'border-red-300 bg-red-50 text-red-600 focus:ring-red-400/30 focus:border-red-400'
                                       : isFilled
                                         ? comp.contributes_to_ca
-                                          ? 'border-indigo-300 bg-indigo-50 text-indigo-700 focus:ring-indigo-400/30 focus:border-indigo-500'
+                                          ? 'border-primary-300 bg-primary-50 text-primary-700 focus:ring-primary-400/30 focus:border-primary-500'
                                           : 'border-amber-300 bg-amber-50 text-amber-700 focus:ring-amber-400/30 focus:border-amber-500'
                                         : hasExisting
                                           ? 'border-emerald-200 bg-emerald-50/60 text-emerald-700 focus:ring-emerald-400/30 focus:border-emerald-400'
-                                          : 'border-gray-200 bg-white text-gray-700 focus:ring-indigo-400/30 focus:border-indigo-400'
+                                          : 'border-gray-200 bg-white text-gray-700 focus:ring-primary-400/30 focus:border-primary-400'
                                   }`}
                                 />
                                 {hasError && (
@@ -754,7 +754,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
           {/* Legend — hidden on mobile */}
           <div className="hidden sm:flex items-center gap-4 text-xs text-gray-400">
             <span className="flex items-center gap-1.5">
-              <span className="w-3 h-3 rounded bg-indigo-100 border border-indigo-200 inline-block" />
+              <span className="w-3 h-3 rounded bg-primary-100 border border-primary-200 inline-block" />
               CA Component
             </span>
             <span className="flex items-center gap-1.5">
@@ -792,7 +792,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
             <button
               onClick={handleSave}
               disabled={saving || students.length === 0 || assessmentComponents.length === 0 || !canLoad}
-              className="inline-flex items-center gap-1.5 sm:gap-2 h-9 px-3 sm:px-5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white rounded-lg text-xs sm:text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500/40 shadow-sm shadow-indigo-200"
+              className="inline-flex items-center gap-1.5 sm:gap-2 h-9 px-3 sm:px-5 bg-primary-600 hover:bg-primary-700 active:bg-primary-800 text-white rounded-lg text-xs sm:text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-500/40 shadow-sm shadow-primary-200"
             >
               {saving ? (
                 <>

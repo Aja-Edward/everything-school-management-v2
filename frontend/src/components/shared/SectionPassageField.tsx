@@ -33,7 +33,7 @@ const SectionPassageField: React.FC<Props> = ({ value, onChange, section }) => (
       onChange={(e) => onChange(e.target.value)}
       rows={Math.min(18, Math.max(4, Math.ceil(value.length / 90) + value.split('\n').length))}
       placeholder="Paste or type the passage here..."
-      className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg text-sm leading-relaxed resize-y bg-white dark:bg-slate-700 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+      className="w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg text-sm leading-relaxed resize-y bg-white dark:bg-slate-700 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
     />
   </div>
 );

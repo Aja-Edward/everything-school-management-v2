@@ -86,7 +86,7 @@ const AssignmentRequestModal: React.FC<AssignmentRequestModalProps> = ({
             <select
               value={formData.request_type}
               onChange={(e) => setFormData({ ...formData, request_type: e.target.value as any })}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
             >
               <option value="subject">Subject Assignment</option>
               <option value="class">Class Assignment</option>
@@ -103,7 +103,7 @@ const AssignmentRequestModal: React.FC<AssignmentRequestModalProps> = ({
               type="text"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
               placeholder="Enter request title"
               required
             />
@@ -116,7 +116,7 @@ const AssignmentRequestModal: React.FC<AssignmentRequestModalProps> = ({
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
               rows={3}
               placeholder="Describe your request"
               required
@@ -135,7 +135,7 @@ const AssignmentRequestModal: React.FC<AssignmentRequestModalProps> = ({
                   const selected = Array.from(e.target.selectedOptions, option => parseInt(option.value));
                   setFormData({ ...formData, requested_subjects: selected });
                 }}
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
               >
                 {availableSubjects.map(subject => (
                   <option key={subject.id} value={subject.id}>
@@ -153,7 +153,7 @@ const AssignmentRequestModal: React.FC<AssignmentRequestModalProps> = ({
             <textarea
               value={formData.reason}
               onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
               rows={3}
               placeholder="Explain why you need this assignment"
               required
@@ -171,7 +171,7 @@ const AssignmentRequestModal: React.FC<AssignmentRequestModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+              className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
             >
               {loading ? (
                 <>
@@ -273,20 +273,20 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
     <div className="space-y-6">
       {/* Assignment Overview */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 rounded-lg p-4">
+        <div className=" bg-gray-50 dark:bg-primary-900/20 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Total Subjects</p>
-              <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+              <p className="text-sm font-medium text-primary-600 dark:text-primary-400">Total Subjects</p>
+              <p className="text-2xl font-bold text-primary-700 dark:text-primary-300">
                 {profileData?.assigned_subjects?.length || 0}
               </p>
             </div>
-            <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+            <div className="w-12 h-12 bg-primary-500 rounded-lg flex items-center justify-center">
               <BookOpen className="w-6 h-6 text-white" />
             </div>
           </div>
         </div>
-        <div className="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-lg p-4">
+        <div className=" bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-green-600 dark:text-green-400">Total Classes</p>
@@ -299,7 +299,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
             </div>
           </div>
         </div>
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 rounded-lg p-4">
+        <div className=" bg-gray-50 dark:bg-primary-900/20 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-purple-600 dark:text-purple-400">Total Students</p>
@@ -313,7 +313,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
             </div>
           </div>
         </div>
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/20 dark:to-orange-800/20 rounded-lg p-4">
+        <div className=" bg-orange-50 dark:bg-orange-900/20 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-600 dark:text-orange-400">Teaching Hours</p>
@@ -334,7 +334,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
           <h2 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">Subject Assignments</h2>
           <button 
             onClick={handleAddSubject}
-            className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+            className="flex items-center space-x-2 px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm"
           >
             <Plus className="w-4 h-4" />
             <span>Add Subject</span>
@@ -348,7 +348,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="font-medium text-slate-900 dark:text-white">{subject.name}</h4>
                   <div className="flex items-center space-x-2">
-                    <span className="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 px-2 py-1 rounded-full">
+                    <span className="text-xs bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400 px-2 py-1 rounded-full">
                       {subject.assignments?.[0]?.grade_level || 'N/A'}
                     </span>
                     <button className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
@@ -372,7 +372,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
               <p className="text-slate-500 dark:text-slate-400 mb-4">You haven't been assigned to any subjects yet.</p>
               <button 
                 onClick={handleRequestAssignment}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors mx-auto"
+                className="flex items-center space-x-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors mx-auto"
               >
                 <Plus className="w-4 h-4" />
                 <span>Request Assignment</span>
@@ -425,7 +425,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
                   <span className="text-xs text-slate-500 dark:text-slate-400">
                     {assignment.academic_year} • {assignment.term}
                   </span>
-                  <button className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
+                  <button className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
                     View Details
                   </button>
                 </div>
@@ -454,7 +454,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
           <h2 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">Assignment Requests</h2>
           <button 
             onClick={() => setShowRequestModal(true)}
-            className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+            className="flex items-center space-x-2 px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm"
           >
             <Plus className="w-4 h-4" />
             <span>New Request</span>
@@ -477,7 +477,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
                     {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
                   </span>
                   {request.admin_notes && (
-                    <button className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
+                    <button className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300">
                       View Notes
                     </button>
                   )}

@@ -150,7 +150,7 @@ const SubjectDetail: React.FC = () => {
       <TeacherDashboardLayout>
         <div className="flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
+            <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-primary-600" />
             <p className="text-slate-600">Loading subject details...</p>
           </div>
         </div>
@@ -200,11 +200,12 @@ const SubjectDetail: React.FC = () => {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-center space-x-3 mb-2">
-                <div className="p-3 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-                  <BookOpen className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                <div className="p-3 bg-primary-100 dark:bg-primary-900/20 rounded-lg">
+                  <BookOpen className="w-8 h-8 text-primary-600 dark:text-primary-400" />
                 </div>
                 <div>
-                  <h1 className="text-4xl font-bold text-slate-900 dark:text-white">{subject.name}</h1>
+                  <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Subjects</p>
+                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">{subject.name}</h1>
                   <p className="text-xl text-slate-600 dark:text-slate-400 font-mono">{subject.code}</p>
                 </div>
               </div>
@@ -222,7 +223,7 @@ const SubjectDetail: React.FC = () => {
                   </span>
                 )}
                 {subject.education_levels && subject.education_levels.length > 0 && (
-                  <span className="px-3 py-1 bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-full text-sm">
+                  <span className="px-3 py-1 bg-primary-100 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 rounded-full text-sm">
                     {getEducationLevelDisplay(subject.education_levels[0])}
                   </span>
                 )}
@@ -241,8 +242,8 @@ const SubjectDetail: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-                  <GraduationCap className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                <div className="p-2 bg-primary-100 dark:bg-primary-900/20 rounded-lg">
+                  <GraduationCap className="w-6 h-6 text-primary-600 dark:text-primary-400" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Classes</p>
@@ -294,8 +295,8 @@ const SubjectDetail: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-indigo-100 dark:bg-indigo-900/20 rounded-lg">
-                  <UserCheck className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+                <div className="p-2 bg-primary-100 dark:bg-primary-900/20 rounded-lg">
+                  <UserCheck className="w-6 h-6 text-primary-600 dark:text-primary-400" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Class Teacher Assignments</p>
@@ -347,7 +348,7 @@ const SubjectDetail: React.FC = () => {
                         {assignment.classroom_name}
                       </h3>
                       {assignment.is_class_teacher && (
-                        <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 rounded-full">
+                        <span className="px-2 py-1 text-xs bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400 rounded-full">
                           Class Teacher
                         </span>
                       )}
@@ -434,7 +435,7 @@ const SubjectDetail: React.FC = () => {
                     <div className="flex flex-col space-y-2 pt-2">
                       <button
                         onClick={() => navigate(`/teacher/students/${assignment.classroom_id}`)}
-                        className="flex items-center justify-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                        className="flex items-center justify-center space-x-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm"
                       >
                         <Eye className="w-4 h-4" />
                         <span>View Students</span>
@@ -469,7 +470,7 @@ const SubjectDetail: React.FC = () => {
             
             <button
               onClick={() => navigate('/teacher/classes')}
-              className="flex items-center justify-center space-x-2 px-4 py-3 bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-900/30 transition-colors"
+              className="flex items-center justify-center space-x-2 px-4 py-3 bg-primary-100 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 rounded-lg hover:bg-primary-200 dark:hover:bg-primary-900/30 transition-colors"
             >
               <GraduationCap className="w-5 h-5" />
               <span>All Classes</span>

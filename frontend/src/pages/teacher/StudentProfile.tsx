@@ -165,7 +165,7 @@ const StudentProfile: React.FC<StudentProfileProps> = () => {
         <div className="p-6 space-y-6">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="flex flex-col items-center space-y-4">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
               <p className="text-slate-600 dark:text-slate-400">
                 {isLoading ? 'Loading authentication...' : 'Loading student profile...'}
               </p>
@@ -189,7 +189,7 @@ const StudentProfile: React.FC<StudentProfileProps> = () => {
             </p>
             <button
               onClick={() => navigate('/login')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
+              className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
             >
               Go to Login
             </button>
@@ -211,7 +211,7 @@ const StudentProfile: React.FC<StudentProfileProps> = () => {
             </p>
             <button
               onClick={() => navigate('/teacher/classes')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
+              className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
             >
               Back to Classes
             </button>
@@ -234,7 +234,8 @@ const StudentProfile: React.FC<StudentProfileProps> = () => {
               <ArrowLeft className="w-5 h-5 text-slate-600 dark:text-slate-400" />
             </button>
             <div>
-              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+              <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Students</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
                 Student Profile
               </h1>
               <p className="text-slate-600 dark:text-slate-400 mt-2">
@@ -251,7 +252,7 @@ const StudentProfile: React.FC<StudentProfileProps> = () => {
             </button>
             <button
               onClick={handleSendMessage}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
+              className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
             >
               Send Message
             </button>
@@ -261,7 +262,7 @@ const StudentProfile: React.FC<StudentProfileProps> = () => {
         {/* Student Basic Info Card */}
         <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
           <div className="flex items-start space-x-6">
-            <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+            <div className="bg-primary-500 w-24 h-24 rounded-full flex items-center justify-center">
               {student.profile_picture ? (
                 <img 
                   src={student.profile_picture} 
@@ -319,7 +320,7 @@ const StudentProfile: React.FC<StudentProfileProps> = () => {
                     onClick={() => setActiveTab(tab.id as any)}
                     className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors duration-200 ${
                       activeTab === tab.id
-                        ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                        ? 'border-primary-500 text-primary-600 dark:text-primary-400'
                         : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
                     }`}
                   >

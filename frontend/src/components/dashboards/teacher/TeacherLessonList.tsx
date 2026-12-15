@@ -246,11 +246,11 @@
 //     textTertiary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
 //     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
 //     borderHover: isDarkMode ? 'border-gray-600' : 'border-gray-300',
-//     iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
+//     iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
 //     iconSecondary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
 //     buttonPrimary: isDarkMode 
-//       ? 'bg-blue-600 hover:bg-blue-700 text-white' 
-//       : 'bg-blue-600 hover:bg-blue-700 text-white',
+//       ? 'bg-primary-600 hover:bg-primary-700 text-white' 
+//       : 'bg-primary-600 hover:bg-primary-700 text-white',
 //     buttonSecondary: isDarkMode 
 //       ? 'bg-gray-700 hover:bg-gray-600 text-white' 
 //       : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
@@ -372,7 +372,7 @@
 //   const getStatusBadge = (lesson: Lesson) => {
 //     const statusColor = TeacherLessonService.getStatusColor(lesson.status);
 //     const statusClasses = {
-//       blue: isDarkMode ? 'bg-blue-900 text-blue-300 border-blue-700' : 'bg-blue-100 text-blue-800 border-blue-200',
+//       blue: isDarkMode ? 'bg-primary-900 text-primary-300 border-primary-700' : 'bg-primary-100 text-primary-800 border-primary-200',
 //       orange: isDarkMode ? 'bg-orange-900 text-orange-300 border-orange-700' : 'bg-orange-100 text-orange-800 border-orange-200',
 //       green: isDarkMode ? 'bg-green-900 text-green-300 border-green-700' : 'bg-green-100 text-green-800 border-green-200',
 //       red: isDarkMode ? 'bg-red-900 text-red-300 border-red-700' : 'bg-red-100 text-red-800 border-red-200',
@@ -412,7 +412,7 @@
     
 //     if (lesson.is_upcoming) {
 //       return (
-//         <div className="flex items-center space-x-1 text-blue-600 dark:text-blue-400">
+//         <div className="flex items-center space-x-1 text-primary-600 dark:text-primary-400">
 //           <Calendar size={14} />
 //           <span className="text-xs font-medium">Upcoming</span>
 //         </div>
@@ -559,8 +559,8 @@
 //   const SortableHeader = ({ field, label }: { field: string; label: string }) => (
 //     <button
 //       onClick={() => handleSort(field)}
-//       className={`flex items-center space-x-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors ${
-//         sortField === field ? 'text-blue-600 dark:text-blue-400' : ''
+//       className={`flex items-center space-x-1 hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${
+//         sortField === field ? 'text-primary-600 dark:text-primary-400' : ''
 //       }`}
 //     >
 //       <span>{label}</span>
@@ -599,7 +599,7 @@
 //   if (loading) {
 //     return (
 //       <div className="flex items-center justify-center h-64">
-//         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+//         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
 //         <span className={`ml-3 ${themeClasses.textSecondary}`}>Loading lessons...</span>
 //       </div>
 //     );
@@ -649,7 +649,7 @@
 //                 placeholder="Search lessons..."
 //                 value={searchTerm}
 //                 onChange={(e) => setSearchTerm(e.target.value)}
-//                 className={`w-full pl-10 pr-4 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+//                 className={`w-full pl-10 pr-4 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-primary-500 focus:border-primary-500`}
 //               />
 //             </div>
 
@@ -657,7 +657,7 @@
 //             <select
 //               value={statusFilter}
 //               onChange={(e) => setStatusFilter(e.target.value)}
-//               className={`px-3 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+//               className={`px-3 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-primary-500 focus:border-primary-500`}
 //             >
 //               <option value="">All Statuses</option>
 //               {getUniqueStatuses().map(status => (
@@ -671,7 +671,7 @@
 //             <select
 //               value={typeFilter}
 //               onChange={(e) => setTypeFilter(e.target.value)}
-//               className={`px-3 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-blue-500 focus:border-blue-500`}
+//               className={`px-3 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-primary-500 focus:border-primary-500`}
 //             >
 //               <option value="">All Types</option>
 //               {getUniqueTypes().map(type => (
@@ -744,7 +744,7 @@
 //                           {TeacherLessonService.getLessonTypeIcon(lesson.lesson_type)}
 //                         </span>
 //                         <div>
-//                           <h3 className={`font-medium ${themeClasses.textPrimary} hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer`}>
+//                           <h3 className={`font-medium ${themeClasses.textPrimary} hover:text-primary-600 dark:hover:text-primary-400 cursor-pointer`}>
 //                             {lesson.title}
 //                           </h3>
 //                           <p className={`text-sm ${themeClasses.textTertiary} group-hover:text-gray-700 dark:group-hover:text-gray-300 truncate`}>
@@ -858,7 +858,7 @@
 //                           <ul className={`text-sm ${themeClasses.textSecondary} space-y-1`}>
 //                             {lesson.learning_objectives.map((objective, index) => (
 //                               <li key={index} className="flex items-start space-x-2">
-//                                 <span className="text-blue-600 dark:text-blue-400 mt-1 flex-shrink-0">•</span>
+//                                 <span className="text-primary-600 dark:text-primary-400 mt-1 flex-shrink-0">•</span>
 //                                 <span className="leading-relaxed">{objective}</span>
 //                               </li>
 //                             ))}
@@ -903,7 +903,7 @@
 //                             </div>
 //                             <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
 //                               <div 
-//                                 className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+//                                 className="bg-primary-600 h-2 rounded-full transition-all duration-300"
 //                                 style={{ width: `${lesson.completion_percentage || 0}%` }}
 //                               />
 //                             </div>
@@ -969,7 +969,7 @@
 //                             <span className={themeClasses.textSecondary}>Online Lesson:</span>
 //                             <span className={`px-2 py-1 rounded text-xs font-medium ${
 //                               lesson.is_online_lesson 
-//                                 ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300' 
+//                                 ? 'bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300' 
 //                                 : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
 //                             }`}>
 //                               {lesson.is_online_lesson ? 'Online' : 'In-Person'}
@@ -1390,11 +1390,11 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
     textTertiary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
     borderHover: isDarkMode ? 'border-gray-600' : 'border-gray-300',
-    iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
+    iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
     iconSecondary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
     buttonPrimary: isDarkMode 
-      ? 'bg-blue-600 hover:bg-blue-700 text-white' 
-      : 'bg-blue-600 hover:bg-blue-700 text-white',
+      ? 'bg-primary-600 hover:bg-primary-700 text-white' 
+      : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonSecondary: isDarkMode 
       ? 'bg-gray-700 hover:bg-gray-600 text-white' 
       : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
@@ -1540,7 +1540,7 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
     
     if (lesson.is_upcoming) {
       return (
-        <span className="inline-flex items-center text-blue-600 dark:text-blue-400">
+        <span className="inline-flex items-center text-primary-600 dark:text-primary-400">
           <Calendar size={12} className="mr-1" />
           <span className="text-xs">Upcoming</span>
         </span>
@@ -1701,7 +1701,7 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
   if (loading) {
     return (
       <div className="flex items-center justify-center h-32">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
         <span className={`ml-3 ${themeClasses.textSecondary} text-sm`}>Loading lessons...</span>
       </div>
     );
@@ -1739,7 +1739,7 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
                 placeholder="Search lessons..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className={`w-full pl-9 pr-3 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm`}
+                className={`w-full pl-9 pr-3 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm`}
               />
             </div>
 
@@ -1748,7 +1748,7 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm`}
+                className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm`}
               >
                 <option value="">All Statuses</option>
                 {getUniqueStatuses().map(status => (
@@ -1761,7 +1761,7 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm`}
+                className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.input} focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm`}
               >
                 <option value="">All Types</option>
                 {getUniqueTypes().map(type => (
@@ -1870,7 +1870,7 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
                 </div>
                 <div className="flex items-center space-x-2">
                   {lesson.is_online_lesson && (
-                    <span className="px-2 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300 rounded-full text-xs">
+                    <span className="px-2 py-1 bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-300 rounded-full text-xs">
                       Online
                     </span>
                   )}
@@ -1921,7 +1921,7 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
                       <ul className={`text-xs ${themeClasses.textSecondary} space-y-1`}>
                         {lesson.learning_objectives.map((objective, index) => (
                           <li key={index} className="flex items-start space-x-1">
-                            <span className="text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0">•</span>
+                            <span className="text-primary-600 dark:text-primary-400 mt-0.5 flex-shrink-0">•</span>
                             <span className="leading-relaxed">{objective}</span>
                           </li>
                         ))}

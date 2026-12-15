@@ -1664,13 +1664,13 @@ const ResultRecordingForm = ({
       <div className="space-y-5">
 
         {/* ── Info banner ── */}
-        <div className="flex items-start gap-3 bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-3">
-          <Info className="w-4 h-4 text-indigo-500 mt-0.5 flex-shrink-0" />
+        <div className="flex items-start gap-3 bg-primary-50 dark:bg-primary-950/30 border border-primary-200 dark:border-primary-800 rounded-xl px-4 py-3">
+          <Info className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
           <div>
-            <p className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+            <p className="text-sm font-semibold text-primary-700 dark:text-primary-300">
               CA scores recorded via Assessment Components
             </p>
-            <p className="text-xs text-indigo-500 dark:text-indigo-400 mt-0.5">
+            <p className="text-xs text-primary-500 dark:text-primary-400 mt-0.5">
               Use <span className="font-medium">"Record by Component"</span> to modify individual CA scores.
             </p>
           </div>
@@ -1694,9 +1694,9 @@ const ResultRecordingForm = ({
             ))}
 
             {/* CA Total badge */}
-            <div className="bg-indigo-50 dark:bg-indigo-950/30 rounded-lg p-3 border border-indigo-200 dark:border-indigo-800">
-              <p className="text-xs font-medium text-indigo-500 dark:text-indigo-400">CA Total</p>
-              <p className="text-lg font-bold text-indigo-700 dark:text-indigo-300 mt-0.5">{caTotal}</p>
+            <div className="bg-primary-50 dark:bg-primary-950/30 rounded-lg p-3 border border-primary-200 dark:border-primary-800">
+              <p className="text-xs font-medium text-primary-500 dark:text-primary-400">CA Total</p>
+              <p className="text-lg font-bold text-primary-700 dark:text-primary-300 mt-0.5">{caTotal}</p>
             </div>
           </div>
         </div>
@@ -1719,7 +1719,7 @@ const ResultRecordingForm = ({
                 step="0.1"
                 value={examInputValue || ''}
                 onChange={e => updateAssessmentScore(examFieldName, e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                 placeholder={`0–${examMax}`}
               />
             </div>
@@ -1743,10 +1743,10 @@ const ResultRecordingForm = ({
 
         {/* ── Total / Grade summary ── */}
         {totalScore > 0 && (
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+          <div className="bg-primary-50 dark:bg-primary-900/20 rounded-lg p-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-blue-800 dark:text-blue-200">Total Score</span>
-              <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">{totalScore}</span>
+              <span className="text-sm font-medium text-primary-800 dark:text-primary-200">Total Score</span>
+              <span className="text-2xl font-bold text-primary-600 dark:text-primary-400">{totalScore}</span>
             </div>
             <div className="mt-2">
               <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getGradeColor(getGrade(totalScore))}`}>
@@ -1829,7 +1829,7 @@ const ResultRecordingForm = ({
                   <select
                     value={(physical[field] as string) || ''}
                     onChange={(e) => onUpdate(field, e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white bg-white dark:bg-gray-700"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white bg-white dark:bg-gray-700"
                   >
                     <option value="">— Select rating —</option>
                     {CONDUCT_CHOICES.map((c) => (
@@ -1847,7 +1847,7 @@ const ResultRecordingForm = ({
                   onChange={(e) => onUpdate('physical_development_comment', e.target.value)}
                   rows={2}
                   placeholder="Optional comment on the student's development and conduct..."
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                 />
               </div>
             </div>
@@ -1878,7 +1878,7 @@ const ResultRecordingForm = ({
                     step={step}
                     value={physical[field] || ''}
                     onChange={(e) => onUpdate(field, parseFloat(e.target.value) || 0)}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                   />
                 </div>
               )
@@ -1891,7 +1891,7 @@ const ResultRecordingForm = ({
                 value={physical.nurse_comment || ''}
                 onChange={(e) => onUpdate('nurse_comment', e.target.value)}
                 rows={2}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
               />
             </div>
           </div>
@@ -1944,7 +1944,7 @@ const ResultRecordingForm = ({
                 disabled={!!editResult}
                 className={`py-2 px-1 border-b-2 font-medium text-sm ${
                   activeTab === 'single'
-                    ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                    ? 'border-primary-500 text-primary-600 dark:text-primary-400'
                     : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
                 } ${editResult ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
@@ -1956,7 +1956,7 @@ const ResultRecordingForm = ({
                 disabled={!!editResult}
                 className={`py-2 px-1 border-b-2 font-medium text-sm ${
                   activeTab === 'bulk'
-                    ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                    ? 'border-primary-500 text-primary-600 dark:text-primary-400'
                     : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400'
                 } ${editResult ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
@@ -1979,7 +1979,7 @@ const ResultRecordingForm = ({
                   onClick={() => setScoringMode('component')}
                   className={`px-4 py-1.5 transition-colors ${
                     scoringMode === 'component'
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-primary-600 text-white'
                       : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                   }`}
                 >
@@ -1991,7 +1991,7 @@ const ResultRecordingForm = ({
                   onClick={() => setScoringMode('single')}
                   className={`px-4 py-1.5 transition-colors border-l border-gray-300 dark:border-gray-500 ${
                     scoringMode === 'single'
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-primary-600 text-white'
                       : 'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700'
                   }`}
                 >
@@ -2019,7 +2019,7 @@ const ResultRecordingForm = ({
 
           {loading ? (
             <div className="flex items-center justify-center h-32">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
             </div>
           ) : (
             <>
@@ -2037,7 +2037,7 @@ const ResultRecordingForm = ({
                           setSingleComponentScores({});
                           handleSubjectChange(e.target.value, !!editResult);
                         }}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
                         required
                         disabled={!!editResult}
                       >
@@ -2067,7 +2067,7 @@ const ResultRecordingForm = ({
                           setSingleComponentScores({});
                           handleClassChange(e.target.value);
                         }}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
                         required
                         disabled={!!editResult || !formData.subject || availableClasses.length === 0}
                       >
@@ -2092,7 +2092,7 @@ const ResultRecordingForm = ({
                       <select
                         value={formData.exam_session}
                         onChange={(e) => setFormData(prev => ({ ...prev, exam_session: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
                         required
                         disabled={!!editResult}
                       >
@@ -2117,7 +2117,7 @@ const ResultRecordingForm = ({
                       <select
                         value={formData.student}
                         onChange={(e) => setFormData(prev => ({ ...prev, student: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed"
                         required
                         disabled={!!editResult || !selectedClass || filteredStudents.length === 0}
                       >
@@ -2142,7 +2142,7 @@ const ResultRecordingForm = ({
                       <select
                         value={formData.status}
                         onChange={(e) => setFormData(prev => ({ ...prev, status: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                       >
                         <option value="DRAFT">Draft</option>
                         <option value="PUBLISHED">Published</option>
@@ -2157,7 +2157,7 @@ const ResultRecordingForm = ({
                       <select
                         value={gradingSystemId || ''}
                         onChange={(e) => setGradingSystemId(Number(e.target.value))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                         required
                       >
                         <option value="">Select Grading System</option>
@@ -2199,7 +2199,7 @@ const ResultRecordingForm = ({
                                   onChange={e => setSingleComponentScores(prev => ({
                                     ...prev, [comp.id]: e.target.value
                                   }))}
-                                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white text-sm"
+                                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white text-sm"
                                   placeholder={`0–${parseFloat(comp.max_score)}`}
                                 />
                               </div>
@@ -2207,10 +2207,10 @@ const ResultRecordingForm = ({
                           </div>
                           {/* Live total + grade preview */}
                           {singleCompTotal > 0 && (
-                            <div className="flex items-center justify-between bg-blue-50 dark:bg-blue-900/20 rounded-lg px-4 py-2.5">
-                              <span className="text-sm font-medium text-blue-700 dark:text-blue-300">Total Score</span>
+                            <div className="flex items-center justify-between bg-primary-50 dark:bg-primary-900/20 rounded-lg px-4 py-2.5">
+                              <span className="text-sm font-medium text-primary-700 dark:text-primary-300">Total Score</span>
                               <div className="flex items-center gap-3">
-                                <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                                <span className="text-xl font-bold text-primary-600 dark:text-primary-400">
                                   {singleCompTotal.toFixed(1).replace(/\.0$/, '')}
                                 </span>
                                 <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${getGradeColor(getGrade(singleCompTotal))}`}>
@@ -2233,7 +2233,7 @@ const ResultRecordingForm = ({
                               <BarChart3 className="w-4 h-4" />
                               Score Entry
                             </h4>
-                            <span className="text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 px-2 py-0.5 rounded-full">
+                            <span className="text-xs font-medium text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 px-2 py-0.5 rounded-full">
                               Single Score Mode
                             </span>
                           </div>
@@ -2246,7 +2246,7 @@ const ResultRecordingForm = ({
                                 type="number" min="1" step="1"
                                 value={assessmentScores.max_marks_obtainable || '100'}
                                 onChange={e => updateAssessmentScore('max_marks_obtainable', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                               />
                             </div>
                             <div>
@@ -2259,7 +2259,7 @@ const ResultRecordingForm = ({
                                 step="0.5"
                                 value={assessmentScores.mark_obtained || ''}
                                 onChange={e => updateAssessmentScore('mark_obtained', e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                                 placeholder="0"
                               />
                             </div>
@@ -2269,8 +2269,8 @@ const ResultRecordingForm = ({
                             const max = parseFloat(assessmentScores.max_marks_obtainable?.toString() || '100') || 100;
                             const pct = max > 0 ? Math.round((mark / max) * 100) : 0;
                             return mark > 0 ? (
-                              <div className="flex items-center justify-between bg-blue-50 dark:bg-blue-900/20 rounded-lg px-4 py-2.5">
-                                <span className="text-sm font-medium text-blue-700 dark:text-blue-300">{pct}%</span>
+                              <div className="flex items-center justify-between bg-primary-50 dark:bg-primary-900/20 rounded-lg px-4 py-2.5">
+                                <span className="text-sm font-medium text-primary-700 dark:text-primary-300">{pct}%</span>
                                 <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${getGradeColor(getGrade(pct))}`}>
                                   {getGrade(pct)}
                                 </span>
@@ -2289,7 +2289,7 @@ const ResultRecordingForm = ({
                           onChange={(e) => updateAssessmentScore('remarks', e.target.value)}
                           rows={3}
                           maxLength={200}
-                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                           placeholder="Optional. Leave empty to use the grading scale's remark."
                         />
                         <div className="mt-2">{renderRemarkNote()}</div>
@@ -2310,7 +2310,7 @@ const ResultRecordingForm = ({
                           <button
                             type="submit"
                             disabled={saving}
-                            className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                            className="flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50"
                           >
                             {saving ? (
                               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
@@ -2339,7 +2339,7 @@ const ResultRecordingForm = ({
                           setFormData(prev => ({ ...prev, subject: e.target.value }));
                           handleSubjectChange(e.target.value);
                         }}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                         required
                       >
                         <option value="">Select Subject</option>
@@ -2361,7 +2361,7 @@ const ResultRecordingForm = ({
                           setSelectedClass(e.target.value);
                           handleClassChange(e.target.value);
                         }}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                         required
                         disabled={!formData.subject || availableClasses.length === 0}
                       >
@@ -2381,7 +2381,7 @@ const ResultRecordingForm = ({
                       <select
                         value={formData.exam_session}
                         onChange={(e) => setFormData(prev => ({ ...prev, exam_session: e.target.value }))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                         required
                       >
                         <option value="">Select Exam Session</option>
@@ -2400,7 +2400,7 @@ const ResultRecordingForm = ({
                       <select
                         value={gradingSystemId || ''}
                         onChange={(e) => setGradingSystemId(Number(e.target.value))}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                         required
                       >
                         <option value="">Select Grading System</option>
@@ -2456,7 +2456,7 @@ const ResultRecordingForm = ({
                                         step="0.1"
                                         value={result.componentScores[comp.id] || ''}
                                         onChange={e => updateComponentScore(index, comp.id, e.target.value)}
-                                        className="w-20 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white text-sm"
+                                        className="w-20 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white text-sm"
                                         placeholder="0"
                                       />
                                     </td>
@@ -2478,7 +2478,7 @@ const ResultRecordingForm = ({
                                       value={result.remarks || ''}
                                       onChange={e => updateBulkRemark(index, e.target.value)}
                                       aria-label={`Remark for ${result.student_name}`}
-                                      className="w-44 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white text-sm"
+                                      className="w-44 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white text-sm"
                                       placeholder={total > 0 && getAutomatedRemark(total) ? `Auto: ${getAutomatedRemark(total)}` : 'Optional remark'}
                                     />
                                   </td>
@@ -2499,7 +2499,7 @@ const ResultRecordingForm = ({
                           <GraduationCap className="w-5 h-5" />
                           Enter Scores
                         </h4>
-                        <span className="text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 px-2 py-1 rounded-full font-medium">
+                        <span className="text-xs text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-700 px-2 py-1 rounded-full font-medium">
                           Single Score Mode
                         </span>
                       </div>
@@ -2539,7 +2539,7 @@ const ResultRecordingForm = ({
                                         ...prev,
                                         [String(s.id)]: { ...prev[String(s.id)] || { markObtained: '', remark: '' }, maxMarks: e.target.value },
                                       }))}
-                                      className="w-20 px-2 py-1 border border-gray-300 dark:border-gray-500 rounded focus:ring-2 focus:ring-blue-500 dark:bg-gray-600 dark:text-white text-sm"
+                                      className="w-20 px-2 py-1 border border-gray-300 dark:border-gray-500 rounded focus:ring-2 focus:ring-primary-500 dark:bg-gray-600 dark:text-white text-sm"
                                     />
                                   </td>
                                   <td className="py-2 px-3">
@@ -2553,7 +2553,7 @@ const ResultRecordingForm = ({
                                         ...prev,
                                         [String(s.id)]: { ...prev[String(s.id)] || { maxMarks: '100', remark: '' }, markObtained: e.target.value },
                                       }))}
-                                      className="w-24 px-2 py-1 border border-gray-300 dark:border-gray-500 rounded focus:ring-2 focus:ring-blue-500 dark:bg-gray-600 dark:text-white text-sm"
+                                      className="w-24 px-2 py-1 border border-gray-300 dark:border-gray-500 rounded focus:ring-2 focus:ring-primary-500 dark:bg-gray-600 dark:text-white text-sm"
                                       placeholder="0"
                                     />
                                   </td>
@@ -2577,7 +2577,7 @@ const ResultRecordingForm = ({
                                       }))}
                                       maxLength={200}
                                       aria-label={`Remark for ${s.full_name}`}
-                                      className="w-44 px-2 py-1 border border-gray-300 dark:border-gray-500 rounded focus:ring-2 focus:ring-blue-500 dark:bg-gray-600 dark:text-white text-sm"
+                                      className="w-44 px-2 py-1 border border-gray-300 dark:border-gray-500 rounded focus:ring-2 focus:ring-primary-500 dark:bg-gray-600 dark:text-white text-sm"
                                       placeholder={grade && getAutomatedRemark(pct) ? `Auto: ${getAutomatedRemark(pct)}` : 'Optional remark'}
                                     />
                                   </td>
@@ -2608,7 +2608,7 @@ const ResultRecordingForm = ({
                               s => parseFloat(bulkSingleScores[String(s.id)]?.markObtained || '0') > 0
                             ))
                       }
-                      className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                      className="flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50"
                     >
                       {saving ? (
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>

@@ -366,7 +366,7 @@ const handleDeleteExam = async (examId: number) => {
       pending_approval: { color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300', icon: Clock3, text: 'Pending Approval' },
       rejected: { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300', icon: XCircle, text: 'Rejected' },
       approved: { color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300', icon: CheckCircle, text: 'Approved' },
-      scheduled: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', icon: Calendar, text: 'Scheduled' },
+      scheduled: { color: 'bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-300', icon: Calendar, text: 'Scheduled' },
       in_progress: { color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300', icon: AlertCircle, text: 'In Progress' },
       completed: { color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', icon: CheckCircle, text: 'Completed' },
       cancelled: { color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300', icon: X, text: 'Cancelled' },
@@ -388,9 +388,9 @@ const handleDeleteExam = async (examId: number) => {
     const typeConfig = {
       test: { icon: Target, color: 'text-green-600 dark:text-green-400' },
       quiz: { icon: CheckSquare, color: 'text-purple-600 dark:text-purple-400' },
-      mid_term: { icon: Calendar, color: 'text-indigo-600 dark:text-indigo-400' },
+      mid_term: { icon: Calendar, color: 'text-primary-600 dark:text-primary-400' },
       final_exam: { icon: Award, color: 'text-red-600 dark:text-red-400' },
-      practical: { icon: GraduationCap, color: 'text-blue-600 dark:text-blue-400' },
+      practical: { icon: GraduationCap, color: 'text-primary-600 dark:text-primary-400' },
       oral_exam: { icon: Users, color: 'text-orange-600 dark:text-orange-400' }
     };
 
@@ -404,7 +404,7 @@ const handleDeleteExam = async (examId: number) => {
     return (
       <TeacherDashboardLayout>
         <div className="flex items-center justify-center min-h-screen">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary-600"></div>
         </div>
       </TeacherDashboardLayout>
     );
@@ -416,7 +416,8 @@ const handleDeleteExam = async (examId: number) => {
         {/* Header - Desktop and Mobile */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-3 lg:space-y-0">
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 dark:text-white">
+            <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Assessments</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
               Exam & Test Management
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
@@ -436,7 +437,7 @@ const handleDeleteExam = async (examId: number) => {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:shadow-md transition-shadow">
             <div className="flex flex-col">
-              <BookOpen className="w-8 h-8 text-blue-600 dark:text-blue-400 mb-2" />
+              <BookOpen className="w-8 h-8 text-primary-600 dark:text-primary-400 mb-2" />
               <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Total Exams</p>
               <p className="text-2xl font-bold text-slate-900 dark:text-white">{exams.length}</p>
             </div>
@@ -444,9 +445,9 @@ const handleDeleteExam = async (examId: number) => {
           
           <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:shadow-md transition-shadow">
             <div className="flex flex-col">
-              <Calendar className="w-8 h-8 text-blue-600 dark:text-blue-400 mb-2" />
+              <Calendar className="w-8 h-8 text-primary-600 dark:text-primary-400 mb-2" />
               <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Scheduled</p>
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{exams.filter(e => e.status === 'scheduled').length}</p>
+              <p className="text-2xl font-bold text-primary-600 dark:text-primary-400">{exams.filter(e => e.status === 'scheduled').length}</p>
             </div>
           </div>
           
@@ -481,7 +482,7 @@ const handleDeleteExam = async (examId: number) => {
             onClick={() => setActiveTab('exams')}
             className={`flex-1 sm:flex-none px-6 py-3 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap ${
               activeTab === 'exams'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-primary-600 text-white'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
@@ -490,7 +491,7 @@ const handleDeleteExam = async (examId: number) => {
               <span>Exams</span>
               <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
                 activeTab === 'exams' 
-                  ? 'bg-blue-700 text-white' 
+                  ? 'bg-primary-700 text-white' 
                   : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
               }`}>
                 {exams.filter(e => e.exam_type === 'mid_term' || e.exam_type === 'final_exam' || e.exam_type === 'practical' || e.exam_type === 'oral_exam').length}
@@ -501,7 +502,7 @@ const handleDeleteExam = async (examId: number) => {
             onClick={() => setActiveTab('tests')}
             className={`flex-1 sm:flex-none px-6 py-3 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap ${
               activeTab === 'tests'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-primary-600 text-white'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
@@ -510,7 +511,7 @@ const handleDeleteExam = async (examId: number) => {
               <span>Tests & Quizzes</span>
               <span className={`ml-2 px-2 py-0.5 text-xs rounded-full ${
                 activeTab === 'tests' 
-                  ? 'bg-blue-700 text-white' 
+                  ? 'bg-primary-700 text-white' 
                   : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
               }`}>
                 {exams.filter(e => e.exam_type === 'test' || e.exam_type === 'quiz').length}
@@ -526,7 +527,7 @@ const handleDeleteExam = async (examId: number) => {
             {activeTab === 'exams' ? (
               <button
                 onClick={handleCreateExam}
-                className="w-full lg:w-auto flex items-center justify-center space-x-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium shadow-sm"
+                className="w-full lg:w-auto flex items-center justify-center space-x-2 px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium shadow-sm"
               >
                 <Plus className="w-5 h-5" />
                 <span>Create New Exam</span>
@@ -551,7 +552,7 @@ const handleDeleteExam = async (examId: number) => {
                   placeholder="Search by title, subject, or class..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                  className="w-full pl-10 pr-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                 />
               </div>
 
@@ -560,7 +561,7 @@ const handleDeleteExam = async (examId: number) => {
                 <select
                   value={filterSubject}
                   onChange={(e) => setFilterSubject(e.target.value)}
-                  className="px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white min-w-[180px]"
+                  className="px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white min-w-[180px]"
                 >
                   <option value="all">All Subjects</option>
                   {uniqueSubjects.map(subject => (
@@ -571,7 +572,7 @@ const handleDeleteExam = async (examId: number) => {
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
-                  className="px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white min-w-[160px]"
+                  className="px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white min-w-[160px]"
                 >
                   <option value="all">All Types</option>
                   <option value="test">Class Test</option>
@@ -585,7 +586,7 @@ const handleDeleteExam = async (examId: number) => {
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white min-w-[150px]"
+                  className="px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white min-w-[150px]"
                 >
                   <option value="all">All Status</option>
                   <option value="draft">Draft</option>
@@ -617,7 +618,7 @@ const handleDeleteExam = async (examId: number) => {
                 <select
                   value={filterSubject}
                   onChange={(e) => setFilterSubject(e.target.value)}
-                  className="w-full px-3 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                  className="w-full px-3 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                 >
                   <option value="all">All Subjects</option>
                   {uniqueSubjects.map(subject => (
@@ -628,7 +629,7 @@ const handleDeleteExam = async (examId: number) => {
                 <select
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
-                  className="w-full px-3 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                  className="w-full px-3 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                 >
                   <option value="all">All Types</option>
                   <option value="test">Class Test</option>
@@ -642,7 +643,7 @@ const handleDeleteExam = async (examId: number) => {
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="w-full px-3 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                  className="w-full px-3 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                 >
                   <option value="all">All Status</option>
                   <option value="draft">Draft</option>
@@ -663,7 +664,7 @@ const handleDeleteExam = async (examId: number) => {
         {/* Content */}
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
           </div>
         ) : error ? (
           <div className="text-center py-12 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
@@ -671,7 +672,7 @@ const handleDeleteExam = async (examId: number) => {
             <p className="text-red-600 dark:text-red-400 mb-4 text-lg font-medium">{error}</p>
             <button
               onClick={loadTeacherData}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+              className="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium"
             >
               Try Again
             </button>
@@ -691,7 +692,7 @@ const handleDeleteExam = async (examId: number) => {
             {activeTab === 'exams' ? (
               <button
                 onClick={handleCreateExam}
-                className="inline-flex items-center space-x-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                className="inline-flex items-center space-x-2 px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium"
               >
                 <Plus className="w-5 h-5" />
                 <span>Create New Exam</span>
@@ -711,7 +712,7 @@ const handleDeleteExam = async (examId: number) => {
             {filteredExams.map((exam) => (
               <div
                 key={exam.id}
-                className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-5 hover:shadow-lg transition-all duration-200 hover:border-blue-300 dark:hover:border-blue-600"
+                className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-5 hover:shadow-lg transition-all duration-200 hover:border-primary-300 dark:hover:border-primary-600"
               >
                 {/* Card Header */}
                 <div className="flex items-start space-x-3 mb-4">
@@ -794,7 +795,7 @@ const handleDeleteExam = async (examId: number) => {
                   {exam.status !== 'approved' && (
                     <button
                       onClick={() => activeTab === 'exams' ? handleEditExam(exam) : handleEditTest(exam)}
-                      className="flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 text-sm text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-colors"
+                      className="flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 text-sm text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30 hover:bg-primary-100 dark:hover:bg-primary-900/50 rounded-lg transition-colors"
                     >
                       <Edit className="w-4 h-4" />
                       <span>Edit</span>
@@ -803,7 +804,7 @@ const handleDeleteExam = async (examId: number) => {
                   
                   <button
                     onClick={() => setCbtExam(exam)}
-                    className="flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 text-sm text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 rounded-lg transition-colors"
+                    className="flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 text-sm text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30 hover:bg-primary-100 dark:hover:bg-primary-900/50 rounded-lg transition-colors"
                     title="Computer-based test"
                   >
                     <Monitor className="w-4 h-4" />
@@ -979,14 +980,14 @@ const handleDeleteExam = async (examId: number) => {
                   {(selectedExamDetail.objective_questions || []).length > 0 && (
                     <div className="bg-slate-50 dark:bg-slate-900/50 rounded-lg p-4">
                       <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
-                        <CheckSquare className="w-5 h-5 mr-2 text-blue-600" />
+                        <CheckSquare className="w-5 h-5 mr-2 text-primary-600" />
                         Objective Questions ({selectedExamDetail.objective_questions?.length || 0})
                       </h3>
                       <div className="space-y-4">
                         {selectedExamDetail.objective_questions!.map((q: any, i: number) => (
                           <div key={i} className="p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg">
                             <div className="font-medium text-slate-900 dark:text-white mb-3 flex items-start gap-2">
-                              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-semibold flex-shrink-0">
+                              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-sm font-semibold flex-shrink-0">
                                 {i + 1}
                               </span>
                               <div dangerouslySetInnerHTML={{ __html: renderMathInHtml(q.question) }} />
@@ -1014,7 +1015,7 @@ const handleDeleteExam = async (examId: number) => {
                             )}
                             <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-200 dark:border-slate-600">
                               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                                Marks: <span className="text-blue-600 dark:text-blue-400 font-semibold">{q.marks}</span>
+                                Marks: <span className="text-primary-600 dark:text-primary-400 font-semibold">{q.marks}</span>
                               </span>
                             </div>
                           </div>
@@ -1177,7 +1178,7 @@ const handleDeleteExam = async (examId: number) => {
                     closeViewModal();
                     activeTab === 'exams' ? handleEditExam(selectedExam) : handleEditTest(selectedExam);
                   }}
-                  className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                  className="px-6 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium"
                 >
                   Edit Exam
                 </button>

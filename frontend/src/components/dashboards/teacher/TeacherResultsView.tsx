@@ -725,7 +725,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
       ? Math.round(valid.reduce((s, r) => s + r.total_score, 0) / valid.length) : 0;
     const aGrades   = results.filter((r) => r.grade === 'A' || r.grade === 'A+').length;
     return [
-      { label: 'Total',     value: total,     icon: FileText,    color: 'bg-blue-500'   },
+      { label: 'Total',     value: total,     icon: FileText,    color: 'bg-primary-500'   },
       { label: 'Published', value: published, icon: CheckCircle, color: 'bg-green-500'  },
       { label: 'Average',   value: average,   icon: TrendingUp,  color: 'bg-purple-500' },
       { label: 'A Grades',  value: aGrades,   icon: Award,       color: 'bg-amber-500'  },
@@ -768,7 +768,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
   }[status] || 'bg-amber-100 text-amber-700 border-amber-200');
 
   const gradeColor = (grade?: string) => ({
-    A: 'bg-green-500 text-white', B: 'bg-blue-500 text-white',
+    A: 'bg-green-500 text-white', B: 'bg-primary-500 text-white',
     C: 'bg-yellow-500 text-white', D: 'bg-orange-500 text-white',
     F: 'bg-red-500 text-white',
   }[grade || ''] || 'bg-gray-400 text-white');
@@ -777,9 +777,9 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
 
   if (loading) return (
     <TeacherDashboardLayout>
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50">
+      <div className="bg-gray-50 min-h-screen flex items-center justify-center ">
         <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-blue-600" />
+          <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-primary-600" />
           <p className="text-gray-600 font-medium">Loading Results…</p>
         </div>
       </div>
@@ -788,7 +788,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
 
   if (error) return (
     <TeacherDashboardLayout>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4">
+      <div className="bg-gray-50 min-h-screen p-4">
         <div className="max-w-2xl mx-auto bg-red-50 border-2 border-red-200 rounded-xl p-6">
           <div className="flex items-center gap-3 mb-3">
             <AlertCircle className="w-6 h-6 text-red-600 shrink-0" />
@@ -817,7 +817,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
 
   if (activeTab === 'development') return (
     <TeacherDashboardLayout>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-6">
+      <div className="bg-gray-50 min-h-screen p-4 md:p-6">
         <div className="max-w-6xl mx-auto bg-white rounded-xl shadow-lg p-4 md:p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
@@ -843,7 +843,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
 
   if (activeTab === 'record') return (
     <TeacherDashboardLayout>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 md:p-6">
+      <div className="bg-gray-50 min-h-screen p-4 md:p-6">
         <div className="max-w-6xl mx-auto bg-white rounded-xl shadow-lg p-4 md:p-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-gray-900">Record Result</h2>
@@ -866,7 +866,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
 
   const EmptyState = () => resultsLoading ? (
     <div className="p-8 md:p-12 flex flex-col items-center gap-3 text-gray-600">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-4 border-blue-600" />
+      <div className="animate-spin rounded-full h-8 w-8 border-b-4 border-primary-600" />
       <p className="text-sm font-medium">Loading results…</p>
     </div>
   ) : (
@@ -881,7 +881,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
           : 'Start by recording your first result'}
       </p>
       <button onClick={() => setActiveTab('record')}
-        className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:shadow-lg inline-flex items-center gap-2 font-medium text-sm">
+        className="bg-primary-600 px-6 py-3 text-white rounded-lg hover:shadow-lg inline-flex items-center gap-2 font-medium text-sm">
         <Plus className="w-4 h-4" /> Record First Result
       </button>
     </div>
@@ -889,13 +889,13 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
 
   return (
     <TeacherDashboardLayout>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+      <div className="bg-gray-50 min-h-screen ">
 
         {/* ── Sticky header ── */}
         <div className="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
           <div className="max-w-7xl mx-auto px-3 md:px-6 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-9 h-9 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center shrink-0">
+              <div className="bg-primary-600 w-9 h-9 rounded-lg flex items-center justify-center shrink-0">
                 <GraduationCap className="w-5 h-5 text-white" />
               </div>
               <div className="min-w-0">
@@ -910,7 +910,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
               </button>
               <button
                 onClick={() => setShowComponentModal(true)}
-                className="px-3 md:px-4 py-2 bg-white border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50 flex items-center gap-1.5 text-sm font-medium transition-colors"
+                className="px-3 md:px-4 py-2 bg-white border border-primary-300 text-primary-700 rounded-lg hover:bg-primary-50 flex items-center gap-1.5 text-sm font-medium transition-colors"
                 title="Record one component at a time (CA, Test, Exam…)"
               >
                 <GraduationCap className="w-4 h-4" />
@@ -927,7 +927,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                 </button>
               )}
               <button onClick={() => setActiveTab('record')}
-                className="px-3 md:px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:shadow-lg flex items-center gap-1.5 text-sm font-medium">
+                className="bg-primary-600 px-3 md:px-4 py-2 text-white rounded-lg hover:shadow-lg flex items-center gap-1.5 text-sm font-medium">
                 <Plus className="w-4 h-4" />
                 <span className="hidden sm:inline">Record All</span>
               </button>
@@ -945,7 +945,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
               return (
                 <button key={t} onClick={() => { setFilterTerm(t); setFilterSession(''); }}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap ${
-                    filterTerm === t ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                    filterTerm === t ? 'bg-primary-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                   }`}>
                   {label}
                   {count > 0 && (
@@ -958,7 +958,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
             })}
             <button onClick={() => { setFilterTerm('SESSION'); setFilterSession(sessionOptions[0]?.id ?? ''); }}
               className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                filterTerm === 'SESSION' ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                filterTerm === 'SESSION' ? 'bg-primary-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               }`}>
               By Session
             </button>
@@ -969,7 +969,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
             <div className="bg-white rounded-lg border border-gray-100 shadow-sm p-3">
               <label className="block text-xs font-medium text-gray-600 mb-1.5">Select Exam Session</label>
               <select value={filterSession} onChange={e => setFilterSession(e.target.value)}
-                className="w-full max-w-sm px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                className="w-full max-w-sm px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 outline-none">
                 <option value="">— All sessions (slower: loads every result) —</option>
                 {sessionOptions.map(s => (
                   <option key={s.id} value={s.id}>{s.label}</option>
@@ -1002,20 +1002,20 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input type="text" placeholder="Search student, subject…"
                   value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                  className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none" />
               </div>
               <button onClick={() => setShowFilters(!showFilters)}
                 className="px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-1.5">
                 <Filter className="w-4 h-4" />
                 <span className="hidden sm:inline">Filters</span>
                 {(filterSubject !== 'all' || filterStatus !== 'all' || filterLevel !== 'all') && (
-                  <span className="w-1.5 h-1.5 bg-blue-500 rounded-full" />
+                  <span className="w-1.5 h-1.5 bg-primary-500 rounded-full" />
                 )}
               </button>
               <div className="hidden md:flex border border-gray-200 rounded-lg overflow-hidden">
                 {(['table', 'card'] as ViewMode[]).map((m, i) => (
                   <button key={m} onClick={() => setViewMode(m)}
-                    className={`p-2 transition-colors ${viewMode === m ? 'bg-blue-50 text-blue-600' : 'text-gray-600 hover:bg-gray-50'} ${i > 0 ? 'border-l border-gray-200' : ''}`}>
+                    className={`p-2 transition-colors ${viewMode === m ? 'bg-primary-50 text-primary-600' : 'text-gray-600 hover:bg-gray-50'} ${i > 0 ? 'border-l border-gray-200' : ''}`}>
                     {m === 'table' ? <List className="w-4 h-4" /> : <Grid className="w-4 h-4" />}
                   </button>
                 ))}
@@ -1025,21 +1025,21 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
             {showFilters && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-2 border-t border-gray-100">
                 <select value={filterLevel} onChange={(e) => setFilterLevel(e.target.value as EducationLevel | 'all')}
-                  className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                  className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 outline-none">
                   <option value="all">All Levels</option>
                   {availableEducationLevels.map((l) => (
                     <option key={l} value={l}>{l.replace(/_/g, ' ')}</option>
                   ))}
                 </select>
                 <select value={filterSubject} onChange={(e) => setFilterSubject(e.target.value)}
-                  className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                  className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 outline-none">
                   <option value="all">All Subjects</option>
                   {availableSubjects.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
                   ))}
                 </select>
                 <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}
-                  className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                  className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 outline-none">
                   <option value="all">All Status</option>
                   <option value="draft">Draft</option>
                   <option value="approved">Approved</option>
@@ -1065,13 +1065,13 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                   {pagedResults.map((result) => (
                     
                     <div key={result.id} className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
-                      <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-3 border-b border-gray-100">
+                      <div className=" bg-gray-50 p-3 border-b border-gray-100">
                         <div className="flex items-start gap-2">
                           {result.student.profile_picture ? (
                             <img src={result.student.profile_picture} alt={result.student.full_name}
                               className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm shrink-0" />
                           ) : (
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white font-semibold shrink-0 text-sm">
+                            <div className="bg-primary-500 w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold shrink-0 text-sm">
                               {result.student.full_name.charAt(0)}
                             </div>
                           )}
@@ -1095,7 +1095,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                         </div>
                         <div className="grid grid-cols-3 gap-2 pt-2 border-t border-gray-100">
                           {[
-                            { label: 'CA', value: derivedCa(result), bg: 'bg-blue-50', text: 'text-blue-900' },
+                            { label: 'CA', value: derivedCa(result), bg: 'bg-primary-50', text: 'text-primary-900' },
                             { label: 'Exam', value: result.exam_score, bg: 'bg-purple-50', text: 'text-purple-900' },
                             { label: 'Total', value: result.total_score, bg: 'bg-green-50', text: 'text-green-900' },
                           ].map(({ label, value, bg, text }) => (
@@ -1115,8 +1115,8 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                             </span>
                           </div>
                           <div className="flex gap-1">
-                            <button onClick={() => handleViewResult(result)} className="p-1.5 hover:bg-blue-50 rounded-lg" title="View"><Eye className="w-4 h-4 text-gray-600" /></button>
-                            <button onClick={() => handleEditResult(result)} className="p-1.5 hover:bg-indigo-50 rounded-lg" title="Edit"><Edit className="w-4 h-4 text-gray-600" /></button>
+                            <button onClick={() => handleViewResult(result)} className="p-1.5 hover:bg-primary-50 rounded-lg" title="View"><Eye className="w-4 h-4 text-gray-600" /></button>
+                            <button onClick={() => handleEditResult(result)} className="p-1.5 hover:bg-primary-50 rounded-lg" title="Edit"><Edit className="w-4 h-4 text-gray-600" /></button>
                             <button onClick={() => handleDeleteResult(result)} className="p-1.5 hover:bg-red-50 rounded-lg" title="Delete"><Trash2 className="w-4 h-4 text-gray-600" /></button>
                           </div>
                         </div>
@@ -1147,13 +1147,13 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
               {filteredResults.length === 0 ? <EmptyState /> : (
                 <div className="overflow-x-auto">
                   <table className="w-full" style={{ minWidth: 1100 }}>
-                    <thead className="bg-gradient-to-r from-gray-50 to-gray-100">
+                    <thead className=" bg-gray-50 ">
                       <tr>
                         {[
                           { label: 'Student', w: 200 },
                           { label: 'Subject', w: 160 },
                           { label: 'Session', w: 180 },
-                          { label: 'CA', w: 80, cls: 'text-center bg-blue-50 text-blue-800' },
+                          { label: 'CA', w: 80, cls: 'text-center bg-primary-50 text-primary-800' },
                           { label: 'Exam', w: 80, cls: 'text-center bg-purple-50 text-purple-800' },
                           { label: 'Total', w: 80, cls: 'text-center bg-green-50 text-green-800' },
                           { label: 'Grade', w: 70, cls: 'text-center' },
@@ -1169,13 +1169,13 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-100">
                       {pagedResults.map((result, idx) => (
-                        <tr key={result.id} className={`hover:bg-blue-50/40 transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'}`}>
+                        <tr key={result.id} className={`hover:bg-primary-50/40 transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-gray-50/30'}`}>
                           <td className="px-3 py-2.5" style={{ minWidth: 200 }}>
                             <div className="flex items-center gap-2">
                               {result.student.profile_picture ? (
                                 <img src={result.student.profile_picture} alt="" className="w-8 h-8 rounded-full object-cover border-2 border-gray-200 shrink-0" />
                               ) : (
-                                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center text-white text-xs font-semibold shrink-0">
+                                <div className="bg-primary-500 w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-semibold shrink-0">
                                   {result.student.full_name?.charAt(0) || '?'}
                                 </div>
                               )}
@@ -1194,7 +1194,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                             <p className="text-xs text-gray-500 truncate">{result.exam_session?.academic_session || 'N/A'}</p>
                           </td>
                           {[
-                            { v: derivedCa(result), bg: 'bg-blue-100',   text: 'text-blue-900'   },
+                            { v: derivedCa(result), bg: 'bg-primary-100',   text: 'text-primary-900'   },
                             { v: result.exam_score,  bg: 'bg-purple-100', text: 'text-purple-900' },
                             { v: result.total_score, bg: 'bg-green-100',  text: 'text-green-900'  },
                           ].map(({ v, bg, text }, i) => (
@@ -1214,8 +1214,8 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                           </td>
                           <td className="px-3 py-2.5 text-center" style={{ minWidth: 130 }}>
                             <div className="flex items-center justify-center gap-1">
-                              <button onClick={() => handleViewResult(result)}   className="p-1.5 hover:bg-blue-50 rounded-lg" title="View"><Eye className="w-4 h-4 text-gray-600" /></button>
-                              <button onClick={() => handleEditResult(result)}   className="p-1.5 hover:bg-indigo-50 rounded-lg" title="Edit"><Edit className="w-4 h-4 text-gray-600" /></button>
+                              <button onClick={() => handleViewResult(result)}   className="p-1.5 hover:bg-primary-50 rounded-lg" title="View"><Eye className="w-4 h-4 text-gray-600" /></button>
+                              <button onClick={() => handleEditResult(result)}   className="p-1.5 hover:bg-primary-50 rounded-lg" title="Edit"><Edit className="w-4 h-4 text-gray-600" /></button>
                               <button onClick={() => handleDeleteResult(result)} className="p-1.5 hover:bg-red-50 rounded-lg" title="Delete"><Trash2 className="w-4 h-4 text-gray-600" /></button>
                             </div>
                           </td>

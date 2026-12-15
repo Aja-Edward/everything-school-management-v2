@@ -44,7 +44,7 @@ const AttachmentLink: React.FC<AttachmentLinkProps> = ({ url, name, fallbackName
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-sm text-blue-600 dark:text-blue-400 hover:underline break-all"
+        className="inline-flex items-center gap-1.5 text-sm text-primary-600 dark:text-primary-400 hover:underline break-all"
       >
         <Paperclip className="w-4 h-4 shrink-0" />
         {name || fallbackName}
@@ -53,7 +53,7 @@ const AttachmentLink: React.FC<AttachmentLinkProps> = ({ url, name, fallbackName
         type="button"
         onClick={download}
         disabled={downloading}
-        className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+        className="inline-flex items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-700 disabled:opacity-60"
       >
         {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
         {downloading ? 'Downloading…' : 'Download'}

@@ -21,7 +21,7 @@ const APPRAISAL_STATUS_CFG: Record<AppraisalStatus, { label: string; color: stri
 
 const NOTE_TYPE_CFG: Record<NoteType, { label: string; positive: boolean; color: string; borderColor: string; icon: React.ElementType }> = {
   commendation:    { label: 'Commendation',           positive: true,  color: 'bg-emerald-50 text-emerald-800', borderColor: 'border-l-emerald-400', icon: Star },
-  appreciation:    { label: 'Letter of Appreciation', positive: true,  color: 'bg-blue-50 text-blue-800',       borderColor: 'border-l-blue-400',    icon: ThumbsUp },
+  appreciation:    { label: 'Letter of Appreciation', positive: true,  color: 'bg-primary-50 text-primary-800',       borderColor: 'border-l-primary-400',    icon: ThumbsUp },
   query:           { label: 'Query',                  positive: false, color: 'bg-amber-50 text-amber-800',     borderColor: 'border-l-amber-400',   icon: MessageSquare },
   warning:         { label: 'Written Warning',        positive: false, color: 'bg-orange-50 text-orange-800',   borderColor: 'border-l-orange-400',  icon: AlertCircle },
   caution:         { label: 'Caution',                positive: false, color: 'bg-red-50 text-red-800',         borderColor: 'border-l-red-400',     icon: Shield },
@@ -30,7 +30,7 @@ const NOTE_TYPE_CFG: Record<NoteType, { label: string; positive: boolean; color:
 
 const GRADE_COLORS: Record<string, string> = {
   Excellent: 'text-emerald-700 bg-emerald-100',
-  'Very Good': 'text-blue-700 bg-blue-100',
+  'Very Good': 'text-primary-700 bg-primary-100',
   Good: 'text-violet-700 bg-violet-100',
   Average: 'text-amber-700 bg-amber-100',
   'Below Average': 'text-orange-700 bg-orange-100',
@@ -104,9 +104,9 @@ function AppraisalModal({ appraisal, onClose, onAcknowledged }: {
             </div>
           )}
           {appraisal.overall_comment && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3">
-              <p className="text-xs font-semibold text-blue-700 dark:text-blue-400 mb-1">Appraiser's Comment</p>
-              <p className="text-sm text-blue-900 dark:text-blue-200">{appraisal.overall_comment}</p>
+            <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-3">
+              <p className="text-xs font-semibold text-primary-700 dark:text-primary-400 mb-1">Appraiser's Comment</p>
+              <p className="text-sm text-primary-900 dark:text-primary-200">{appraisal.overall_comment}</p>
             </div>
           )}
           {appraisal.recommendation && (
@@ -180,9 +180,9 @@ function NoteModal({ note, onClose, onAcknowledged }: {
               <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Acknowledge receipt</p>
               <textarea rows={2} value={comment} onChange={e => setComment(e.target.value)}
                 placeholder="Optional comment…"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm resize-none focus:ring-2 focus:ring-blue-400 outline-none bg-white dark:bg-slate-800 dark:text-white" />
+                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm resize-none focus:ring-2 focus:ring-primary-400 outline-none bg-white dark:bg-slate-800 dark:text-white" />
               <button onClick={handleAcknowledge} disabled={saving}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 disabled:opacity-50">
                 <CheckCircle className="w-4 h-4" /> {saving ? 'Confirming…' : 'I Acknowledge Receipt'}
               </button>
             </div>
@@ -548,7 +548,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
           <p className="text-slate-600 dark:text-slate-400 text-sm">Loading profile...</p>
         </div>
       </div>
@@ -584,23 +584,23 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800 overflow-x-hidden">
+    <div className="bg-gray-50 dark:bg-slate-900 min-h-screen overflow-x-hidden">
       {/* Profile Header */}
-      <div className="bg-gradient-to-r from-slate-800 to-slate-900 dark:from-slate-900 dark:to-slate-950">
+      <div className="bg-primary-700 dark:bg-primary-900">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
             <div className="relative flex-shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-slate-700/50 flex items-center justify-center overflow-hidden">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-white/15 flex items-center justify-center overflow-hidden">
                 {getProfilePicture() ? (
                   <img src={getProfilePicture()} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-2xl sm:text-3xl font-bold text-slate-300">
+                  <span className="text-2xl sm:text-3xl font-bold text-white/80">
                     {user?.first_name?.charAt(0)}{user?.last_name?.charAt(0)}
                   </span>
                 )}
               </div>
               {isEditing && (
-                <button className="absolute -bottom-2 -right-2 w-10 h-10 bg-slate-700 text-white rounded-lg flex items-center justify-center shadow-lg hover:bg-slate-600 transition-colors">
+                <button className="absolute -bottom-2 -right-2 w-10 h-10 bg-white/10 text-white rounded-lg flex items-center justify-center shadow-lg hover:bg-slate-600 transition-colors">
                   <Camera className="w-5 h-5" />
                 </button>
               )}
@@ -610,7 +610,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-2 break-words">
                 {profileData?.user?.first_name || user?.first_name} {profileData?.user?.last_name || user?.last_name}
               </h1>
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm text-slate-400">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm text-white/80">
                 <span className="truncate">{profileData?.staff_type || "Teaching Staff"}</span>
                 <span>•</span>
                 <span className="truncate">ID: {profileData?.employee_id || "N/A"}</span>
@@ -621,7 +621,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
               {!isEditing ? (
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 bg-slate-700 text-white rounded-lg hover:bg-slate-600 transition-colors font-medium text-sm"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 bg-white/10 text-white rounded-lg hover:bg-slate-600 transition-colors font-medium text-sm"
                 >
                   <Edit className="w-4 h-4" />
                   <span>Edit Profile</span>
@@ -638,7 +638,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                   </button>
                   <button
                     onClick={handleCancel}
-                    className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 bg-slate-700 text-white rounded-lg hover:bg-slate-600 transition-colors font-medium text-sm"
+                    className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 bg-white/10 text-white rounded-lg hover:bg-slate-600 transition-colors font-medium text-sm"
                   >
                     <X className="w-4 h-4" />
                     <span>Cancel</span>
@@ -680,7 +680,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 py-2.5 sm:px-4 sm:py-3 rounded-xl font-medium text-xs sm:text-sm transition-all whitespace-nowrap flex-shrink-0 ${
                       activeTab === tab.id
-                        ? "bg-blue-600 text-white shadow-md"
+                        ? "bg-primary-600 text-white shadow-md"
                         : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700"
                     }`}
                   >
@@ -739,37 +739,37 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                 <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700">
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-4">Quick Stats</h3>
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                    <div className="flex items-center justify-between p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0">
+                        <div className="w-10 h-10 rounded-lg bg-primary-600 flex items-center justify-center flex-shrink-0">
                           <BookOpen className="w-5 h-5 text-white" />
                         </div>
                         <span className="text-slate-700 dark:text-slate-300 font-medium text-sm">Subjects</span>
                       </div>
-                      <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                      <span className="text-xl font-bold text-primary-600 dark:text-primary-400">
                         {profileData?.assigned_subjects?.length || 0}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                    <div className="flex items-center justify-between p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0">
+                        <div className="w-10 h-10 rounded-lg bg-primary-600 flex items-center justify-center flex-shrink-0">
                           <GraduationCap className="w-5 h-5 text-white" />
                         </div>
                         <span className="text-slate-700 dark:text-slate-300 font-medium text-sm">Classes</span>
                       </div>
-                      <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                      <span className="text-xl font-bold text-primary-600 dark:text-primary-400">
                         {profileData?.classroom_assignments?.length || 0}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                    <div className="flex items-center justify-between p-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center flex-shrink-0">
+                        <div className="w-10 h-10 rounded-lg bg-primary-600 flex items-center justify-center flex-shrink-0">
                           <Users className="w-5 h-5 text-white" />
                         </div>
                         <span className="text-slate-700 dark:text-slate-300 font-medium text-sm">Students</span>
                       </div>
                       
-                      <span className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                      <span className="text-xl font-bold text-primary-600 dark:text-primary-400">
                             {profileData?.total_students || 0}
                       </span>
                     </div>
@@ -786,7 +786,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                       {getBio().split(" ").length > 15 && (
                         <button
                           onClick={() => setShowBioModal(true)}
-                          className="mt-3 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm font-semibold transition-colors active:scale-95"
+                          className="mt-3 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 text-sm font-semibold transition-colors active:scale-95"
                         >
                           Read More →
                         </button>
@@ -814,7 +814,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                       type="text"
                       value={formData.first_name}
                       onChange={(e) => setFormData({...formData, first_name: e.target.value})}
-                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
                     />
                   </div>
                   <div>
@@ -823,7 +823,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                       type="text"
                       value={formData.last_name}
                       onChange={(e) => setFormData({...formData, last_name: e.target.value})}
-                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -832,7 +832,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({...formData, email: e.target.value})}
-                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -841,7 +841,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                       type="tel"
                       value={formData.phone_number}
                       onChange={(e) => setFormData({...formData, phone_number: e.target.value})}
-                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -850,7 +850,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                       type="date"
                       value={formData.date_of_birth}
                       onChange={(e) => setFormData({...formData, date_of_birth: e.target.value})}
-                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -859,7 +859,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                       value={formData.address}
                       onChange={(e) => setFormData({...formData, address: e.target.value})}
                       rows={3}
-                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -869,7 +869,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                       onChange={(e) => setFormData({...formData, bio: e.target.value})}
                       rows={5}
                       placeholder="Tell us about yourself, your teaching philosophy, and experience..."
-                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
+                      className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
                     />
                   </div>
                 </div>
@@ -909,7 +909,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                         {getBio().split(" ").length > 20 && (
                           <button
                             onClick={() => setShowBioModal(true)}
-                            className="mt-3 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm font-semibold transition-colors"
+                            className="mt-3 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 text-sm font-semibold transition-colors"
                           >
                             Read More →
                           </button>
@@ -940,7 +940,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                         value={formData.qualification}
                         onChange={(e) => setFormData({...formData, qualification: e.target.value})}
                         placeholder="e.g., B.Sc Education, M.Ed"
-                        className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
+                        className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
                       />
                     </div>
                     <div>
@@ -950,7 +950,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                         value={formData.specialization}
                         onChange={(e) => setFormData({...formData, specialization: e.target.value})}
                         placeholder="e.g., Mathematics, English Literature"
-                        className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
+                        className="w-full px-4 py-3 text-base border border-slate-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white transition-all"
                       />
                     </div>
                   </div>
@@ -983,7 +983,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                 <div className="flex items-center justify-between mb-4 sm:mb-6">
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Professional Development</h3>
                   <button onClick={() => openPdForm()}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700">
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white rounded-lg text-xs font-medium hover:bg-primary-700">
                     + Add Record
                   </button>
                 </div>
@@ -995,8 +995,8 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                     { label: 'Certifications', value: pdSummary?.certifications ?? '—' },
                     { label: 'Workshops / Events', value: pdSummary?.workshops ?? '—' },
                   ].map(({ label, value }) => (
-                    <div key={label} className="text-center p-4 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
-                      <div className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400 mb-1">{value}</div>
+                    <div key={label} className="text-center p-4 bg-primary-50 dark:bg-primary-900/20 rounded-2xl">
+                      <div className="text-2xl sm:text-3xl font-bold text-primary-600 dark:text-primary-400 mb-1">{value}</div>
                       <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">{label}</div>
                     </div>
                   ))}
@@ -1004,7 +1004,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
 
                 {/* Records list */}
                 {pdLoading ? (
-                  <div className="flex justify-center py-8"><div className="w-7 h-7 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" /></div>
+                  <div className="flex justify-center py-8"><div className="w-7 h-7 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin" /></div>
                 ) : pdRecords.length === 0 ? (
                   <div className="text-center py-8 text-slate-400 dark:text-slate-500 text-sm">
                     No records yet. Click "+ Add Record" to log your first training, workshop, or certification.
@@ -1013,7 +1013,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                   <div className="space-y-2">
                     {pdRecords.map(r => {
                       const TYPE_COLORS: Record<string, string> = {
-                        training: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+                        training: 'bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
                         workshop: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
                         certification: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
                         seminar: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
@@ -1064,7 +1064,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                               )}
                               {r.certificate_url && (
                                 <a href={r.certificate_url} target="_blank" rel="noopener noreferrer"
-                                  className="text-xs text-blue-600 hover:underline">View Certificate</a>
+                                  className="text-xs text-primary-600 hover:underline">View Certificate</a>
                               )}
                             </div>
                             {/* Show rejection reason to teacher */}
@@ -1081,7 +1081,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                           {r.approval_status !== 'approved' && (
                             <div className="flex items-center gap-1 flex-shrink-0">
                               <button onClick={() => openPdForm(r)}
-                                className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors" title="Edit">
+                                className="p-1.5 text-slate-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/30 rounded-lg transition-colors" title="Edit">
                                 <Edit className="w-3.5 h-3.5" />
                               </button>
                               <button onClick={() => handlePdDelete(r.id)}
@@ -1115,13 +1115,13 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                           <input type="text" value={pdFormData.title}
                             onChange={e => setPdFormData(f => ({ ...f, title: e.target.value }))}
                             placeholder="e.g. Child Psychology Workshop"
-                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-400 outline-none dark:bg-slate-800 dark:text-white" />
+                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none dark:bg-slate-800 dark:text-white" />
                         </div>
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Type *</label>
                           <select value={pdFormData.dev_type}
                             onChange={e => setPdFormData(f => ({ ...f, dev_type: e.target.value as PDType }))}
-                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-400 outline-none dark:bg-slate-800 dark:text-white">
+                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none dark:bg-slate-800 dark:text-white">
                             {([
                               ['training','Training'], ['workshop','Workshop'], ['certification','Certification'],
                               ['seminar','Seminar'], ['conference','Conference'], ['course','Online / Self-Study Course'],
@@ -1134,40 +1134,40 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                           <input type="text" value={pdFormData.provider ?? ''}
                             onChange={e => setPdFormData(f => ({ ...f, provider: e.target.value }))}
                             placeholder="e.g. TRCN, Coursera, State Ministry"
-                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-400 outline-none dark:bg-slate-800 dark:text-white" />
+                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none dark:bg-slate-800 dark:text-white" />
                         </div>
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Date Completed *</label>
                           <input type="date" value={pdFormData.date_completed}
                             onChange={e => setPdFormData(f => ({ ...f, date_completed: e.target.value }))}
-                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-400 outline-none dark:bg-slate-800 dark:text-white" />
+                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none dark:bg-slate-800 dark:text-white" />
                         </div>
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Expiry Date <span className="font-normal text-slate-400">(certs only)</span></label>
                           <input type="date" value={pdFormData.date_expires ?? ''}
                             onChange={e => setPdFormData(f => ({ ...f, date_expires: e.target.value }))}
-                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-400 outline-none dark:bg-slate-800 dark:text-white" />
+                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none dark:bg-slate-800 dark:text-white" />
                         </div>
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Duration (hours)</label>
                           <input type="number" min={0} step={0.5} value={pdFormData.duration_hours ?? ''}
                             onChange={e => setPdFormData(f => ({ ...f, duration_hours: e.target.value ? parseFloat(e.target.value) : undefined }))}
                             placeholder="e.g. 8"
-                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-400 outline-none dark:bg-slate-800 dark:text-white" />
+                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none dark:bg-slate-800 dark:text-white" />
                         </div>
                         <div>
                           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Certificate URL</label>
                           <input type="url" value={pdFormData.certificate_url ?? ''}
                             onChange={e => setPdFormData(f => ({ ...f, certificate_url: e.target.value }))}
                             placeholder="https://…"
-                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-400 outline-none dark:bg-slate-800 dark:text-white" />
+                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none dark:bg-slate-800 dark:text-white" />
                         </div>
                         <div className="sm:col-span-2">
                           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Description / Key Takeaways</label>
                           <textarea rows={3} value={pdFormData.description ?? ''}
                             onChange={e => setPdFormData(f => ({ ...f, description: e.target.value }))}
                             placeholder="Skills gained, what was covered…"
-                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-400 outline-none resize-none dark:bg-slate-800 dark:text-white" />
+                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none resize-none dark:bg-slate-800 dark:text-white" />
                         </div>
                       </div>
                       <div className="flex gap-3 pt-2 border-t border-slate-200 dark:border-slate-700">
@@ -1176,7 +1176,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                           Cancel
                         </button>
                         <button onClick={handlePdSave} disabled={pdSaving}
-                          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
+                          className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 disabled:opacity-50">
                           <Save className="w-4 h-4" /> {pdSaving ? 'Saving…' : editPd ? 'Update' : 'Add Record'}
                         </button>
                       </div>
@@ -1210,7 +1210,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                       <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mb-2">Education Levels</p>
                       <div className="flex flex-wrap gap-1.5">
                         {profileData.education_levels_detail.map((el: any) => (
-                          <span key={el.id} className="text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 px-2 py-0.5 rounded-full font-medium">
+                          <span key={el.id} className="text-xs bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 px-2 py-0.5 rounded-full font-medium">
                             {el.name}
                           </span>
                         ))}
@@ -1238,9 +1238,9 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                         <p className="text-2xl font-bold text-slate-900 dark:text-white">{appraisals.length}</p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Appraisals</p>
                       </div>
-                      <div className={`rounded-2xl p-4 text-center border shadow-sm ${latest ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-700' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`}>
-                        <p className={`text-2xl font-bold ${latest ? 'text-blue-900 dark:text-blue-100' : 'text-slate-400'}`}>{latest ? `${latest.overall_score}%` : '—'}</p>
-                        <p className={`text-xs mt-0.5 ${latest ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'}`}>Latest Score</p>
+                      <div className={`rounded-2xl p-4 text-center border shadow-sm ${latest ? 'bg-primary-50 dark:bg-primary-900/30 border-primary-200 dark:border-primary-700' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`}>
+                        <p className={`text-2xl font-bold ${latest ? 'text-primary-900 dark:text-primary-100' : 'text-slate-400'}`}>{latest ? `${latest.overall_score}%` : '—'}</p>
+                        <p className={`text-xs mt-0.5 ${latest ? 'text-primary-600 dark:text-primary-400' : 'text-slate-500'}`}>Latest Score</p>
                       </div>
                       <div className={`rounded-2xl p-4 text-center border shadow-sm ${pending > 0 ? 'bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-700' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`}>
                         <p className={`text-2xl font-bold ${pending > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-slate-400'}`}>{pending}</p>
@@ -1282,7 +1282,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
               {perfTab === 'appraisals' && (
                 <div className="space-y-3">
                   {perfLoading ? (
-                    <div className="flex justify-center py-12"><div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" /></div>
+                    <div className="flex justify-center py-12"><div className="w-8 h-8 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin" /></div>
                   ) : appraisals.length === 0 ? (
                     <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 py-12 text-center shadow-sm">
                       <Award className="w-10 h-10 text-slate-300 mx-auto mb-3" />
@@ -1290,9 +1290,9 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                     </div>
                   ) : appraisals.map(a => (
                     <button key={a.id} onClick={() => setViewAppraisal(a)}
-                      className={`w-full text-left bg-white dark:bg-slate-800 rounded-xl border p-4 hover:border-blue-300 transition-colors flex items-center gap-3 shadow-sm ${a.status === 'submitted' ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200 dark:border-slate-700'}`}>
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-blue-100 dark:bg-blue-900/30">
-                        <Star className="w-5 h-5 text-blue-600" />
+                      className={`w-full text-left bg-white dark:bg-slate-800 rounded-xl border p-4 hover:border-primary-300 transition-colors flex items-center gap-3 shadow-sm ${a.status === 'submitted' ? 'border-amber-300 ring-1 ring-amber-200' : 'border-slate-200 dark:border-slate-700'}`}>
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary-100 dark:bg-primary-900/30">
+                        <Star className="w-5 h-5 text-primary-600" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -1314,7 +1314,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
               {perfTab === 'notes' && (
                 <div className="space-y-3">
                   {perfLoading ? (
-                    <div className="flex justify-center py-12"><div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" /></div>
+                    <div className="flex justify-center py-12"><div className="w-8 h-8 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin" /></div>
                   ) : staffNotes.length === 0 ? (
                     <div className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 py-12 text-center shadow-sm">
                       <MessageSquare className="w-10 h-10 text-slate-300 mx-auto mb-3" />
@@ -1325,7 +1325,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                     const Icon = cfg.icon;
                     return (
                       <button key={note.id} onClick={() => setViewNote(note)}
-                        className={`w-full text-left bg-white dark:bg-slate-800 rounded-xl border-l-4 border border-slate-200 dark:border-slate-700 p-4 hover:border-blue-300 transition-colors flex items-start gap-3 shadow-sm ${cfg.borderColor} ${!note.is_acknowledged ? 'ring-1 ring-amber-200' : ''}`}>
+                        className={`w-full text-left bg-white dark:bg-slate-800 rounded-xl border-l-4 border border-slate-200 dark:border-slate-700 p-4 hover:border-primary-300 transition-colors flex items-start gap-3 shadow-sm ${cfg.borderColor} ${!note.is_acknowledged ? 'ring-1 ring-amber-200' : ''}`}>
                         <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${cfg.positive ? 'bg-emerald-100 dark:bg-emerald-900/30' : 'bg-orange-100 dark:bg-orange-900/30'}`}>
                           <Icon className={`w-4 h-4 ${cfg.positive ? 'text-emerald-600' : 'text-orange-600'}`} />
                         </div>
@@ -1418,7 +1418,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                       setError("Failed to copy link. Please try again.");
                     }
                   }}
-                  className="flex-1 flex items-center justify-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all font-medium shadow-lg active:scale-95"
+                  className="flex-1 flex items-center justify-center gap-2 px-5 py-3 bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-all font-medium shadow-lg active:scale-95"
                 >
                   <Share2 className="w-4 h-4" />
                   <span>Share Bio</span>

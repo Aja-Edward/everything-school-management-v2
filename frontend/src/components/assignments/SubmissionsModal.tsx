@@ -6,7 +6,7 @@ import AssignmentService, { Assignment, ClassSubmissions, Submission, describeEr
 
 const inputClass =
   'w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 ' +
-  'text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+  'text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500';
 
 interface MarkFormProps {
   assignmentId: number;
@@ -81,7 +81,7 @@ const MarkForm: React.FC<MarkFormProps> = ({ assignmentId, submission, onMarked 
           type="button"
           onClick={() => save(false)}
           disabled={saving || (!grade.trim() && !feedback.trim())}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-60"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
           {submission.is_graded ? 'Update mark' : 'Save mark'}
@@ -144,7 +144,7 @@ const SubmissionsModal: React.FC<SubmissionsModalProps> = ({ assignment, onClose
             <p className="text-center py-8 text-red-600 dark:text-red-400">The hand-ins could not be loaded.</p>
           ) : !data ? (
             <div className="flex justify-center py-10">
-              <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+              <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
             </div>
           ) : rows.length === 0 ? (
             <p className="text-center py-8 text-gray-500 dark:text-gray-400">No students are enrolled in this class.</p>

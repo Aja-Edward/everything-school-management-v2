@@ -27,7 +27,7 @@ const LessonProgressTracker: React.FC<LessonProgressTrackerProps> = ({
     textPrimary: isDarkMode ? 'text-white' : 'text-gray-900',
     textSecondary: isDarkMode ? 'text-gray-300' : 'text-gray-600',
     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
-    buttonPrimary: isDarkMode ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white',
+    buttonPrimary: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonSuccess: isDarkMode ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white',
     buttonWarning: isDarkMode ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-600 hover:bg-orange-700 text-white',
   };
@@ -142,7 +142,7 @@ const LessonProgressTracker: React.FC<LessonProgressTrackerProps> = ({
   const getProgressColor = (progress: number) => {
     if (progress < 30) return 'bg-red-500';
     if (progress < 70) return 'bg-orange-500';
-    if (progress < 100) return 'bg-blue-500';
+    if (progress < 100) return 'bg-primary-500';
     return 'bg-green-500';
   };
 

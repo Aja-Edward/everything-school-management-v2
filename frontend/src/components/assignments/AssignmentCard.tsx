@@ -46,7 +46,7 @@ const AssignmentCard: React.FC<AssignmentCardProps> = ({ assignment, showClass =
             <button
               type="button"
               onClick={() => onEdit(assignment)}
-              className="p-1.5 rounded-md text-gray-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30"
+              className="p-1.5 rounded-md text-gray-500 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/30"
               aria-label={`Edit ${assignment.title}`}
             >
               <Pencil className="w-4 h-4" />

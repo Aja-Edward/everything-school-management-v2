@@ -38,9 +38,9 @@ const LessonCalendar: React.FC<LessonCalendarProps> = ({ lessons, onViewLesson, 
     textTertiary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
     borderHover: isDarkMode ? 'border-gray-600' : 'border-gray-300',
-    iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
+    iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
     iconSecondary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
-    buttonPrimary: isDarkMode ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white',
+    buttonPrimary: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonSecondary: isDarkMode ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
   };
 
@@ -94,7 +94,7 @@ const LessonCalendar: React.FC<LessonCalendarProps> = ({ lessons, onViewLesson, 
   // Get status color
   const getStatusColor = (status: string) => {
     const colors = {
-      scheduled: 'bg-blue-100 text-blue-800 border-blue-200',
+      scheduled: 'bg-primary-100 text-primary-800 border-primary-200',
       in_progress: 'bg-orange-100 text-orange-800 border-orange-200',
       completed: 'bg-green-100 text-green-800 border-green-200',
       cancelled: 'bg-red-100 text-red-800 border-red-200',
@@ -107,7 +107,7 @@ const LessonCalendar: React.FC<LessonCalendarProps> = ({ lessons, onViewLesson, 
   const getPriorityIndicator = (lesson: Lesson) => {
     if (lesson.is_overdue) return 'bg-red-500';
     if (lesson.is_today) return 'bg-orange-500';
-    if (lesson.is_upcoming) return 'bg-blue-500';
+    if (lesson.is_upcoming) return 'bg-primary-500';
     return 'bg-gray-400';
   };
 
@@ -138,7 +138,7 @@ const LessonCalendar: React.FC<LessonCalendarProps> = ({ lessons, onViewLesson, 
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
       </div>
     );
   }
@@ -190,7 +190,7 @@ const LessonCalendar: React.FC<LessonCalendarProps> = ({ lessons, onViewLesson, 
                 placeholder="Search lessons..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className={`pl-10 pr-4 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgPrimary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                className={`pl-10 pr-4 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgPrimary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
               />
             </div>
             
@@ -198,7 +198,7 @@ const LessonCalendar: React.FC<LessonCalendarProps> = ({ lessons, onViewLesson, 
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgPrimary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgPrimary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
             >
               <option value="all">All Status</option>
               <option value="scheduled">Scheduled</option>
@@ -234,7 +234,7 @@ const LessonCalendar: React.FC<LessonCalendarProps> = ({ lessons, onViewLesson, 
                 key={index}
                 className={`min-h-[120px] p-2 border ${themeClasses.border} ${
                   isCurrentDay 
-                    ? 'bg-blue-50 border-blue-300' 
+                    ? 'bg-primary-50 border-primary-300' 
                     : isCurrentMonthDay 
                       ? themeClasses.bgPrimary 
                       : `${themeClasses.bgSecondary} opacity-50`
@@ -244,7 +244,7 @@ const LessonCalendar: React.FC<LessonCalendarProps> = ({ lessons, onViewLesson, 
                 {/* Date Number */}
                 <div className={`text-sm font-medium mb-2 ${
                   isCurrentDay 
-                    ? 'text-blue-600 font-bold' 
+                    ? 'text-primary-600 font-bold' 
                     : isCurrentMonthDay 
                       ? themeClasses.textPrimary 
                       : themeClasses.textTertiary
@@ -387,7 +387,7 @@ const LessonCalendar: React.FC<LessonCalendarProps> = ({ lessons, onViewLesson, 
       <div className={`p-4 border-t ${themeClasses.border} ${themeClasses.bgSecondary}`}>
         <div className="flex items-center justify-center space-x-6 text-sm">
           <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+            <div className="w-3 h-3 rounded-full bg-primary-500"></div>
             <span className={themeClasses.textSecondary}>Upcoming</span>
           </div>
           <div className="flex items-center space-x-2">

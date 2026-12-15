@@ -81,8 +81,8 @@ const TeacherSchedulePage: React.FC = () => {
     textSecondary: isDarkMode ? 'text-gray-300' : 'text-gray-600',
     textTertiary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
-    iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
-    buttonPrimary: isDarkMode ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white',
+    iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
+    buttonPrimary: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonSecondary: isDarkMode ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
   };
 
@@ -158,7 +158,8 @@ const TeacherSchedulePage: React.FC = () => {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h1 className={`text-3xl font-bold ${themeClasses.textPrimary} mb-2`}>
+              <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Teaching</p>
+              <h1 className={`text-2xl sm:text-3xl font-bold ${themeClasses.textPrimary} mb-2`}>
                 My Lesson Schedule
               </h1>
               <p className={`${themeClasses.textSecondary}`}>
@@ -192,7 +193,7 @@ const TeacherSchedulePage: React.FC = () => {
                     <p className={`text-sm font-medium ${themeClasses.textSecondary}`}>Total Lessons</p>
                     <p className={`text-2xl font-bold ${themeClasses.textPrimary}`}>{statistics.total_lessons}</p>
                   </div>
-                  <div className={`p-3 rounded-full ${isDarkMode ? 'bg-blue-900' : 'bg-blue-100'}`}>
+                  <div className={`p-3 rounded-full ${isDarkMode ? 'bg-primary-900' : 'bg-primary-100'}`}>
                     <BookOpen size={24} className={themeClasses.iconPrimary} />
                   </div>
                 </div>
@@ -277,14 +278,14 @@ const TeacherSchedulePage: React.FC = () => {
                 placeholder="Search lessons..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className={`pl-10 pr-4 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+                className={`pl-10 pr-4 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent`}
               />
             </div>
 
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent`}
             >
               {[{ value: 'all', label: 'All Status' }, { value: 'scheduled', label: 'Scheduled' }, { value: 'in_progress', label: 'In Progress' }, { value: 'completed', label: 'Completed' }, { value: 'cancelled', label: 'Cancelled' }, { value: 'postponed', label: 'Postponed' }].map(opt => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -294,7 +295,7 @@ const TeacherSchedulePage: React.FC = () => {
             <select
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent`}
             >
               {[{ value: 'all', label: 'All Dates' }, { value: 'today', label: 'Today' }, { value: 'tomorrow', label: 'Tomorrow' }, { value: 'this_week', label: 'This Week' }, { value: 'next_week', label: 'Next Week' }, { value: 'overdue', label: 'Overdue' }].map(opt => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -304,7 +305,7 @@ const TeacherSchedulePage: React.FC = () => {
             <select
               value={streamFilter}
               onChange={(e) => setStreamFilter(e.target.value)}
-              className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent`}
             >
               {[{ value: 'all', label: 'All Streams' }, { value: 'Science', label: 'Science' }, { value: 'Arts', label: 'Arts' }, { value: 'Commercial', label: 'Commercial' }, { value: 'Technical', label: 'Technical' }].map(opt => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>

@@ -84,7 +84,7 @@ const PublicTeacherBio: React.FC = () => {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
           <p className="text-slate-600 dark:text-slate-400 text-sm">Loading teacher profile...</p>
         </div>
       </div>
@@ -120,7 +120,7 @@ const PublicTeacherBio: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
       {/* Header */}
-      <div className="bg-blue-600 text-white">
+      <div className="bg-primary-600 text-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           <button
             onClick={() => navigate('/teacher/dashboard')}
@@ -189,8 +189,8 @@ const PublicTeacherBio: React.FC = () => {
           {/* Qualification */}
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                <Award className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                <Award className="w-5 h-5 text-primary-600 dark:text-primary-400" />
               </div>
               <h3 className="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">Qualification</h3>
             </div>
@@ -202,8 +202,8 @@ const PublicTeacherBio: React.FC = () => {
           {/* Specialization */}
           <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                <Briefcase className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                <Briefcase className="w-5 h-5 text-primary-600 dark:text-primary-400" />
               </div>
               <h3 className="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">Specialization</h3>
             </div>
@@ -217,29 +217,29 @@ const PublicTeacherBio: React.FC = () => {
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200 dark:border-slate-700 mb-6">
           <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-4 sm:mb-6">Teaching Overview</h3>
           <div className="grid grid-cols-3 gap-3 sm:gap-4">
-            <div className="text-center p-4 sm:p-5 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-blue-600 flex items-center justify-center mx-auto mb-2">
+            <div className="text-center p-4 sm:p-5 bg-primary-50 dark:bg-primary-900/20 rounded-xl">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-primary-600 flex items-center justify-center mx-auto mb-2">
                 <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <div className="text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400 mb-1">
+              <div className="text-xl sm:text-2xl font-bold text-primary-600 dark:text-primary-400 mb-1">
                 {profileData?.assigned_subjects?.length || 0}
               </div>
               <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">Subjects</div>
             </div>
-            <div className="text-center p-4 sm:p-5 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-blue-600 flex items-center justify-center mx-auto mb-2">
+            <div className="text-center p-4 sm:p-5 bg-primary-50 dark:bg-primary-900/20 rounded-xl">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-primary-600 flex items-center justify-center mx-auto mb-2">
                 <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <div className="text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400 mb-1">
+              <div className="text-xl sm:text-2xl font-bold text-primary-600 dark:text-primary-400 mb-1">
                 {profileData?.classroom_assignments?.length || 0}
               </div>
               <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">Classes</div>
             </div>
-            <div className="text-center p-4 sm:p-5 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-blue-600 flex items-center justify-center mx-auto mb-2">
+            <div className="text-center p-4 sm:p-5 bg-primary-50 dark:bg-primary-900/20 rounded-xl">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-primary-600 flex items-center justify-center mx-auto mb-2">
                 <Users className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <div className="text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400 mb-1">
+              <div className="text-xl sm:text-2xl font-bold text-primary-600 dark:text-primary-400 mb-1">
                 {profileData?.classroom_assignments?.reduce(
                   (sum: number, a: { student_count?: number }) => sum + (a.student_count || 0),
                   0
@@ -257,14 +257,14 @@ const PublicTeacherBio: React.FC = () => {
             <div className="space-y-4">
               {profileData?.user?.email && (
                 <div className="flex items-center gap-4 p-3 sm:p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
-                  <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                    <Mail className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <div className="w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
+                    <Mail className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">Email</div>
                     <a 
                       href={`mailto:${profileData.user.email}`}
-                      className="text-sm sm:text-base font-medium text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors break-all"
+                      className="text-sm sm:text-base font-medium text-slate-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition-colors break-all"
                     >
                       {profileData.user.email}
                     </a>
@@ -273,14 +273,14 @@ const PublicTeacherBio: React.FC = () => {
               )}
               {profileData?.phone_number && (
                 <div className="flex items-center gap-4 p-3 sm:p-4 bg-slate-50 dark:bg-slate-700/50 rounded-xl">
-                  <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <div className="w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
+                    <Phone className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-xs text-slate-500 dark:text-slate-400 mb-1">Phone</div>
                     <a 
                       href={`tel:${profileData.phone_number}`}
-                      className="text-sm sm:text-base font-medium text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                      className="text-sm sm:text-base font-medium text-slate-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                     >
                       {profileData.phone_number}
                     </a>

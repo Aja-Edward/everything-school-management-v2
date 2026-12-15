@@ -283,7 +283,7 @@ const TeacherAttendance: React.FC = () => {
     <TeacherDashboardLayout>
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin h-10 w-10 border-b-2 border-blue-500 rounded-full" />
+          <div className="animate-spin h-10 w-10 border-b-2 border-primary-500 rounded-full" />
           <p className="text-slate-500">Loading class…</p>
         </div>
       </div>
@@ -297,7 +297,7 @@ const TeacherAttendance: React.FC = () => {
         <h2 className="text-2xl font-bold mb-2">Class not found</h2>
         <p className="text-slate-500 mb-4">{error}</p>
         <button onClick={() => navigate('/teacher/classes')}
-          className="bg-blue-600 text-white px-4 py-2 rounded-lg">
+          className="bg-primary-600 text-white px-4 py-2 rounded-lg">
           Back to classes
         </button>
       </div>
@@ -318,7 +318,8 @@ const TeacherAttendance: React.FC = () => {
               <ArrowLeft className="w-5 h-5 text-slate-600" />
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Teaching</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
                 Attendance — {selectedClass.name}
               </h1>
               <p className="text-slate-500 text-sm mt-0.5">
@@ -330,7 +331,7 @@ const TeacherAttendance: React.FC = () => {
             {(['view', 'mark'] as const).map(mode => (
               <button key={mode} onClick={() => setViewMode(mode)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  viewMode === mode ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  viewMode === mode ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}>
                 {mode === 'view' ? <Eye className="w-4 h-4 inline mr-1" /> : <CheckSquare className="w-4 h-4 inline mr-1" />}
                 {mode.charAt(0).toUpperCase() + mode.slice(1)}
@@ -358,7 +359,7 @@ const TeacherAttendance: React.FC = () => {
                   type="date"
                   value={selectedDate}
                   onChange={e => setSelectedDate(e.target.value)}
-                  className="px-3 py-2 border border-slate-300 rounded-lg bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="px-3 py-2 border border-slate-300 rounded-lg bg-white text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
                 <button
                   onClick={() => {
@@ -387,7 +388,7 @@ const TeacherAttendance: React.FC = () => {
                     onClick={() => setSession(sess)}
                     className={`flex items-center gap-2 px-4 py-2 text-sm font-medium transition-colors ${
                       session === sess
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-primary-600 text-white'
                         : 'bg-white text-slate-600 hover:bg-slate-50'
                     }`}>
                     {sess === 'morning'
@@ -406,7 +407,7 @@ const TeacherAttendance: React.FC = () => {
                 { label: 'Present', value: stats.present, color: 'text-green-600' },
                 { label: 'Absent',  value: stats.absent,  color: 'text-red-600'   },
                 { label: 'Late',    value: stats.late,    color: 'text-yellow-600'},
-                { label: 'Rate',    value: `${stats.rate}%`, color: 'text-blue-600' },
+                { label: 'Rate',    value: `${stats.rate}%`, color: 'text-primary-600' },
               ].map(({ label, value, color }) => (
                 <div key={label} className="text-center">
                   <p className={`text-xl font-bold ${color}`}>{value}</p>
@@ -448,7 +449,7 @@ const TeacherAttendance: React.FC = () => {
             placeholder="Search by name or registration number…"
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg bg-white text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg bg-white text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
         </div>
 
@@ -483,7 +484,7 @@ const TeacherAttendance: React.FC = () => {
 
                       {/* Avatar + info */}
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center overflow-hidden shrink-0">
+                        <div className="bg-primary-500 w-9 h-9 rounded-full flex items-center justify-center overflow-hidden shrink-0">
                           {student.profile_picture
                             ? <img src={student.profile_picture} alt={student.full_name} className="w-9 h-9 object-cover" />
                             : <span className="text-white text-xs font-bold">
@@ -518,7 +519,7 @@ const TeacherAttendance: React.FC = () => {
                             ))}
                             <button onClick={() => setStudentField(student.id, 'showTimeEdit', !entry.showTimeEdit)}
                               title="Edit time in/out"
-                              className="p-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors">
+                              className="p-1.5 rounded-lg bg-slate-100 hover:bg-primary-50 text-slate-400 hover:text-primary-600 transition-colors">
                               {entry.showTimeEdit ? <ChevronUp className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
                             </button>
                           </>
@@ -544,7 +545,7 @@ const TeacherAttendance: React.FC = () => {
                             <label className="block text-xs font-medium text-slate-600 mb-1">{label}</label>
                             <input type="time" value={val || def}
                               onChange={e => setStudentField(student.id, key, e.target.value)}
-                              className="px-2 py-1 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                              className="px-2 py-1 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-primary-500" />
                           </div>
                         ))}
                         <button

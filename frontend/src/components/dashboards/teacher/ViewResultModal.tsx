@@ -96,7 +96,7 @@ const ViewResultModal: React.FC<ViewResultModalProps> = ({
             {onEdit && (
               <button
                 onClick={() => onEdit(result)}
-                className="flex items-center px-2 py-1 text-xs font-medium text-indigo-700 bg-indigo-100 rounded hover:bg-indigo-200 dark:bg-indigo-900 dark:text-indigo-200 dark:hover:bg-indigo-800"
+                className="flex items-center px-2 py-1 text-xs font-medium text-primary-700 bg-primary-100 rounded hover:bg-primary-200 dark:bg-primary-900 dark:text-primary-200 dark:hover:bg-primary-800"
               >
                 <Edit className="w-3 h-3 mr-1" />
                 Edit
@@ -147,12 +147,12 @@ const ViewResultModal: React.FC<ViewResultModalProps> = ({
 
             {/* Subject & Session Info */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3">
+              <div className="bg-primary-50 dark:bg-primary-900/20 rounded-lg p-3">
                 <div className="flex items-center mb-1">
-                  <BookOpen className="w-4 h-4 mr-1 text-blue-600 dark:text-blue-400" />
+                  <BookOpen className="w-4 h-4 mr-1 text-primary-600 dark:text-primary-400" />
                   <span className="text-xs font-medium text-gray-600 dark:text-gray-400">Subject</span>
                 </div>
-                <p className="text-sm font-medium text-blue-600 dark:text-blue-400 truncate">
+                <p className="text-sm font-medium text-primary-600 dark:text-primary-400 truncate">
                   {result.subject.name}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
@@ -189,7 +189,7 @@ const ViewResultModal: React.FC<ViewResultModalProps> = ({
                       key={cs.id}
                       className={`rounded-lg p-2.5 text-center border ${
                         cs.contributes_to_ca
-                          ? 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-100 dark:border-indigo-800'
+                          ? 'bg-primary-50 dark:bg-primary-900/20 border-primary-100 dark:border-primary-800'
                           : 'bg-gray-50 dark:bg-gray-700 border-gray-100 dark:border-gray-600'
                       }`}
                     >
@@ -198,14 +198,14 @@ const ViewResultModal: React.FC<ViewResultModalProps> = ({
                       </p>
                       <p className={`text-base font-bold mt-0.5 ${
                         cs.contributes_to_ca
-                          ? 'text-indigo-600 dark:text-indigo-400'
+                          ? 'text-primary-600 dark:text-primary-400'
                           : 'text-gray-700 dark:text-gray-300'
                       }`}>
                         {parseFloat(cs.score)}
                         <span className="text-[10px] font-normal text-gray-400 ml-0.5">/{cs.max_score}</span>
                       </p>
                       {cs.contributes_to_ca && (
-                        <span className="text-[9px] text-indigo-400 dark:text-indigo-500">CA</span>
+                        <span className="text-[9px] text-primary-400 dark:text-primary-500">CA</span>
                       )}
                     </div>
                   ))}
@@ -235,7 +235,7 @@ const ViewResultModal: React.FC<ViewResultModalProps> = ({
                   {result.total_score ?? '—'}
                 </p>
               </div>
-              <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 rounded-lg p-3 text-center">
+              <div className=" bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-3 text-center">
                 <div className="flex items-center justify-center mb-1">
                   <Award className="w-3 h-3 mr-1 text-gray-600 dark:text-gray-400" />
                   <span className="text-xs text-gray-600 dark:text-gray-400">Grade</span>

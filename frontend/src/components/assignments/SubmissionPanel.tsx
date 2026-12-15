@@ -49,18 +49,18 @@ export const SubmissionDetails: React.FC<{ submission: Submission; showMark?: bo
       <AttachmentLink url={submission.attachment_url} name={submission.attachment_name} fallbackName="Submitted file" />
     )}
     {showMark && submission.is_graded && (
-      <div className="rounded-md border border-blue-100 dark:border-blue-900/50 bg-blue-50 dark:bg-blue-900/20 px-3 py-2 text-sm">
+      <div className="rounded-md border border-primary-100 dark:border-primary-900/50 bg-primary-50 dark:bg-primary-900/20 px-3 py-2 text-sm">
         {submission.grade && (
-          <p className="font-medium text-blue-900 dark:text-blue-200">Grade: {submission.grade}</p>
+          <p className="font-medium text-primary-900 dark:text-primary-200">Grade: {submission.grade}</p>
         )}
         {submission.feedback && (
-          <p className="flex gap-1.5 text-blue-900/90 dark:text-blue-200/90 mt-1 whitespace-pre-line break-words">
+          <p className="flex gap-1.5 text-primary-900/90 dark:text-primary-200/90 mt-1 whitespace-pre-line break-words">
             <MessageSquare className="w-4 h-4 shrink-0 mt-0.5" />
             {submission.feedback}
           </p>
         )}
         {submission.graded_by_name && (
-          <p className="text-xs text-blue-800/70 dark:text-blue-300/70 mt-1">Marked by {submission.graded_by_name}</p>
+          <p className="text-xs text-primary-800/70 dark:text-primary-300/70 mt-1">Marked by {submission.graded_by_name}</p>
         )}
       </div>
     )}
@@ -144,8 +144,8 @@ export const SubmitWork: React.FC<SubmitWorkProps> = ({ assignment, onSaved, chi
               onClick={start}
               className={
                 submission
-                  ? 'text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline'
-                  : 'inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700'
+                  ? 'text-sm font-medium text-primary-600 dark:text-primary-400 hover:underline'
+                  : 'inline-flex items-center gap-1.5 rounded-md bg-primary-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-700'
               }
             >
               {submission
@@ -173,7 +173,7 @@ export const SubmitWork: React.FC<SubmitWorkProps> = ({ assignment, onSaved, chi
         </label>
         <textarea
           id={`${fieldId}-text`}
-          className="w-full min-h-[110px] rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full min-h-[110px] rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={child ? 'Type the answer here, or attach a photo of the work below.' : 'Type your answer here, or attach your work below.'}
@@ -187,7 +187,7 @@ export const SubmitWork: React.FC<SubmitWorkProps> = ({ assignment, onSaved, chi
           id={`${fieldId}-file`}
           type="file"
           accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png"
-          className="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-blue-700 dark:file:bg-blue-900/40 dark:file:text-blue-300"
+          className="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-3 file:rounded-md file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-primary-700 dark:file:bg-primary-900/40 dark:file:text-primary-300"
           onChange={(e) => setFile(e.target.files?.[0] || null)}
         />
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
@@ -216,7 +216,7 @@ export const SubmitWork: React.FC<SubmitWorkProps> = ({ assignment, onSaved, chi
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-60"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           {submission ? 'Update hand-in' : child ? `Hand in for ${child.name}` : 'Hand in'}

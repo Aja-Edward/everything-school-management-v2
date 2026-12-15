@@ -184,10 +184,10 @@ const TeacherDashboard: React.FC = () => {
   // Portal disabled
   if (!isTeacherPortalEnabled) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="bg-gray-50 dark:bg-slate-900 min-h-screen">
         <div className="flex items-center justify-center min-h-screen p-8">
           <div className="bg-white dark:bg-slate-800 rounded-3xl p-12 shadow-2xl border border-gray-100 dark:border-slate-700 text-center max-w-2xl transition-colors duration-300">
-            <div className="w-24 h-24 bg-gradient-to-br from-red-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <div className="bg-red-500 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
               <Lock className="text-white" size={40} />
             </div>
             <h2 className="text-3xl font-bold text-gray-800 dark:text-slate-100 mb-3">
@@ -207,7 +207,7 @@ const TeacherDashboard: React.FC = () => {
             </div>
             <button
               onClick={() => navigate('/')}
-              className="mt-8 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+              className="bg-primary-600 hover:bg-primary-700 mt-8 px-6 py-3 text-white rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl"
             >
               Return to Home
             </button>
@@ -220,9 +220,9 @@ const TeacherDashboard: React.FC = () => {
   // Error state
   if (error && !dashboardData) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center p-8">
+      <div className="bg-gray-50 dark:bg-slate-900 min-h-screen flex items-center justify-center p-8">
         <div className="bg-white dark:bg-slate-800 rounded-3xl p-12 shadow-2xl border border-gray-100 dark:border-slate-700 text-center max-w-2xl">
-          <div className="w-24 h-24 bg-gradient-to-br from-red-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+          <div className="bg-red-500 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
             <AlertTriangle className="text-white" size={40} />
           </div>
           <h2 className="text-3xl font-bold text-gray-800 dark:text-slate-100 mb-3">
@@ -233,7 +233,7 @@ const TeacherDashboard: React.FC = () => {
           </p>
           <button
             onClick={handleRefresh}
-            className="mt-4 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl inline-flex items-center gap-2"
+            className="bg-primary-600 hover:bg-primary-700 mt-4 px-6 py-3 text-white rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl inline-flex items-center gap-2"
           >
             <RefreshCw className="w-4 h-4" />
             Retry
@@ -253,7 +253,7 @@ const TeacherDashboard: React.FC = () => {
     }>
       <TeacherDashboardLayout>
         {loadingExtended && (
-          <div className="fixed top-4 right-4 z-50 bg-blue-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-pulse">
+          <div className="fixed top-4 right-4 z-50 bg-primary-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-pulse">
             <RefreshCw className="w-4 h-4 animate-spin" />
             <span className="text-sm">Loading additional data...</span>
           </div>

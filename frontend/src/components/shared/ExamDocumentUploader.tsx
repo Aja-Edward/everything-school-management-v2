@@ -220,7 +220,7 @@ export const ExamDocumentUploader: React.FC<ExamDocumentUploaderProps> = ({
         </p>
         <button
           onClick={() => setShowFormatGuide(!showFormatGuide)}
-          className="mt-2 text-xs text-blue-600 hover:text-blue-800 underline"
+          className="mt-2 text-xs text-primary-600 hover:text-primary-800 underline"
         >
           {showFormatGuide ? 'Hide' : 'View'} document format guide
         </button>
@@ -258,11 +258,11 @@ export const ExamDocumentUploader: React.FC<ExamDocumentUploaderProps> = ({
 
       {/* Format Guide */}
       {showFormatGuide && (
-        <div className="rounded-lg bg-blue-50 p-4 border border-blue-200 text-left">
-          <h3 className="text-sm font-semibold text-blue-900 mb-2">
+        <div className="rounded-lg bg-primary-50 p-4 border border-primary-200 text-left">
+          <h3 className="text-sm font-semibold text-primary-900 mb-2">
             {mode === 'paste' ? 'Pasted Text Format Guide' : 'Document Format Guide'}
           </h3>
-          <div className="text-xs text-blue-800 space-y-2">
+          <div className="text-xs text-primary-800 space-y-2">
             {mode === 'paste' ? (
               <>
                 <p><strong>Your pasted text should have:</strong></p>
@@ -274,7 +274,7 @@ export const ExamDocumentUploader: React.FC<ExamDocumentUploaderProps> = ({
                   <li>Optional: a line like "Answer: B" under a question's options, or a star after the correct one (B. 4 *)</li>
                   <li>Optional: a trailing "Marking Guide" or "Answer Key" listing the correct answer for each objective question</li>
                 </ul>
-                <div className="mt-3 bg-white p-3 rounded border border-blue-300 font-mono text-xs">
+                <div className="mt-3 bg-white p-3 rounded border border-primary-300 font-mono text-xs">
                   <p className="font-semibold mb-2">Example Format:</p>
                   <pre className="whitespace-pre-wrap">
 {`Section A - Objective
@@ -310,7 +310,7 @@ Marking Guide
                   <li>Put a star after the correct option: <code>B. goes *</code></li>
                   <li>End the paper with a <em>Marking Guide</em> or <em>Answer Key</em> listing <code>1. B</code>, <code>2. C</code>…</li>
                 </ul>
-                <div className="mt-3 bg-white p-3 rounded border border-blue-300 font-mono text-xs">
+                <div className="mt-3 bg-white p-3 rounded border border-primary-300 font-mono text-xs">
                   <p className="font-semibold mb-2">Example Format:</p>
                   <pre className="whitespace-pre-wrap">
 {`SECTION A: OBJECTIVE
@@ -344,7 +344,7 @@ SECTION B: THEORY
               relative border-2 border-dashed rounded-lg p-12 text-center
               transition-colors duration-200
               ${isDragging
-                ? 'border-blue-500 bg-blue-50'
+                ? 'border-primary-500 bg-primary-50'
                 : 'border-gray-300 bg-gray-50 hover:border-gray-400'
               }
             `}
@@ -408,7 +408,7 @@ SECTION B: THEORY
                   {!showFormatGuide && (
                     <button
                       onClick={() => setShowFormatGuide(true)}
-                      className="mt-3 text-xs text-blue-600 hover:text-blue-800 underline"
+                      className="mt-3 text-xs text-primary-600 hover:text-primary-800 underline"
                     >
                       View document format guide
                     </button>
@@ -445,7 +445,7 @@ SECTION B: THEORY
               }
               rows={16}
               className="w-full rounded-lg border border-gray-300 p-4 text-sm font-mono text-gray-900
-                         placeholder:text-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500
+                         placeholder:text-gray-400 focus:border-primary-500 focus:ring-1 focus:ring-primary-500
                          focus:outline-none"
             />
             <p className="mt-1 text-xs text-gray-500">
@@ -478,7 +478,7 @@ SECTION B: THEORY
                   {!showFormatGuide && (
                     <button
                       onClick={() => setShowFormatGuide(true)}
-                      className="mt-3 text-xs text-blue-600 hover:text-blue-800 underline"
+                      className="mt-3 text-xs text-primary-600 hover:text-primary-800 underline"
                     >
                       View document format guide
                     </button>
@@ -506,7 +506,7 @@ SECTION B: THEORY
       {isParsing && (
         <Card className="p-6">
           <div className="flex items-center justify-center space-x-4">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
             <div>
               <h3 className="font-semibold text-gray-900">
                 {mode === 'paste' ? 'Formatting Your Questions...' : 'Parsing Document...'}

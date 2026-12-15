@@ -344,7 +344,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
             <select
               value={selectedLevel}
               onChange={e => handleLevelChange(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
             >
               <option value="">— Select level —</option>
               {availableLevels.map(l => (
@@ -362,7 +362,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
             value={selectedClassroom}
             onChange={e => setSelectedClassroom(e.target.value)}
             disabled={!selectedLevel}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white disabled:opacity-50"
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white disabled:opacity-50"
           >
             <option value="">— Select class —</option>
             {classrooms.map(c => (
@@ -379,7 +379,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
             value={selectedSession}
             onChange={e => setSelectedSession(e.target.value)}
             disabled={!selectedLevel}
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white disabled:opacity-50"
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:text-white disabled:opacity-50"
           >
             <option value="">— Select session —</option>
             {examSessions.map((s: any) => (
@@ -394,8 +394,8 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
 
       {/* ── Status bar ── */}
       {selectedLevel && selectedClassroom && selectedSession && !loading && students.length > 0 && (
-        <div className="flex items-center justify-between bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-lg px-4 py-2.5">
-          <span className="text-sm text-blue-700 dark:text-blue-300">
+        <div className="flex items-center justify-between bg-primary-50 dark:bg-primary-900/20 border border-primary-100 dark:border-primary-800 rounded-lg px-4 py-2.5">
+          <span className="text-sm text-primary-700 dark:text-primary-300">
             {students.length} student{students.length !== 1 ? 's' : ''}
             {filledCount > 0 && ` · ${filledCount} with data entered`}
           </span>
@@ -403,7 +403,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
             <button
               onClick={loadData}
               disabled={loading}
-              className="p-1.5 text-blue-600 hover:bg-blue-100 dark:hover:bg-blue-800 rounded-lg disabled:opacity-50"
+              className="p-1.5 text-primary-600 hover:bg-primary-100 dark:hover:bg-primary-800 rounded-lg disabled:opacity-50"
               title="Refresh"
             >
               <RefreshCw className="w-4 h-4" />
@@ -411,7 +411,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
             <button
               onClick={handleSaveAll}
               disabled={savingAll}
-              className="flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="flex items-center gap-1.5 px-4 py-1.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 disabled:opacity-50"
             >
               {savingAll ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
               Save All
@@ -512,7 +512,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
                           <select
                             value={row[field] || ''}
                             onChange={e => updatePhysicalField(row.student_id, field, e.target.value)}
-                            className="w-full px-2 py-1.5 border border-gray-200 dark:border-gray-600 rounded-lg text-xs focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white bg-white"
+                            className="w-full px-2 py-1.5 border border-gray-200 dark:border-gray-600 rounded-lg text-xs focus:ring-1 focus:ring-primary-500 dark:bg-gray-700 dark:text-white bg-white"
                           >
                             <option value="">—</option>
                             {CONDUCT_CHOICES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -525,7 +525,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
                           value={row.physical_development_comment}
                           onChange={e => updatePhysicalField(row.student_id, 'physical_development_comment', e.target.value)}
                           placeholder="Optional note"
-                          className="w-full px-2 py-1.5 border border-gray-200 dark:border-gray-600 rounded-lg text-xs focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                          className="w-full px-2 py-1.5 border border-gray-200 dark:border-gray-600 rounded-lg text-xs focus:ring-1 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                         />
                       </td>
                       {(['height_beginning', 'height_end', 'weight_beginning', 'weight_end'] as const).map((field, i) => (
@@ -536,7 +536,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
                             step={i < 2 ? '1' : '0.1'}
                             value={row[field] || ''}
                             onChange={e => updatePhysicalField(row.student_id, field, e.target.value)}
-                            className="w-full px-2 py-1.5 border border-gray-200 dark:border-gray-600 rounded-lg text-xs focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                            className="w-full px-2 py-1.5 border border-gray-200 dark:border-gray-600 rounded-lg text-xs focus:ring-1 focus:ring-primary-500 dark:bg-gray-700 dark:text-white"
                             placeholder="—"
                           />
                         </td>
@@ -559,7 +559,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
                             row.student_id, 'affective', name,
                             e.target.value === '' ? null : Number(e.target.value)
                           )}
-                          className="w-full px-2 py-1.5 border border-gray-200 dark:border-gray-600 rounded-lg text-xs focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white bg-white"
+                          className="w-full px-2 py-1.5 border border-gray-200 dark:border-gray-600 rounded-lg text-xs focus:ring-1 focus:ring-primary-500 dark:bg-gray-700 dark:text-white bg-white"
                         >
                           <option value="">—</option>
                           {RATING_SCALE.map(r => (
@@ -582,7 +582,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
                             row.student_id, 'psychomotor', name,
                             e.target.value === '' ? null : Number(e.target.value)
                           )}
-                          className="w-full px-2 py-1.5 border border-gray-200 dark:border-gray-600 rounded-lg text-xs focus:ring-1 focus:ring-blue-500 dark:bg-gray-700 dark:text-white bg-white"
+                          className="w-full px-2 py-1.5 border border-gray-200 dark:border-gray-600 rounded-lg text-xs focus:ring-1 focus:ring-primary-500 dark:bg-gray-700 dark:text-white bg-white"
                         >
                           <option value="">—</option>
                           {RATING_SCALE.map(r => (
@@ -599,7 +599,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
                     <button
                       onClick={() => saveRow(row)}
                       disabled={row.saving}
-                      className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 disabled:opacity-40"
+                      className="p-1.5 rounded-lg text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/30 disabled:opacity-40"
                       title="Save this student"
                     >
                       {row.saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
@@ -623,7 +623,7 @@ const TraitsRecordingForm: React.FC<TraitsRecordingFormProps> = ({
           <button
             onClick={handleSaveAll}
             disabled={savingAll}
-            className="flex items-center gap-2 px-5 py-2 text-sm font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2 text-sm font-medium bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50"
           >
             {savingAll ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Save All

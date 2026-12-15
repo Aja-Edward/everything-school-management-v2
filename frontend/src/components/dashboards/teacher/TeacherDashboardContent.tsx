@@ -28,7 +28,7 @@ const QUICK_ACTIONS = [
     title: 'Attendance',
     description: 'Track daily attendance',
     icon: CheckSquare,
-    gradient: 'from-emerald-500 to-teal-600',
+    gradient: ' bg-emerald-500 ',
     bgLight: 'bg-emerald-50 dark:bg-emerald-900/20',
     textColor: 'text-emerald-600 dark:text-emerald-400',
     path: '/teacher/classes'
@@ -38,9 +38,9 @@ const QUICK_ACTIONS = [
     title: 'Examinations',
     description: 'Manage tests & exams',
     icon: FileText,
-    gradient: 'from-blue-500 to-indigo-600',
-    bgLight: 'bg-blue-50 dark:bg-blue-900/20',
-    textColor: 'text-blue-600 dark:text-blue-400',
+    gradient: ' bg-primary-500 ',
+    bgLight: 'bg-primary-50 dark:bg-primary-900/20',
+    textColor: 'text-primary-600 dark:text-primary-400',
     path: '/teacher/exams'
   },
   {
@@ -48,7 +48,7 @@ const QUICK_ACTIONS = [
     title: 'Results',
     description: 'Enter & view scores',
     icon: Award,
-    gradient: 'from-violet-500 to-purple-600',
+    gradient: ' bg-primary-500 ',
     bgLight: 'bg-violet-50 dark:bg-violet-900/20',
     textColor: 'text-violet-600 dark:text-violet-400',
     path: '/teacher/results'
@@ -58,7 +58,7 @@ const QUICK_ACTIONS = [
     title: 'Messages',
     description: 'Communication hub',
     icon: MessageSquare,
-    gradient: 'from-amber-500 to-orange-600',
+    gradient: ' bg-amber-500 ',
     bgLight: 'bg-amber-50 dark:bg-amber-900/20',
     textColor: 'text-amber-600 dark:text-amber-400',
     path: '/'
@@ -68,7 +68,7 @@ const QUICK_ACTIONS = [
     title: 'Schedule',
     description: 'View timetable',
     icon: Calendar,
-    gradient: 'from-rose-500 to-pink-600',
+    gradient: ' bg-rose-500 ',
     bgLight: 'bg-rose-50 dark:bg-rose-900/20',
     textColor: 'text-rose-600 dark:text-rose-400',
     path: '/teacher/schedule'
@@ -78,7 +78,7 @@ const QUICK_ACTIONS = [
     title: 'Reports',
     description: 'Analytics & insights',
     icon: BarChart3,
-    gradient: 'from-cyan-500 to-blue-600',
+    gradient: ' bg-cyan-500 ',
     bgLight: 'bg-cyan-50 dark:bg-cyan-900/20',
     textColor: 'text-cyan-600 dark:text-cyan-400',
     path: '/teacher/reports'
@@ -146,28 +146,24 @@ const navigate = useNavigate();
 
   try {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
+      <div className="bg-gray-50 dark:bg-slate-900 min-h-screen ">
         <div className="p-4 sm:p-6 lg:p-8 space-y-6">
 
           {/* Welcome Header */}
-          <div className="relative overflow-hidden bg-gradient-to-r from-slate-800 to-slate-900 dark:from-slate-900 dark:to-slate-950 rounded-2xl p-6 sm:p-8">
+          <div className="bg-primary-700 dark:bg-primary-900 relative overflow-hidden rounded-2xl p-6 sm:p-8">
             {/* Subtle decorative elements */}
-            <div className="absolute inset-0 overflow-hidden">
-              <div className="absolute -top-24 -right-24 w-64 h-64 bg-slate-700/30 rounded-full blur-3xl"></div>
-              <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-slate-600/20 rounded-full blur-2xl"></div>
-            </div>
 
             <div className="relative flex flex-col lg:flex-row gap-6 lg:items-center lg:justify-between">
               <div className="flex-1 min-w-0">
-                <p className="text-slate-400 text-sm font-medium mb-2">Teacher Dashboard</p>
+                <p className="text-white/80 text-sm font-medium mb-2">Teacher Dashboard</p>
               
                 <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
                   Welcome back, {teacherData?.user?.first_name || user?.first_name || 'Teacher'}
                 </h1>
-                <p className="text-slate-400 text-sm sm:text-base mb-4">
+                <p className="text-white/80 text-sm sm:text-base mb-4">
                   Here's your overview for today.
                 </p>
-                <div className="flex flex-wrap items-center gap-4 text-sm text-slate-400">
+                <div className="flex flex-wrap items-center gap-4 text-sm text-white/80">
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4" />
                     <span>{new Date().toLocaleDateString('en-US', {
@@ -186,7 +182,7 @@ const navigate = useNavigate();
               </div>
 
               <div className="flex items-center gap-4 flex-shrink-0">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-700/50 overflow-hidden">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white/15 overflow-hidden">
                   {teacherData?.photo ? (
                     <img
                       src={teacherData.photo}
@@ -195,7 +191,7 @@ const navigate = useNavigate();
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <Users className="w-8 h-8 text-slate-500" />
+                      <Users className="w-8 h-8 text-white/70" />
                     </div>
                   )}
                 </div>
@@ -203,7 +199,7 @@ const navigate = useNavigate();
                   <p className="font-semibold text-white">
                     {teacherData?.user?.first_name} {teacherData?.user?.last_name}
                   </p>
-                  <p className="text-slate-400 text-sm">
+                  <p className="text-white/80 text-sm">
                     {teacherData?.employee_id || 'Teacher'}
                   </p>
                 </div>
@@ -351,7 +347,7 @@ const navigate = useNavigate();
           <Section
             title="Exams & Tests"
             icon={FileText}
-            iconColor="text-blue-500"
+            iconColor="text-primary-500"
             items={exams}
             actionButtons={[
               { label: 'View Results', onClick: () => navigate('/teacher/results') },
@@ -360,8 +356,8 @@ const navigate = useNavigate();
             renderItem={(exam) => (
               <div className="flex items-center justify-between gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-slate-50/80 dark:bg-slate-700/30 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400" />
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary-600 dark:text-primary-400" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-white truncate">

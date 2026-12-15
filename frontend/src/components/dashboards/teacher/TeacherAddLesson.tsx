@@ -60,8 +60,8 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
     textPrimary: isDarkMode ? 'text-white' : 'text-gray-900',
     textSecondary: isDarkMode ? 'text-gray-300' : 'text-gray-600',
     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
-    iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
-    buttonPrimary: isDarkMode ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white',
+    iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
+    buttonPrimary: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonSecondary: isDarkMode ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
   };
 
@@ -315,10 +315,10 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
           )}
 
           {loadingData && (
-            <div className={`mb-6 p-4 rounded-lg bg-blue-100 border border-blue-300 ${isDarkMode ? 'bg-blue-900 border-blue-700' : ''}`}>
+            <div className={`mb-6 p-4 rounded-lg bg-primary-100 border border-primary-300 ${isDarkMode ? 'bg-primary-900 border-primary-700' : ''}`}>
               <div className="flex items-center space-x-2">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-                <p className={`text-blue-700 ${isDarkMode ? 'text-blue-300' : ''}`}>Loading form data...</p>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary-600"></div>
+                <p className={`text-primary-700 ${isDarkMode ? 'text-primary-300' : ''}`}>Loading form data...</p>
               </div>
             </div>
           )}
@@ -331,7 +331,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                 type="text"
                 value={formData.title}
                 onChange={(e) => handleInputChange('title', e.target.value)}
-                className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                 placeholder="Enter the topic to be treated in this lesson"
                 required
               />
@@ -344,7 +344,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                 value={formData.description}
                 onChange={(e) => handleInputChange('description', e.target.value)}
                 rows={2}
-                className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                 placeholder="Briefly describe the lesson topic or focus (e.g., 'Introduction to basic algebraic concepts')"
               />
               <span className="text-xs text-gray-400">Provide a brief summary or context for the lesson topic.</span>
@@ -362,7 +362,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                 <select
                   value={formData.teacher}
                   onChange={(e) => handleInputChange('teacher', parseInt(e.target.value))}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   disabled={loadingData}
                 >
                   <option value={0}>
@@ -383,7 +383,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                 <select
                   value={formData.subject}
                   onChange={(e) => handleInputChange('subject', parseInt(e.target.value))}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   required
                   disabled={loadingData || !formData.teacher}
                 >
@@ -407,7 +407,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                 <select
                   value={formData.classroom}
                   onChange={(e) => handleInputChange('classroom', parseInt(e.target.value))}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   required
                   disabled={loadingData || !formData.teacher}
                 >
@@ -424,7 +424,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                 <span className="text-xs text-gray-400">
                   Select a classroom where the teacher is assigned.
                   {formData.classroom && filteredClassrooms.find(c => c.id === formData.classroom)?.stream_name && (
-                    <span className="block mt-1 text-blue-600">
+                    <span className="block mt-1 text-primary-600">
                       Stream: {filteredClassrooms.find(c => c.id === formData.classroom)?.stream_name}
                     </span>
                   )}
@@ -437,7 +437,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                 <select
                   value={selectedSection}
                   onChange={(e) => handleSectionChange(parseInt(e.target.value))}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   disabled={loadingData || !formData.classroom}
                 >
                   <option value={0}>
@@ -468,7 +468,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                   value={formData.date}
                   onChange={(e) => handleInputChange('date', e.target.value)}
                   min={new Date().toISOString().split('T')[0]}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   required
                 />
               </div>
@@ -480,7 +480,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                     type="time"
                     value={formData.start_time}
                     onChange={(e) => handleInputChange('start_time', e.target.value)}
-                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                     required
                   />
                 </div>
@@ -490,7 +490,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                     type="time"
                     value={formData.end_time}
                     onChange={(e) => handleInputChange('end_time', e.target.value)}
-                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                     required
                   />
                 </div>
@@ -504,7 +504,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                   onChange={(e) => handleInputChange('duration_minutes', parseInt(e.target.value))}
                   min="15"
                   max="480"
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                 />
               </div>
             </div>
@@ -531,7 +531,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                           setNewObjective('');
                         }
                       }}
-                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                       placeholder="Add learning objective"
                     />
                     <button
@@ -548,8 +548,8 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                   {formData.learning_objectives && formData.learning_objectives.length > 0 && (
                     <div className="space-y-1">
                       {Array.isArray(formData.learning_objectives) && formData.learning_objectives.map((objective, index) => (
-                        <div key={index} className="flex items-center justify-between p-2 bg-blue-50 rounded">
-                          <span className="text-sm text-blue-800">{objective}</span>
+                        <div key={index} className="flex items-center justify-between p-2 bg-primary-50 rounded">
+                          <span className="text-sm text-primary-800">{objective}</span>
                           <button
                             type="button"
                             onClick={() => removeArrayItem('learning_objectives', index)}
@@ -579,7 +579,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                           setNewConcept('');
                         }
                       }}
-                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                       placeholder="Add key concept"
                     />
                     <button
@@ -627,7 +627,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                           setNewMaterial('');
                         }
                       }}
-                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                       placeholder="Add material"
                     />
                     <button
@@ -666,7 +666,7 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                   value={formData.teacher_notes}
                   onChange={(e) => handleInputChange('teacher_notes', e.target.value)}
                   rows={3}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   placeholder="Add any additional notes for this lesson"
                 />
               </div>

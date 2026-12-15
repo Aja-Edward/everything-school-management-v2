@@ -225,7 +225,7 @@ export const ExamPlainPage: React.FC<ExamPlainPageProps> = ({
       {/* Each Enter is one line, as in Word, rather than a spaced-out paragraph. */}
       <style>{`.exam-plain-page .ProseMirror p { margin: 0; }`}</style>
 
-      <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg text-sm text-blue-800 dark:text-blue-200 space-y-1">
+      <div className="p-3 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg text-sm text-primary-800 dark:text-primary-200 space-y-1">
         <p>
           Type the exam the way you would in Word. Press <strong>Enter</strong> for a new line, and leave
           empty lines wherever you want space. The page is saved exactly as you type it.
@@ -261,7 +261,7 @@ export const ExamPlainPage: React.FC<ExamPlainPageProps> = ({
             type="checkbox"
             checked={printAsTyped}
             onChange={(e) => onPrintAsTypedChange(e.target.checked)}
-            className="mt-0.5 rounded border-slate-300 text-blue-600"
+            className="mt-0.5 rounded border-slate-300 text-primary-600"
           />
           <span className="text-sm text-slate-700 dark:text-slate-300">
             <strong>Print this page exactly as typed</strong>
@@ -275,7 +275,7 @@ export const ExamPlainPage: React.FC<ExamPlainPageProps> = ({
           type="button"
           onClick={convert}
           disabled={converting}
-          className="flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm font-medium transition-colors"
+          className="flex items-center justify-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 text-sm font-medium transition-colors"
         >
           <Wand2 className="w-4 h-4" />
           {converting ? 'Converting…' : 'Convert to questions'}

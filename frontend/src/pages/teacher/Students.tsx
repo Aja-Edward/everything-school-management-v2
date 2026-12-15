@@ -147,7 +147,7 @@ const Students: React.FC = () => {
     switch (gender.toLowerCase()) {
       case 'male':
       case 'm':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400';
+        return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
       case 'female':
       case 'f':
         return 'bg-pink-100 text-pink-800 dark:bg-pink-900/20 dark:text-pink-400';
@@ -180,7 +180,7 @@ const Students: React.FC = () => {
       case 'SENIOR_SECONDARY':
         return 'bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400';
       case 'JUNIOR_SECONDARY':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400';
+        return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
       case 'PRIMARY':
         return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400';
       case 'NURSERY':
@@ -197,7 +197,7 @@ const Students: React.FC = () => {
         <div className="p-6 space-y-6">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="flex flex-col items-center space-y-4">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
               <p className="text-slate-600 dark:text-slate-400">
                 {isLoading ? 'Loading authentication...' : 'Loading students...'}
               </p>
@@ -221,7 +221,7 @@ const Students: React.FC = () => {
             </p>
             <button
               onClick={() => navigate('/login')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
+              className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
             >
               Go to Login
             </button>
@@ -243,7 +243,7 @@ const Students: React.FC = () => {
             </p>
             <button
               onClick={() => navigate('/teacher/classes')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
+              className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg transition-colors duration-200"
             >
               Back to Classes
             </button>
@@ -266,7 +266,8 @@ const Students: React.FC = () => {
               <ArrowLeft className="w-5 h-5 text-slate-600 dark:text-slate-400" />
             </button>
             <div>
-              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+              <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Students</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">
                 Students - {selectedClass.name}
               </h1>
               <p className="text-slate-600 dark:text-slate-400 mt-2">
@@ -302,7 +303,7 @@ const Students: React.FC = () => {
               <div className="text-sm text-slate-500 dark:text-slate-400">Total Students</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{selectedClass.max_capacity}</div>
+              <div className="text-2xl font-bold text-primary-600 dark:text-primary-400">{selectedClass.max_capacity}</div>
               <div className="text-sm text-slate-500 dark:text-slate-400">Max Capacity</div>
             </div>
             <div className="text-center">
@@ -329,13 +330,13 @@ const Students: React.FC = () => {
               placeholder="Search students by name or registration number..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
           </div>
           <select
             value={filterGender}
             onChange={(e) => setFilterGender(e.target.value)}
-            className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           >
             <option value="all">All Genders</option>
             <option value="male">Male</option>
@@ -376,7 +377,7 @@ const Students: React.FC = () => {
                 className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 hover:shadow-md transition-all duration-200"
               >
                 <div className="flex items-center space-x-4 mb-4">
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                  <div className="bg-primary-500 w-16 h-16 rounded-full flex items-center justify-center">
                     {student.profile_picture ? (
                       <img 
                         src={student.profile_picture} 
@@ -422,7 +423,7 @@ const Students: React.FC = () => {
                 <div className="flex space-x-2">
                   <button
                     onClick={() => handleViewProfile(student.id)}
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200"
+                    className="flex-1 bg-primary-600 hover:bg-primary-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200"
                   >
                     View Profile
                   </button>
@@ -468,7 +469,7 @@ const Students: React.FC = () => {
                     <tr key={student.id} className="hover:bg-slate-50 dark:hover:bg-slate-700">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mr-3">
+                          <div className="bg-primary-500 w-10 h-10 rounded-full flex items-center justify-center mr-3">
                             {student.profile_picture ? (
                               <img 
                                 src={student.profile_picture} 
@@ -507,7 +508,7 @@ const Students: React.FC = () => {
                         <div className="flex space-x-2">
                           <button
                             onClick={() => handleViewProfile(student.id)}
-                            className="text-blue-600 hover:text-blue-900 dark:hover:text-blue-400"
+                            className="text-primary-600 hover:text-primary-900 dark:hover:text-primary-400"
                           >
                             <Eye className="w-4 h-4" />
                           </button>

@@ -930,7 +930,7 @@ const submitForApproval = async () => {
       pending_approval: { color: 'bg-amber-100 text-amber-800', icon: Clock3, text: 'Pending Approval' },
       rejected: { color: 'bg-red-100 text-red-800', icon: XCircle, text: 'Rejected' },
       approved: { color: 'bg-emerald-100 text-emerald-800', icon: CheckCircle, text: 'Approved' },
-      scheduled: { color: 'bg-blue-100 text-blue-800', icon: Clock, text: 'Scheduled' },
+      scheduled: { color: 'bg-primary-100 text-primary-800', icon: Clock, text: 'Scheduled' },
       in_progress: { color: 'bg-yellow-100 text-yellow-800', icon: AlertCircle, text: 'In Progress' },
       completed: { color: 'bg-green-100 text-green-800', icon: CheckCircle, text: 'Completed' },
       cancelled: { color: 'bg-red-100 text-red-800', icon: X, text: 'Cancelled' },
@@ -979,7 +979,7 @@ const submitForApproval = async () => {
             onClick={() => setActiveTab('basic')}
             className={`px-6 py-3 text-sm font-medium ${
               activeTab === 'basic'
-                ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400'
+                ? 'border-b-2 border-primary-500 text-primary-600 dark:text-primary-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
@@ -989,7 +989,7 @@ const submitForApproval = async () => {
             onClick={() => setActiveTab('upload')}
             className={`px-6 py-3 text-sm font-medium ${
               activeTab === 'upload'
-                ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400'
+                ? 'border-b-2 border-primary-500 text-primary-600 dark:text-primary-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
@@ -1002,7 +1002,7 @@ const submitForApproval = async () => {
             onClick={() => setActiveTab('questions')}
             className={`px-6 py-3 text-sm font-medium ${
               activeTab === 'questions'
-                ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400'
+                ? 'border-b-2 border-primary-500 text-primary-600 dark:text-primary-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
@@ -1012,7 +1012,7 @@ const submitForApproval = async () => {
             onClick={() => setActiveTab('plain')}
             className={`px-6 py-3 text-sm font-medium ${
               activeTab === 'plain'
-                ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400'
+                ? 'border-b-2 border-primary-500 text-primary-600 dark:text-primary-400'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
@@ -1068,7 +1068,7 @@ const submitForApproval = async () => {
                     type="text"
                     value={formData.title}
                     onChange={(e) => handleInputChange('title', e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     placeholder="Enter exam title"
                   />
                 </div>
@@ -1080,7 +1080,7 @@ const submitForApproval = async () => {
                   <select
                     value={formData.exam_type}
                     onChange={(e) => handleInputChange('exam_type', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   >
                     <option value="">Select Exam Type</option>
                     {examTypes.map((t: any) => (
@@ -1096,7 +1096,7 @@ const submitForApproval = async () => {
                   <select
                     value={formData.subject}
                     onChange={(e) => handleInputChange('subject', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   >
                     <option value={0}>Select Subject</option>
                     {subjects.map((subject: any) => (
@@ -1114,7 +1114,7 @@ const submitForApproval = async () => {
                   <select
                     value={formData.grade_level}
                     onChange={(e) => handleInputChange('grade_level', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   >
                     <option value={0}>Select Grade Level</option>
                     {gradeLevels.map((gradeLevel: any) => (
@@ -1132,7 +1132,7 @@ const submitForApproval = async () => {
                   <select
                     value={formData.difficulty_level ?? ''}
                     onChange={(e) => handleInputChange('difficulty_level', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   >
                     <option value="">Select Difficulty</option>
                     {difficultyLevels.map((d: any) => (
@@ -1149,7 +1149,7 @@ const submitForApproval = async () => {
                     type="number"
                     value={formData.duration_minutes}
                     onChange={(e) => handleInputChange('duration_minutes', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     min="15"
                     max="300"
                   />
@@ -1165,7 +1165,7 @@ const submitForApproval = async () => {
                     type="date"
                     value={formData.exam_date}
                     onChange={(e) => handleInputChange('exam_date', e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   />
                 </div>
 
@@ -1177,7 +1177,7 @@ const submitForApproval = async () => {
                     type="time"
                     value={formData.start_time}
                     onChange={(e) => handleInputChange('start_time', e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   />
                 </div>
 
@@ -1189,7 +1189,7 @@ const submitForApproval = async () => {
                     type="time"
                     value={formData.end_time}
                     onChange={(e) => handleInputChange('end_time', e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                   />
                 </div>
               </div>
@@ -1203,7 +1203,7 @@ const submitForApproval = async () => {
                     type="text"
                     value={formData.venue}
                     onChange={(e) => handleInputChange('venue', e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     placeholder="e.g., Room 101, Computer Lab"
                   />
                 </div>
@@ -1215,7 +1215,7 @@ const submitForApproval = async () => {
                   <textarea
                     value={formData.instructions}
                     onChange={(e) => handleInputChange('instructions', e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                     rows={3}
                     placeholder="General instructions for students"
                   />
@@ -1282,14 +1282,14 @@ const submitForApproval = async () => {
                       <div className="space-y-4">
                         <div>
                           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Section Instructions (Objective)</label>
-                          <textarea value={objectiveInstructions} onChange={(e) => setObjectiveInstructions(e.target.value)} className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white resize-y" rows={Math.min(8, Math.max(3, objectiveInstructions.split('\n').length + 1))} placeholder="Instructions for this section, e.g. &quot;Choose the correct option&quot;" />
+                          <textarea value={objectiveInstructions} onChange={(e) => setObjectiveInstructions(e.target.value)} className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white resize-y" rows={Math.min(8, Math.max(3, objectiveInstructions.split('\n').length + 1))} placeholder="Instructions for this section, e.g. &quot;Choose the correct option&quot;" />
                           {showPassages && (
                             <div className="mt-3"><SectionPassageField section="Section" value={objectivePassage} onChange={setObjectivePassage} /></div>
                           )}
                           <div className="mt-2"><SoundClipField value={sectionAudio.objective} onChange={(clip) => setSectionClip('objective', clip)} forWhat="this section" /></div>
                         </div>
                         <div className="flex items-center justify-between">
-                          <button onClick={addObjectiveQuestion} className="flex items-center space-x-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                          <button onClick={addObjectiveQuestion} className="flex items-center space-x-2 px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
                             <Plus className="w-4 h-4" />
                             <span>Add Question</span>
                           </button>
@@ -1317,11 +1317,11 @@ const submitForApproval = async () => {
                                     question={question}
                                     onChange={(next) => replaceObjectiveQuestion(index, next)}
                                     renderOption={(letter) => (
-                                      <MathTextInput value={question[`option${letter}`] ?? ''} onChange={(value) => updateObjectiveQuestion(index, `option${letter}`, value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder={`Option ${letter}`} />
+                                      <MathTextInput value={question[`option${letter}`] ?? ''} onChange={(value) => updateObjectiveQuestion(index, `option${letter}`, value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder={`Option ${letter}`} />
                                     )}
                                   />
                                   <div className="grid grid-cols-2 gap-3">
-                                    <input type="number" value={question.marks} onChange={(e) => updateObjectiveQuestion(index, 'marks', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Marks" min="1" />
+                                    <input type="number" value={question.marks} onChange={(e) => updateObjectiveQuestion(index, 'marks', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Marks" min="1" />
                                   </div>
                                 </div>
                               </div>
@@ -1335,7 +1335,7 @@ const submitForApproval = async () => {
                       <div className="space-y-4">
                         <div>
                           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Section Instructions (Theory)</label>
-                          <textarea value={theoryInstructions} onChange={(e) => setTheoryInstructions(e.target.value)} className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white resize-y" rows={Math.min(8, Math.max(3, theoryInstructions.split('\n').length + 1))} placeholder="Instructions for this section, e.g. &quot;Answer any FIVE questions&quot;" />
+                          <textarea value={theoryInstructions} onChange={(e) => setTheoryInstructions(e.target.value)} className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white resize-y" rows={Math.min(8, Math.max(3, theoryInstructions.split('\n').length + 1))} placeholder="Instructions for this section, e.g. &quot;Answer any FIVE questions&quot;" />
                           {showPassages && (
                             <div className="mt-3"><SectionPassageField section="Section" value={theoryPassage} onChange={setTheoryPassage} /></div>
                           )}
@@ -1369,9 +1369,9 @@ const submitForApproval = async () => {
                                     onChange={(audio) => setTheoryQuestions(prev => prev.map((q, i) => (i === index ? { ...q, audio } : q)))} />
 
                                   <div className="grid grid-cols-3 gap-3">
-                                    <input type="text" value={question.expectedPoints} onChange={(e) => updateTheoryQuestion(index, 'expectedPoints', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Expected points" />
-                                    <input type="number" value={question.marks} onChange={(e) => updateTheoryQuestion(index, 'marks', parseInt(e.target.value))} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Marks" min="1" />
-                                    <input type="text" value={question.wordLimit} onChange={(e) => updateTheoryQuestion(index, 'wordLimit', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Word limit" />
+                                    <input type="text" value={question.expectedPoints} onChange={(e) => updateTheoryQuestion(index, 'expectedPoints', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Expected points" />
+                                    <input type="number" value={question.marks} onChange={(e) => updateTheoryQuestion(index, 'marks', parseInt(e.target.value))} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Marks" min="1" />
+                                    <input type="text" value={question.wordLimit} onChange={(e) => updateTheoryQuestion(index, 'wordLimit', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Word limit" />
                                   </div>
 
                                   <div className="space-y-2">
@@ -1446,7 +1446,7 @@ const submitForApproval = async () => {
                       <div className="space-y-4">
                         <div>
                           <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Section Instructions (Practical)</label>
-                          <textarea value={practicalInstructions} onChange={(e) => setPracticalInstructions(e.target.value)} className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" rows={2} placeholder="Enter instructions for this section" />
+                          <textarea value={practicalInstructions} onChange={(e) => setPracticalInstructions(e.target.value)} className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" rows={2} placeholder="Enter instructions for this section" />
                         </div>
                         <div className="flex items-center justify-between">
                           <button onClick={addPracticalQuestion} className="flex items-center space-x-2 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
@@ -1473,12 +1473,12 @@ const submitForApproval = async () => {
                                     enableTables={true}
                                   />
                                   <div className="grid grid-cols-2 gap-3">
-                                    <input type="text" value={question.materials} onChange={(e) => updatePracticalQuestion(index, 'materials', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Required materials" />
-                                    <input type="text" value={question.expectedOutcome} onChange={(e) => updatePracticalQuestion(index, 'expectedOutcome', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Expected outcome" />
+                                    <input type="text" value={question.materials} onChange={(e) => updatePracticalQuestion(index, 'materials', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Required materials" />
+                                    <input type="text" value={question.expectedOutcome} onChange={(e) => updatePracticalQuestion(index, 'expectedOutcome', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Expected outcome" />
                                   </div>
                                   <div className="grid grid-cols-2 gap-3">
-                                    <input type="number" value={question.marks} onChange={(e) => updatePracticalQuestion(index, 'marks', parseInt(e.target.value))} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Marks" min="1" />
-                                    <input type="text" value={question.timeLimit} onChange={(e) => updatePracticalQuestion(index, 'timeLimit', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Time limit" />
+                                    <input type="number" value={question.marks} onChange={(e) => updatePracticalQuestion(index, 'marks', parseInt(e.target.value))} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Marks" min="1" />
+                                    <input type="text" value={question.timeLimit} onChange={(e) => updatePracticalQuestion(index, 'timeLimit', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Time limit" />
                                   </div>
                                 </div>
                               </div>
@@ -1517,8 +1517,8 @@ const submitForApproval = async () => {
                           return (
                             <div className="space-y-4">
                               <div className="grid grid-cols-2 gap-3">
-                                <input type="text" value={custom.name} onChange={(e) => updateCustomField('name', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Section name (e.g., Comprehension)" />
-                                <input type="text" value={custom.instructions} onChange={(e) => updateCustomField('instructions', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Section instructions" />
+                                <input type="text" value={custom.name} onChange={(e) => updateCustomField('name', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Section name (e.g., Comprehension)" />
+                                <input type="text" value={custom.instructions} onChange={(e) => updateCustomField('instructions', e.target.value)} className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Section instructions" />
                               </div>
                               <SoundClipField value={custom.audio} onChange={(audio) => updateCustomField('audio', audio)} forWhat="this section" />
                               <div className="flex items-center justify-between">
@@ -1548,7 +1548,7 @@ const submitForApproval = async () => {
                                         <SoundClipField value={q.audio} onChange={(audio) => updateCustomQuestion(qi, 'audio', audio)} />
                                         <div className="flex items-center gap-3">
                                           <label className="text-sm text-slate-600 dark:text-slate-300">Marks:</label>
-                                          <input type="number" value={q.marks} onChange={(e) => updateCustomQuestion(qi, 'marks', parseInt(e.target.value))} className="w-24 px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Marks" min="0" />
+                                          <input type="number" value={q.marks} onChange={(e) => updateCustomQuestion(qi, 'marks', parseInt(e.target.value))} className="w-24 px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" placeholder="Marks" min="0" />
                                         </div>
                                       </div>
                                       <div className="space-y-2 mt-2">
@@ -1650,7 +1650,7 @@ const submitForApproval = async () => {
             </button>
 
                       {(!editingExam || editingStatusCode === 'draft' || editingStatusCode === 'rejected') && (
-              <button onClick={submitForApproval} disabled={loading || !currentTeacherId} className="flex items-center justify-center space-x-2 px-4 py-2.5 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium">
+              <button onClick={submitForApproval} disabled={loading || !currentTeacherId} className="flex items-center justify-center space-x-2 px-4 py-2.5 sm:py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium">
                 <CheckCircle className="w-4 h-4" />
                 <span>{loading ? 'Submitting...' : 'Submit for Review'}</span>
               </button>

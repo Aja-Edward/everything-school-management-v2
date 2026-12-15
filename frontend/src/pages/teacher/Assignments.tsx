@@ -15,7 +15,7 @@ import AssignmentService, {
 
 const inputClass =
   'w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 ' +
-  'text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+  'text-gray-900 dark:text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500';
 const labelClass = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
 
 interface FormState {
@@ -196,7 +196,7 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({ options, editing, defau
               id="as-file"
               type="file"
               accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.jpg,.jpeg,.png"
-              className="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-2 file:text-blue-700 dark:file:bg-blue-900/40 dark:file:text-blue-300"
+              className="block w-full text-sm text-gray-600 dark:text-gray-300 file:mr-3 file:rounded-md file:border-0 file:bg-primary-50 file:px-3 file:py-2 file:text-primary-700 dark:file:bg-primary-900/40 dark:file:text-primary-300"
               onChange={(e) => set('attachment', e.target.files?.[0] || null)}
             />
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">PDF, Word, Excel, PowerPoint or image, up to 10 MB.</p>
@@ -231,7 +231,7 @@ const AssignmentForm: React.FC<AssignmentFormProps> = ({ options, editing, defau
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-md bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-60"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             {editing ? 'Save changes' : 'Post assignment'}
@@ -292,7 +292,8 @@ const TeacherAssignmentsPage: React.FC = () => {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Assignments</h1>
+            <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Teaching</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">Assignments</h1>
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Work you set shows on the dashboards of the class's students and their parents.
             </p>
@@ -301,7 +302,7 @@ const TeacherAssignmentsPage: React.FC = () => {
             type="button"
             onClick={openNew}
             disabled={options.length === 0}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-md bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50"
           >
             <Plus className="w-4 h-4" /> New assignment
           </button>
@@ -321,7 +322,7 @@ const TeacherAssignmentsPage: React.FC = () => {
 
         {loading ? (
           <div className="flex justify-center py-16">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+            <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
           </div>
         ) : options.length === 0 && assignments.length === 0 ? (
           <div className="text-center py-16 text-gray-500 dark:text-gray-400">
@@ -341,7 +342,7 @@ const TeacherAssignmentsPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setViewingHandIns(a)}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-primary-400 hover:underline"
                 >
                   <Inbox className="w-4 h-4" />
                   Hand-ins: {a.submission_count ?? 0} of {a.student_count ?? 0}

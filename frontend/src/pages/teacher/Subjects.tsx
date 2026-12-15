@@ -190,7 +190,7 @@ const Subjects: React.FC = () => {
       <TeacherDashboardLayout>
         <div className="flex items-center justify-center min-h-screen">
           <div className="text-center">
-            <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
+            <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-primary-600" />
             <p className="text-slate-600">Loading your subjects...</p>
           </div>
         </div>
@@ -229,7 +229,8 @@ const Subjects: React.FC = () => {
         <div className="mb-6 sm:mb-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex-1">
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">My Subjects</h1>
+              <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Teaching</p>
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">My Subjects</h1>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1 sm:mt-2">
                 Manage and view all subjects assigned to you
               </p>
@@ -237,7 +238,7 @@ const Subjects: React.FC = () => {
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="flex items-center space-x-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 text-sm sm:text-base w-full sm:w-auto justify-center"
+              className="flex items-center space-x-2 px-3 sm:px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 text-sm sm:text-base w-full sm:w-auto justify-center"
             >
               {refreshing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -254,8 +255,8 @@ const Subjects: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-6 mb-6 sm:mb-8">
             <div className="bg-white dark:bg-slate-800 rounded-xl p-4 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex-shrink-0">
-                  <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 dark:text-blue-400" />
+                <div className="p-2 bg-primary-100 dark:bg-primary-900/20 rounded-lg flex-shrink-0">
+                  <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600 dark:text-primary-400" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 truncate">Total Subjects</p>
@@ -302,8 +303,8 @@ const Subjects: React.FC = () => {
 
             <div className="bg-white dark:bg-slate-800 rounded-xl p-4 sm:p-6 shadow-sm border border-slate-200 dark:border-slate-700">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-indigo-100 dark:bg-indigo-900/20 rounded-lg flex-shrink-0">
-                  <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-600 dark:text-indigo-400" />
+                <div className="p-2 bg-primary-100 dark:bg-primary-900/20 rounded-lg flex-shrink-0">
+                  <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-primary-600 dark:text-primary-400" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 truncate">Total Periods/Week</p>
@@ -326,7 +327,7 @@ const Subjects: React.FC = () => {
                   placeholder="Search subjects..."
                   value={searchTerm}
                   onChange={(e) => handleSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 text-sm sm:text-base border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                  className="w-full pl-10 pr-4 py-2 text-sm sm:text-base border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
                 />
               </div>
             </div>
@@ -336,7 +337,7 @@ const Subjects: React.FC = () => {
               <select
                 value={filterCategory}
                 onChange={(e) => handleFilterChange(e.target.value, filterEducationLevel)}
-                className="px-3 py-2 text-sm sm:text-base border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                className="px-3 py-2 text-sm sm:text-base border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
               >
                 <option value="all">All Categories</option>
                 <option value="core">Core</option>
@@ -348,7 +349,7 @@ const Subjects: React.FC = () => {
               <select
                 value={filterEducationLevel}
                 onChange={(e) => handleFilterChange(filterCategory, e.target.value)}
-                className="px-3 py-2 text-sm sm:text-base border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
+                className="px-3 py-2 text-sm sm:text-base border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
               >
                 <option value="all">All Levels</option>
                 <option value="NURSERY">Nursery</option>
@@ -410,7 +411,7 @@ const Subjects: React.FC = () => {
                 <div className="flex items-start justify-between gap-3 mb-3 sm:mb-4">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center space-x-2 mb-2">
-                      <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
+                      <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 text-primary-600 dark:text-primary-400 flex-shrink-0" />
                       <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white truncate">
                         {subject.name}
                       </h3>
@@ -441,7 +442,7 @@ const Subjects: React.FC = () => {
                       </span>
                     )}
                     {subject.education_levels && subject.education_levels.length > 0 && (
-                      <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-full whitespace-nowrap">
+                      <span className="px-2 py-1 bg-primary-100 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 rounded-full whitespace-nowrap">
                         {getEducationLevelDisplay(subject.education_levels[0])}
                       </span>
                     )}
@@ -466,7 +467,7 @@ const Subjects: React.FC = () => {
                               {assignment.classroom_name}
                             </span>
                             {assignment.is_class_teacher && (
-                              <span className="px-1.5 sm:px-2 py-0.5 sm:py-1 text-xs bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 rounded-full whitespace-nowrap">
+                              <span className="px-1.5 sm:px-2 py-0.5 sm:py-1 text-xs bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400 rounded-full whitespace-nowrap">
                                 Class Teacher
                               </span>
                             )}
@@ -482,7 +483,7 @@ const Subjects: React.FC = () => {
 
                         <button
                           onClick={() => navigate(`/teacher/subjects/${subject.id}`)}
-                          className="flex items-center justify-center space-x-1.5 sm:space-x-2 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors w-full sm:w-auto whitespace-nowrap"
+                          className="flex items-center justify-center space-x-1.5 sm:space-x-2 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors w-full sm:w-auto whitespace-nowrap"
                         >
                           <Eye className="w-3 h-3" />
                           <span>View Subject</span>

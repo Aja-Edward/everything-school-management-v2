@@ -136,7 +136,7 @@ const Classes: React.FC = () => {
       case 'SENIOR_SECONDARY':
         return 'bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400';
       case 'JUNIOR_SECONDARY':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400';
+        return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
       case 'PRIMARY':
         return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400';
       case 'NURSERY':
@@ -156,7 +156,7 @@ const Classes: React.FC = () => {
         <div className="p-6 space-y-6">
           <div className="flex items-center justify-center min-h-[400px]">
             <div className="flex flex-col items-center space-y-4">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
               <p className="text-slate-600 dark:text-slate-400">Loading your classes...</p>
             </div>
           </div>
@@ -171,7 +171,8 @@ const Classes: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">My Classes & Attendance</h1>
+            <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Teaching</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">My Classes & Attendance</h1>
             <p className="text-slate-600 dark:text-slate-400 mt-2">
               Select a class to mark attendance, view students, or manage class information
             </p>
@@ -195,7 +196,7 @@ const Classes: React.FC = () => {
           <button 
             onClick={handleRefresh}
             disabled={refreshing}
-            className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors duration-200"
+            className="bg-primary-600 hover:bg-primary-700 disabled:bg-primary-400 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors duration-200"
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
             <span>{refreshing ? 'Refreshing...' : 'Refresh'}</span>
@@ -236,14 +237,14 @@ const Classes: React.FC = () => {
         )}
 
         {/* Instructions */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+        <div className="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4">
           <div className="flex items-start space-x-3">
-            <CheckSquare className="w-5 h-5 text-blue-600 dark:text-blue-400 mt-0.5" />
+            <CheckSquare className="w-5 h-5 text-primary-600 dark:text-primary-400 mt-0.5" />
             <div className="flex-1">
-              <h3 className="text-blue-800 dark:text-blue-200 text-sm font-medium mb-1">
+              <h3 className="text-primary-800 dark:text-primary-200 text-sm font-medium mb-1">
                 How to Mark Attendance
               </h3>
-              <p className="text-blue-700 dark:text-blue-300 text-xs">
+              <p className="text-primary-700 dark:text-primary-300 text-xs">
                 Click on any class card below, then click the "Mark Attendance" button to record student attendance for that class. 
                 Each class card shows all subjects you teach in that classroom.
               </p>
@@ -260,13 +261,13 @@ const Classes: React.FC = () => {
               placeholder="Search classes, subjects, or subject codes..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
           </div>
           <select
             value={filterSection}
             onChange={(e) => setFilterSection(e.target.value)}
-            className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
           >
             <option value="all">All Education Levels</option>
             <option value="nursery">Nursery</option>
@@ -300,7 +301,7 @@ const Classes: React.FC = () => {
               <div
                   key={cls.id}
                 className={`bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 hover:shadow-md transition-all duration-200 cursor-pointer ${
-                  selectedClass?.id === cls.id ? 'ring-2 ring-blue-500' : ''
+                  selectedClass?.id === cls.id ? 'ring-2 ring-primary-500' : ''
                 }`}
                 onClick={() => handleClassSelect(cls)}
               >
@@ -313,7 +314,7 @@ const Classes: React.FC = () => {
                   </div>
                   <div className="flex items-center space-x-2">
                     {cls.is_class_teacher && (
-                      <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 text-xs rounded-full">
+                      <span className="px-2 py-1 bg-primary-100 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400 text-xs rounded-full">
                         Class Teacher
                       </span>
                     )}
@@ -349,7 +350,7 @@ const Classes: React.FC = () => {
                         cls.all_subjects.map((subject: any, index: number) => (
                           <span
                             key={subject.id || index}
-                            className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400"
+                            className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400"
                           >
                             {subject.name} ({subject.code})
                           </span>
@@ -384,7 +385,7 @@ const Classes: React.FC = () => {
                       e.stopPropagation();
                       handleViewStudents(cls.id);
                     }}
-                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center justify-center space-x-1"
+                    className="flex-1 bg-primary-600 hover:bg-primary-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center justify-center space-x-1"
                   >
                     <Eye className="w-4 h-4" />
                     <span>View Students</span>
@@ -466,7 +467,7 @@ const Classes: React.FC = () => {
                                 {subject.name} ({subject.code})
                               </span>
                               {subject.is_primary_teacher && (
-                                <span className="ml-2 text-xs bg-blue-100 text-blue-800 dark:bg-blue-900/20 dark:text-blue-400 px-2 py-1 rounded-full">
+                                <span className="ml-2 text-xs bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400 px-2 py-1 rounded-full">
                                   Primary
                                 </span>
                               )}
@@ -515,16 +516,16 @@ const Classes: React.FC = () => {
 
                   <button
                     onClick={() => handleViewStudents(selectedClass.id)}
-                    className="w-full flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors duration-200"
+                    className="w-full flex items-center justify-between p-3 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-900/30 transition-colors duration-200"
                   >
                     <div className="flex items-center space-x-3">
-                      <Eye className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                      <Eye className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                       <div className="text-left">
-                        <p className="font-medium text-blue-900 dark:text-blue-100">View Students</p>
-                        <p className="text-sm text-blue-600 dark:text-blue-400">See class roster and details</p>
+                        <p className="font-medium text-primary-900 dark:text-primary-100">View Students</p>
+                        <p className="text-sm text-primary-600 dark:text-primary-400">See class roster and details</p>
                       </div>
                     </div>
-                    <CheckCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <CheckCircle className="w-4 h-4 text-primary-600 dark:text-primary-400" />
                   </button>
 
                   <button

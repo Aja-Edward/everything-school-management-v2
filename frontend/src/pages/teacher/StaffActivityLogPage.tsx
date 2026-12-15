@@ -339,7 +339,8 @@ const StaffActivityLogPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Account</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
             <ClipboardList className="w-5 h-5 text-violet-600" /> My Activity Log
           </h1>
           <p className="text-slate-500 text-sm mt-0.5">Record and track your daily activities</p>
@@ -400,7 +401,7 @@ const StaffActivityLogPage: React.FC = () => {
               </div>
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button onClick={() => setViewLog(log)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50" title="View">
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50" title="View">
                   <Eye className="w-4 h-4" />
                 </button>
                 {log.status === 'pending' && (

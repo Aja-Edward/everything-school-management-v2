@@ -66,11 +66,11 @@ const PerformanceCardSkeleton: React.FC = () => (
 
 const TeacherDashboardSkeleton: React.FC = () => {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
+    <div className="bg-gray-50 dark:bg-slate-900 min-h-screen ">
       <div className="p-4 sm:p-6 lg:p-8 space-y-6">
 
         {/* Welcome Header Skeleton */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-slate-800 to-slate-900 dark:from-slate-900 dark:to-slate-950 rounded-2xl p-6 sm:p-8">
+        <div className="bg-slate-800 dark:bg-slate-900 relative overflow-hidden rounded-2xl p-6 sm:p-8">
           <div className="relative flex flex-col lg:flex-row gap-6 lg:items-center lg:justify-between">
             <div className="flex-1 min-w-0">
               <SkeletonPulse className="w-28 h-4 mb-3 !bg-slate-700" />

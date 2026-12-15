@@ -50,8 +50,8 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
     textPrimary: isDarkMode ? 'text-white' : 'text-gray-900',
     textSecondary: isDarkMode ? 'text-gray-300' : 'text-gray-600',
     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
-    iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
-    buttonPrimary: isDarkMode ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white',
+    iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
+    buttonPrimary: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonSecondary: isDarkMode ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
     buttonSuccess: isDarkMode ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white',
     buttonWarning: isDarkMode ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-600 hover:bg-orange-700 text-white',
@@ -104,7 +104,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
 
   const getStatusColor = (status: string) => {
     const colors = {
-      scheduled: 'bg-blue-100 text-blue-800 border-blue-200',
+      scheduled: 'bg-primary-100 text-primary-800 border-primary-200',
       in_progress: 'bg-orange-100 text-orange-800 border-orange-200',
       completed: 'bg-green-100 text-green-800 border-green-200',
       cancelled: 'bg-red-100 text-red-800 border-red-200',
@@ -141,7 +141,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   ID: {lesson.id}
                 </span>
                 {lesson.classroom_stream_name && (
-                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-blue-100 text-blue-800 border-blue-200`}>
+                  <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-primary-100 text-primary-800 border-primary-200`}>
                     {lesson.classroom_stream_name}
                   </span>
                 )}
@@ -164,7 +164,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
           )}
 
           {/* Lesson Context Information */}
-          <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="mb-6 p-4 bg-primary-50 rounded-lg border border-primary-200">
             <h3 className={`text-sm font-semibold ${themeClasses.textPrimary} mb-2 flex items-center space-x-2`}>
               <Users size={16} className={themeClasses.iconPrimary} />
               <span>Lesson Context</span>
@@ -205,7 +205,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   type="text"
                   value={formData.title}
                   onChange={(e) => handleInputChange('title', e.target.value)}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   placeholder="Enter lesson title"
                   required
                 />
@@ -217,7 +217,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   value={formData.description}
                   onChange={(e) => handleInputChange('description', e.target.value)}
                   rows={3}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   placeholder="Enter lesson description"
                 />
               </div>
@@ -228,7 +228,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   <select
                     value={formData.lesson_type}
                     onChange={(e) => handleInputChange('lesson_type', e.target.value)}
-                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   >
                     {LessonService.getLessonTypes().map(type => (
                       <option key={type.value} value={type.value}>{type.label}</option>
@@ -240,7 +240,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   <select
                     value={formData.difficulty_level}
                     onChange={(e) => handleInputChange('difficulty_level', e.target.value)}
-                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   >
                     {LessonService.getDifficultyLevels().map(level => (
                       <option key={level.value} value={level.value}>{level.label}</option>
@@ -262,7 +262,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                 <select
                   value={formData.status}
                   onChange={(e) => handleInputChange('status', e.target.value)}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                 >
                   {LessonService.getLessonStatuses().map(status => (
                     <option key={status.value} value={status.value}>{status.label}</option>
@@ -277,7 +277,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                     type="time"
                     value={formData.actual_start_time}
                     onChange={(e) => handleInputChange('actual_start_time', e.target.value)}
-                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   />
                 </div>
                 <div>
@@ -286,7 +286,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                     type="time"
                     value={formData.actual_end_time}
                     onChange={(e) => handleInputChange('actual_end_time', e.target.value)}
-                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   />
                 </div>
               </div>
@@ -318,7 +318,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                     value={formData.attendance_count}
                     onChange={(e) => handleInputChange('attendance_count', parseInt(e.target.value))}
                     min="0"
-                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   />
                 </div>
                 <div>
@@ -329,7 +329,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                     onChange={(e) => handleInputChange('participation_score', parseInt(e.target.value))}
                     min="0"
                     max="100"
-                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                    className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   />
                 </div>
               </div>
@@ -357,7 +357,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                           setNewObjective('');
                         }
                       }}
-                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                       placeholder="Add learning objective"
                     />
                     <button
@@ -374,8 +374,8 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   {formData.learning_objectives && formData.learning_objectives.length > 0 && (
                     <div className="space-y-1">
                       {formData.learning_objectives.map((objective, index) => (
-                        <div key={index} className="flex items-center justify-between p-2 bg-blue-50 rounded">
-                          <span className="text-sm text-blue-800">{objective}</span>
+                        <div key={index} className="flex items-center justify-between p-2 bg-primary-50 rounded">
+                          <span className="text-sm text-primary-800">{objective}</span>
                           <button
                             type="button"
                             onClick={() => removeArrayItem('learning_objectives', index)}
@@ -405,7 +405,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                           setNewConcept('');
                         }
                       }}
-                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                       placeholder="Add key concept"
                     />
                     <button
@@ -453,7 +453,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                           setNewMaterial('');
                         }
                       }}
-                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                      className={`flex-1 px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                       placeholder="Add material"
                     />
                     <button
@@ -500,7 +500,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   value={formData.teacher_notes}
                   onChange={(e) => handleInputChange('teacher_notes', e.target.value)}
                   rows={3}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   placeholder="Add teacher notes"
                 />
               </div>
@@ -511,7 +511,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   value={formData.lesson_notes}
                   onChange={(e) => handleInputChange('lesson_notes', e.target.value)}
                   rows={3}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   placeholder="Add lesson notes"
                 />
               </div>
@@ -522,7 +522,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   value={formData.student_feedback}
                   onChange={(e) => handleInputChange('student_feedback', e.target.value)}
                   rows={3}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   placeholder="Add student feedback"
                 />
               </div>
@@ -533,7 +533,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   value={formData.admin_notes}
                   onChange={(e) => handleInputChange('admin_notes', e.target.value)}
                   rows={3}
-                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                  className={`w-full px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500`}
                   placeholder="Add admin notes"
                 />
               </div>
