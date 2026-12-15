@@ -33,6 +33,7 @@ import LandingPageTab from '@/components/dashboards/admin/settingtab/components/
 import { useSettings } from '@/contexts/SettingsContext';
 import SettingsService from '@/services/SettingsService';
 
+import { PageHeader } from '@/components/ui/page';
 const SettingsDashboard = () => {
   const [activeTab, setActiveTab] = useState('general');
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -106,19 +107,22 @@ const SettingsDashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto p-6">
+    <div>
+      <div className="max-w-7xl mx-auto">
         {/* Success Message */}
         {successMessage && (
-          <div className="fixed top-4 right-4 bg-gray-900 text-white px-4 py-2.5 rounded-lg shadow-lg z-50 text-sm font-medium">
+          <div className="fixed top-4 right-4 bg-primary-600 text-white px-4 py-2.5 rounded-lg shadow-lg z-50 text-sm font-medium">
             {successMessage}
           </div>
         )}
 
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-xl font-semibold text-gray-900">Settings</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage your application preferences and configurations</p>
+          <PageHeader
+            eyebrow="School"
+            title="Settings"
+            description="Your school's details, academic calendar, results, design and access."
+          />
         </div>
 
         {/* Tab Navigation */}
@@ -132,7 +136,7 @@ const SettingsDashboard = () => {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-gray-900 text-white'
+                      ? 'bg-primary-600 text-white'
                       : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                   }`}
                 >
@@ -164,7 +168,7 @@ const SettingsDashboard = () => {
                   </button>
                   <button
                     onClick={handleRetry}
-                    className="px-3 py-1.5 text-sm font-medium text-white bg-gray-900 rounded-lg hover:bg-gray-800 transition-colors"
+                    className="px-3 py-1.5 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 transition-colors"
                   >
                     Retry
                   </button>

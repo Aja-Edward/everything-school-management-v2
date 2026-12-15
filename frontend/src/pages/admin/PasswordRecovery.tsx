@@ -15,6 +15,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
+import { PageHeader } from '@/components/ui/page';
 const PasswordRecovery: React.FC = () => {
   const [username, setUsername] = useState('');
   const [loading, setLoading] = useState(false);
@@ -236,18 +237,20 @@ console.log('teacher result', result?.userDetails)
 
   const userTypes = [
     { prefix: 'ADM', label: 'Admin', color: 'bg-purple-50 text-purple-700' },
-    { prefix: 'TCH', label: 'Teacher', color: 'bg-blue-50 text-blue-700' },
+    { prefix: 'TCH', label: 'Teacher', color: 'bg-primary-50 text-primary-700' },
     { prefix: 'STU', label: 'Student', color: 'bg-green-50 text-green-700' },
     { prefix: 'PAR', label: 'Parent', color: 'bg-amber-50 text-amber-700' },
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div>
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
         <div className="mb-6">
-          <h1 className="text-xl font-semibold text-gray-900">Password Recovery</h1>
-          <p className="text-sm text-gray-500 mt-0.5">Reset passwords for students, teachers, parents, and admins</p>
+          <PageHeader
+            eyebrow="People"
+            title="Password recovery"
+            description="Reset passwords for students, teachers, parents and admins."
+          />
         </div>
 
         {/* Supported User Types */}
@@ -285,7 +288,7 @@ console.log('teacher result', result?.userDetails)
                     handlePasswordReset();
                   }
                 }}
-                className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                className="w-full pl-9 pr-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 placeholder="Enter username (e.g., ADM/GTS/OCT/25/001)"
                 disabled={loading}
               />
@@ -293,7 +296,7 @@ console.log('teacher result', result?.userDetails)
             <button
               onClick={handlePasswordReset}
               disabled={loading || !username.trim()}
-              className="flex items-center gap-2 px-4 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />

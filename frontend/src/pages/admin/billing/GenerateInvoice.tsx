@@ -13,6 +13,7 @@ import { generateInvoice, getInvoiceQuote, formatCurrency, invoicePeriodLabel } 
 import type { BillingPeriod, InvoiceQuote } from '@/types/types';
 import { useNavigate } from 'react-router-dom';
 
+import { PageHeader } from '@/components/ui/page';
 // ============================================================================
 // HELPERS
 // ============================================================================
@@ -86,7 +87,7 @@ export const GenerateInvoice: React.FC = () => {
   const canGenerate = !!quote && quote.student_count > 0 && !isGenerating;
 
   return (
-    <div className="container mx-auto p-6 max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={() => navigate('/admin/billing')}>
@@ -95,13 +96,11 @@ export const GenerateInvoice: React.FC = () => {
         </Button>
       </div>
 
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Generate Invoice</h1>
-        <p className="text-gray-600 mt-1">
-          You are billed per active student. The Basic package covers every service except
-          add-ons such as CBT and Gate Tracker, which are charged on top when switched on.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Billing"
+        title="Generate invoice"
+        description="You are billed per active student. The Basic package covers every service except add-ons such as CBT and Gate Tracker, which are charged on top when switched on."
+      />
 
       {/* Billing period */}
       <Card>
@@ -121,7 +120,7 @@ export const GenerateInvoice: React.FC = () => {
                 disabled={isGenerating}
                 className={`text-left p-4 rounded-lg border-2 transition-colors ${
                   billingPeriod === option.value
-                    ? 'border-blue-600 bg-blue-50'
+                    ? 'border-primary-600 bg-primary-50'
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
               >

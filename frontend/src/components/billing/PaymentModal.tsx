@@ -79,12 +79,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               <div className="grid gap-4 md:grid-cols-2">
                 {/* Paystack Option */}
                 <Card
-                  className="p-6 cursor-pointer hover:shadow-lg transition-all hover:border-blue-500 group"
+                  className="p-6 cursor-pointer hover:shadow-lg transition-all hover:border-primary-500 group"
                   onClick={() => setSelectedMethod('paystack')}
                 >
                   <div className="text-center space-y-4">
-                    <div className="bg-blue-100 group-hover:bg-blue-200 transition-colors p-4 rounded-full inline-flex">
-                      <CreditCard className="h-8 w-8 text-blue-600" />
+                    <div className="bg-primary-100 group-hover:bg-primary-200 transition-colors p-4 rounded-full inline-flex">
+                      <CreditCard className="h-8 w-8 text-primary-600" />
                     </div>
                     <div>
                       <h3 className="font-semibold text-lg text-gray-900">

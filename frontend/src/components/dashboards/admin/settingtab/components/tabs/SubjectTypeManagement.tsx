@@ -204,7 +204,7 @@ const SubjectTypeManagement = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="w-7 h-7 animate-spin text-blue-600 mr-3" />
+        <Loader2 className="w-7 h-7 animate-spin text-primary-600 mr-3" />
         <span className="text-gray-500">Loading subject types…</span>
       </div>
     );
@@ -217,7 +217,7 @@ const SubjectTypeManagement = () => {
         {/* ── Header ── */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Layers className="w-8 h-8 text-indigo-600" />
+            <Layers className="w-8 h-8 text-primary-600" />
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Subject Types</h1>
               <p className="text-gray-500 text-sm mt-0.5">
@@ -241,8 +241,8 @@ const SubjectTypeManagement = () => {
             { label: 'Inactive', value: types.length - totalActive },
           ].map(({ label, value }) => (
             <div key={label} className="bg-white rounded-xl shadow-sm p-5 flex items-center gap-4">
-              <div className="p-2.5 rounded-lg bg-indigo-50">
-                <Layers className="w-5 h-5 text-indigo-600" />
+              <div className="p-2.5 rounded-lg bg-primary-50">
+                <Layers className="w-5 h-5 text-primary-600" />
               </div>
               <div>
                 <p className="text-xs font-medium text-gray-500">{label}</p>
@@ -257,7 +257,7 @@ const SubjectTypeManagement = () => {
           <div className="flex flex-col sm:flex-row gap-3 mb-4 items-start sm:items-center justify-between">
             <button
               onClick={() => setShowModal(true)}
-              className="bg-gray-900 text-white px-4 py-2.5 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm font-medium"
+              className="bg-primary-600 text-white px-4 py-2.5 rounded-lg hover:bg-primary-700 transition-colors flex items-center gap-2 text-sm font-medium"
             >
               <Plus className="w-4 h-4" /> Add Subject Type
             </button>
@@ -269,7 +269,7 @@ const SubjectTypeManagement = () => {
               <input
                 type="text"
                 placeholder="Search types…"
-                className="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent w-52"
+                className="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent w-52"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
               />
@@ -307,7 +307,7 @@ const SubjectTypeManagement = () => {
                 </p>
                 <button
                   onClick={() => setShowModal(true)}
-                  className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-indigo-700 transition-colors"
+                  className="bg-primary-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-primary-700 transition-colors"
                 >
                   Create your first subject type
                 </button>
@@ -329,7 +329,7 @@ const SubjectTypeManagement = () => {
                   <tr key={type.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center text-xs font-bold text-indigo-700 shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center text-xs font-bold text-primary-700 shrink-0">
                           {type.name.charAt(0).toUpperCase()}
                         </div>
                         <span className="text-sm font-semibold text-gray-900">{type.name}</span>
@@ -361,7 +361,7 @@ const SubjectTypeManagement = () => {
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex gap-1">
-                        <button onClick={() => handleEdit(type)} className="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors">
+                        <button onClick={() => handleEdit(type)} className="p-1.5 text-primary-500 hover:bg-primary-50 rounded-lg transition-colors">
                           <Edit className="w-4 h-4" />
                         </button>
                         <button onClick={() => { setTypeToDelete(type); setShowDeleteModal(true); }} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
@@ -400,7 +400,7 @@ const SubjectTypeManagement = () => {
                   </label>
                   <input
                     type="text"
-                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.name ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
+                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent ${errors.name ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
                     placeholder="e.g. Science, Arts, Commercial"
                     value={formData.name}
                     onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
@@ -417,7 +417,7 @@ const SubjectTypeManagement = () => {
                     </label>
                     <input
                       type="text"
-                      className={`w-full px-3 py-2.5 border rounded-lg text-sm font-mono focus:ring-2 focus:ring-indigo-500 focus:border-transparent ${errors.code ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
+                      className={`w-full px-3 py-2.5 border rounded-lg text-sm font-mono focus:ring-2 focus:ring-primary-500 focus:border-transparent ${errors.code ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
                       placeholder="e.g. SCI"
                       value={formData.code}
                       onChange={e => setFormData(prev => ({ ...prev, code: e.target.value.toUpperCase() }))}
@@ -432,7 +432,7 @@ const SubjectTypeManagement = () => {
                     <input
                       type="number"
                       min={0}
-                      className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                      className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                       value={formData.display_order}
                       onChange={e => setFormData(prev => ({ ...prev, display_order: parseInt(e.target.value) || 0 }))}
                     />
@@ -443,7 +443,7 @@ const SubjectTypeManagement = () => {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">Description</label>
                   <textarea
-                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
+                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
                     placeholder="e.g. For students in the Science stream"
                     rows={2}
                     value={formData.description}
@@ -473,7 +473,7 @@ const SubjectTypeManagement = () => {
                       <button
                         type="button"
                         onClick={() => setFormData(prev => ({ ...prev, [field]: !prev[field] }))}
-                        className={`relative w-11 h-6 rounded-full transition-colors ${formData[field] ? 'bg-indigo-600' : 'bg-gray-300'}`}
+                        className={`relative w-11 h-6 rounded-full transition-colors ${formData[field] ? 'bg-primary-600' : 'bg-gray-300'}`}
                       >
                         <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${formData[field] ? 'translate-x-5' : ''}`} />
                       </button>
@@ -487,7 +487,7 @@ const SubjectTypeManagement = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={saving}
-                  className="flex-1 bg-indigo-600 text-white py-2.5 rounded-lg hover:bg-indigo-700 transition-colors flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-60"
+                  className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-60"
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   {editingType ? 'Update Type' : 'Create Type'}

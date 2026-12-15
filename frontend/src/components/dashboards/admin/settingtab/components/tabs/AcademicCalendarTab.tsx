@@ -695,7 +695,7 @@ const loadData = async () => {
           </div>
           <button
             onClick={loadData}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-black text-white text-sm font-semibold rounded-lg hover:bg-gray-800 active:bg-gray-900 transition-colors self-start sm:self-auto"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 active:bg-gray-900 transition-colors self-start sm:self-auto"
           >
             <RefreshCw className="w-4 h-4" />
             Refresh
@@ -758,7 +758,7 @@ const loadData = async () => {
             onClick={() => setActiveSection(tab)}
             className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-colors ${
               activeSection === tab
-                ? 'bg-black text-white'
+                ? 'bg-primary-600 text-white'
                 : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
             }`}
           >
@@ -779,7 +779,7 @@ const loadData = async () => {
             </div>
             <button
               onClick={() => setShowSessionForm(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-black text-white text-sm font-semibold rounded-lg hover:bg-gray-800 transition-colors self-start sm:self-auto"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 transition-colors self-start sm:self-auto"
             >
               <Plus className="w-4 h-4" /> Add Session
             </button>
@@ -798,7 +798,7 @@ const loadData = async () => {
                 </p>
                 <button
                   onClick={() => setShowSessionForm(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-black text-white text-sm font-semibold rounded-lg hover:bg-gray-800 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 transition-colors"
                 >
                   <Plus className="w-4 h-4" /> Create Session
                 </button>
@@ -812,7 +812,7 @@ const loadData = async () => {
                       <div className="flex flex-wrap items-center gap-2 mb-1">
                         <h4 className="text-sm font-bold text-gray-900 truncate">{session.name}</h4>
                         {session.is_current && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-black text-white rounded-full">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-primary-600 text-white rounded-full">
                             <CheckCircle className="w-3 h-3" /> Current
                           </span>
                         )}
@@ -881,7 +881,7 @@ const loadData = async () => {
             </div>
             <button
               onClick={() => setShowTermForm(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-black text-white text-sm font-semibold rounded-lg hover:bg-gray-800 transition-colors self-start sm:self-auto"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 transition-colors self-start sm:self-auto"
             >
               <Plus className="w-4 h-4" /> Add Term
             </button>
@@ -900,7 +900,7 @@ const loadData = async () => {
                 </p>
                 <button
                   onClick={() => setShowTermForm(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-black text-white text-sm font-semibold rounded-lg hover:bg-gray-800 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 transition-colors"
                 >
                   <Plus className="w-4 h-4" /> Create Term
                 </button>
@@ -916,7 +916,7 @@ const loadData = async () => {
                         <div className="flex flex-wrap items-center gap-2">
                           <h4 className="text-sm font-bold text-gray-900">{getTermDisplayName(term.name)}</h4>
                           {term.is_current && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-black text-white rounded-full">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-primary-600 text-white rounded-full">
                               <CheckCircle className="w-3 h-3" /> Current
                             </span>
                           )}
@@ -1076,7 +1076,7 @@ const loadData = async () => {
               <button
                 onClick={() => editingSession ? handleUpdateSession(editingSession) : handleCreateSession()}
                 disabled={saving}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 text-sm font-semibold bg-black text-white rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 text-sm font-semibold bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
               >
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 {editingSession ? 'Update' : 'Create'}
@@ -1231,7 +1231,7 @@ const loadData = async () => {
               <button
                 onClick={() => editingTerm ? handleUpdateTerm(editingTerm) : handleCreateTerm()}
                 disabled={saving}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 text-sm font-semibold bg-black text-white rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 text-sm font-semibold bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
               >
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 {editingTerm ? 'Update' : 'Create'}

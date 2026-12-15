@@ -88,7 +88,7 @@ const StreamConfigurationManager: React.FC = () => {
 
   const getStreamColor = (streamType: string | undefined) => {
     switch (streamType) {
-      case 'SCIENCE': return 'from-cyan-500 to-blue-600';
+      case 'SCIENCE': return 'from-cyan-500 to-primary-600';
       case 'ARTS': return 'from-amber-500 to-orange-600';
       case 'COMMERCIAL': return 'from-emerald-500 to-teal-600';
       case 'TECHNICAL': return 'from-violet-500 to-purple-600';
@@ -98,7 +98,7 @@ const StreamConfigurationManager: React.FC = () => {
 
   const getRoleColor = (role: string) => {
     switch (role) {
-      case 'cross_cutting': return 'bg-blue-50 text-blue-700 border-blue-200';
+      case 'cross_cutting': return 'bg-primary-50 text-primary-700 border-primary-200';
       case 'core': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'elective': return 'bg-amber-50 text-amber-700 border-amber-200';
       default: return 'bg-slate-50 text-slate-700 border-slate-200';
@@ -132,7 +132,7 @@ const StreamConfigurationManager: React.FC = () => {
           </div>
           <h3 className="text-lg font-semibold text-slate-900 mb-2">Failed to Load Configuration</h3>
           <p className="text-slate-600 mb-6">{error}</p>
-          <Button onClick={loadAllData} className="bg-gradient-to-r from-cyan-500 to-blue-600">
+          <Button onClick={loadAllData} className="bg-gradient-to-r from-cyan-500 to-primary-600">
             Try Again
           </Button>
         </div>
@@ -160,7 +160,7 @@ const StreamConfigurationManager: React.FC = () => {
           <Button
             onClick={setupDefaultConfigurations}
             disabled={isLoading}
-            className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white shadow-lg"
+            className="bg-gradient-to-r from-cyan-500 to-primary-600 hover:from-cyan-600 hover:to-primary-700 text-white shadow-lg"
           >
             <Sparkles className="w-4 h-4 mr-2" />
             Setup Defaults
@@ -283,7 +283,7 @@ const StreamConfigurationManager: React.FC = () => {
               <p className="text-slate-600 mb-6">
                 This {currentStream?.name} stream doesn't have a {selectedRole} configuration yet.
               </p>
-              <Button onClick={setupDefaultConfigurations} className="bg-gradient-to-r from-cyan-500 to-blue-600">
+              <Button onClick={setupDefaultConfigurations} className="bg-gradient-to-r from-cyan-500 to-primary-600">
                 <Sparkles className="w-4 h-4 mr-2" />
                 Setup Defaults
               </Button>

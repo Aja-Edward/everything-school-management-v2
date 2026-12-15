@@ -237,7 +237,7 @@ const TermClosures: React.FC<Props> = ({ termId, termStart, termEnd }) => {
             <button
               onClick={save}
               disabled={saving}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-black text-white rounded-md hover:bg-gray-800 disabled:opacity-50"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold bg-primary-600 text-white rounded-md hover:bg-primary-700 disabled:opacity-50"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save holiday
             </button>

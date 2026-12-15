@@ -40,7 +40,7 @@ const Field: React.FC<{ label: string; hint?: string; children: React.ReactNode 
 const Input: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = (props) => (
   <input {...props}
     className={`w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 placeholder-gray-400
-      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${props.className ?? ''}`} />
+      focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all ${props.className ?? ''}`} />
 );
 
 /**
@@ -63,18 +63,18 @@ const saveProblem = (e: unknown): string => {
 const Textarea: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = (props) => (
   <textarea {...props}
     className={`w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 placeholder-gray-400
-      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-none ${props.className ?? ''}`} />
+      focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none ${props.className ?? ''}`} />
 );
 
 const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = (props) => (
   <select {...props}
     className={`w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800
-      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${props.className ?? ''}`} />
+      focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all ${props.className ?? ''}`} />
 );
 
 const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string }> = ({ checked, onChange, label }) => (
   <label className="inline-flex items-center gap-2.5 cursor-pointer">
-    <div className={`relative w-10 h-5 rounded-full transition-colors ${checked ? 'bg-blue-600' : 'bg-gray-200'}`}
+    <div className={`relative w-10 h-5 rounded-full transition-colors ${checked ? 'bg-primary-600' : 'bg-gray-200'}`}
       onClick={() => onChange(!checked)}>
       <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
     </div>
@@ -195,7 +195,7 @@ const SectionEditor: React.FC<{
                 <button
                   onClick={() => bannerFileRef.current?.click()}
                   disabled={bannerUploading || !section.id}
-                  className="inline-flex items-center gap-2 px-3 py-2 text-sm border border-blue-200 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors disabled:opacity-50">
+                  className="inline-flex items-center gap-2 px-3 py-2 text-sm border border-primary-200 bg-primary-50 text-primary-700 rounded-lg hover:bg-primary-100 transition-colors disabled:opacity-50">
                   <Upload className="w-3.5 h-3.5" />
                   {bannerUploading ? 'Uploading…' : section.banner_image ? 'Replace Banner' : 'Upload Banner'}
                 </button>
@@ -265,7 +265,7 @@ const SectionEditor: React.FC<{
                       <button
                         type="button"
                         onClick={() => setPhones([...phones, ''])}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-600 border border-blue-200 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary-600 border border-primary-200 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors"
                       >
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M12 5v14M5 12h14"/></svg>
                         Add Phone Number
@@ -536,7 +536,7 @@ const LandingPageTab: React.FC = () => {
   if (!landing && !error) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -637,9 +637,9 @@ const LandingPageTab: React.FC = () => {
             />
           </div>
 
-          <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl text-sm text-blue-700">
+          <div className="p-4 bg-primary-50 border border-primary-100 rounded-xl text-sm text-primary-700">
             <p className="font-medium mb-1">Preview your landing page</p>
-            <p className="text-blue-600 text-xs">Open your school subdomain in a new tab to see the live preview. Admins can see unpublished pages.</p>
+            <p className="text-primary-600 text-xs">Open your school subdomain in a new tab to see the live preview. Admins can see unpublished pages.</p>
           </div>
         </div>
       )}
@@ -653,7 +653,7 @@ const LandingPageTab: React.FC = () => {
               {(['static', 'carousel'] as const).map(type => (
                 <button key={type} onClick={() => upd({ hero_type: type })}
                   className={`p-4 rounded-xl border-2 text-left transition-all
-                    ${landing?.hero_type === type ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
+                    ${landing?.hero_type === type ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:border-gray-300'}`}>
                   <div className="font-semibold text-sm text-gray-800 capitalize mb-1">{type === 'static' ? 'Static Image' : 'Carousel (Slideshow)'}</div>
                   <p className="text-xs text-gray-500">
                     {type === 'static' ? 'One background image or color gradient' : 'Cycle through event carousel images'}
@@ -734,7 +734,7 @@ const LandingPageTab: React.FC = () => {
                     <button
                       onClick={() => carouselFileRef.current?.click()}
                       disabled={carouselUploading}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 text-sm border-2 border-dashed border-blue-200 rounded-xl hover:border-blue-400 hover:bg-blue-50 text-blue-600 transition-colors disabled:opacity-50 w-full justify-center"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 text-sm border-2 border-dashed border-primary-200 rounded-xl hover:border-primary-400 hover:bg-primary-50 text-primary-600 transition-colors disabled:opacity-50 w-full justify-center"
                     >
                       <ImagePlus className="w-4 h-4" />
                       {carouselUploading ? 'Uploading…' : 'Add Carousel Image'}
@@ -811,7 +811,7 @@ const LandingPageTab: React.FC = () => {
                         onClick={() => upd({ ribbon_speed: speed })}
                         className={`p-3 rounded-xl border-2 text-sm font-medium capitalize transition-all ${
                           landing.ribbon_speed === speed
-                            ? 'border-blue-500 bg-blue-50 text-blue-700'
+                            ? 'border-primary-500 bg-primary-50 text-primary-700'
                             : 'border-gray-200 text-gray-600 hover:border-gray-300'
                         }`}
                       >
@@ -960,7 +960,7 @@ const LandingPageTab: React.FC = () => {
                     ...prev,
                     { id: 0, label: preset.label, url: preset.url, link_type: preset.link_type, open_in_new_tab: false, is_enabled: true, display_order: prev.length },
                   ])}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-gray-200 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 text-gray-700 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-white border border-gray-200 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 text-gray-700 transition-colors"
                 >
                   <Plus className="w-3 h-3" /> {preset.label}
                 </button>

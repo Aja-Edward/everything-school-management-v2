@@ -250,8 +250,8 @@ const DomainTab: React.FC<DomainTabProps> = () => {
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div className="p-5 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
-              <Globe className="w-5 h-5 text-indigo-600" />
+            <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+              <Globe className="w-5 h-5 text-primary-600" />
             </div>
             <div>
               <h3 className="text-sm font-semibold text-gray-900">Custom Domain</h3>
@@ -326,7 +326,7 @@ const DomainTab: React.FC<DomainTabProps> = () => {
                       setError(null);
                     }}
                     placeholder="yourdomain.com"
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                   />
                   {domainAvailable !== null && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -361,7 +361,7 @@ const DomainTab: React.FC<DomainTabProps> = () => {
             <button
               onClick={handleSetCustomDomain}
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
@@ -393,7 +393,7 @@ const DomainTab: React.FC<DomainTabProps> = () => {
                 {/* CNAME Record */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-medium rounded">CNAME</span>
+                    <span className="px-2 py-0.5 bg-primary-100 text-primary-700 text-xs font-medium rounded">CNAME</span>
                     <span className="text-sm text-gray-700">For www subdomain</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
@@ -470,7 +470,7 @@ const DomainTab: React.FC<DomainTabProps> = () => {
               <button
                 onClick={handleVerifyDomain}
                 disabled={isVerifying}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isVerifying ? (
                   <>
@@ -508,16 +508,16 @@ const DomainTab: React.FC<DomainTabProps> = () => {
       </div>
 
       {/* Help Section */}
-      <div className="bg-blue-50 rounded-xl p-5 border border-blue-100">
-        <h4 className="text-sm font-semibold text-blue-900 mb-2">Need help with DNS configuration?</h4>
-        <p className="text-sm text-blue-800 mb-3">
+      <div className="bg-primary-50 rounded-xl p-5 border border-primary-100">
+        <h4 className="text-sm font-semibold text-primary-900 mb-2">Need help with DNS configuration?</h4>
+        <p className="text-sm text-primary-800 mb-3">
           DNS settings vary by domain provider. Here are guides for common providers:
         </p>
         <div className="flex flex-wrap gap-2">
           {['GoDaddy', 'Namecheap', 'Cloudflare', 'Google Domains'].map((provider) => (
             <span
               key={provider}
-              className="px-3 py-1 bg-white text-blue-700 text-xs font-medium rounded-full border border-blue-200"
+              className="px-3 py-1 bg-white text-primary-700 text-xs font-medium rounded-full border border-primary-200"
             >
               {provider}
             </span>

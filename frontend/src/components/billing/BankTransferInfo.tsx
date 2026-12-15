@@ -95,9 +95,9 @@ export const BankTransferInfo: React.FC<BankTransferInfoProps> = ({
       </CardHeader>
       <CardContent className="space-y-6">
         {/* Amount to Transfer */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <div className="text-sm text-blue-700 mb-1">Amount to Transfer</div>
-          <div className="text-3xl font-bold text-blue-900">
+        <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
+          <div className="text-sm text-primary-700 mb-1">Amount to Transfer</div>
+          <div className="text-3xl font-bold text-primary-900">
             {formatCurrency(invoice.balance_due)}
           </div>
         </div>

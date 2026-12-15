@@ -211,7 +211,7 @@ export default function PromotionSettingsPage() {
             <button
               onClick={saveAll}
               disabled={saving || !hasDirty}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-black hover:bg-gray-800 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg transition-colors self-start shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 hover:bg-primary-700 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg transition-colors self-start shrink-0"
             >
               {saving ? (
                 <>

@@ -35,6 +35,7 @@ import MessageService, {
   CreateTemplateData
 } from '../../../services/MessageService';
 
+import { ui, PageHeader } from '@/components/ui/page';
 // School roles that may send a bulk message (the server checks the same).
 const ADMIN_ROLES = [
   'superadmin', 'admin', 'secondary_admin', 'senior_secondary_admin',
@@ -233,29 +234,24 @@ const MessageManagement: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Messages</h1>
-          <p className="text-gray-600 dark:text-gray-300">Manage your communications</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          <button
-            onClick={() => setShowComposeModal(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
-          >
-            <Plus size={16} />
-            <span>Compose</span>
-          </button>
-          <button
-            onClick={loadData}
-            className="p-2 text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white"
-          >
-            <RefreshCw size={16} />
-          </button>
-        </div>
-      </div>
+    <div className="max-w-7xl mx-auto space-y-6">
+      <PageHeader
+        eyebrow="Communication"
+        title="Messages"
+        description="Messages to and from staff, parents and pupils."
+        actions={
+          <>
+            <button onClick={loadData} className={ui.btnSecondary} aria-label="Refresh messages">
+              <RefreshCw size={16} />
+              Refresh
+            </button>
+            <button onClick={() => setShowComposeModal(true)} className={ui.btnPrimary}>
+              <Plus size={16} />
+              Compose
+            </button>
+          </>
+        }
+      />
 
       {/* Tabs */}
       <div className="border-b border-gray-200 dark:border-gray-700">
@@ -266,7 +262,7 @@ const MessageManagement: React.FC = () => {
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex items-center space-x-2 py-2 px-1 border-b-2 font-medium text-sm ${
                 activeTab === tab.id
-                  ? 'border-blue-500 text-blue-600'
+                  ? 'border-primary-500 text-primary-600'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
             >
@@ -292,7 +288,7 @@ const MessageManagement: React.FC = () => {
               placeholder="Search messages..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
             />
           </div>
         </div>
@@ -302,7 +298,7 @@ const MessageManagement: React.FC = () => {
       <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
         {loading && activeTab !== 'bulk' ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+            <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
             <span className="ml-2 text-gray-600 dark:text-gray-300">Loading messages...</span>
           </div>
         ) : activeTab === 'inbox' || activeTab === 'sent' || activeTab === 'drafts' ? (
@@ -335,7 +331,7 @@ const MessageManagement: React.FC = () => {
               </thead>
               <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                 {filteredMessages.map((message) => (
-                  <tr key={message.id} className={`hover:bg-gray-50 dark:hover:bg-gray-700 ${!message.is_read ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}>
+                  <tr key={message.id} className={`hover:bg-gray-50 dark:hover:bg-gray-700 ${!message.is_read ? 'bg-primary-50 dark:bg-primary-900/20' : ''}`}>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="flex-shrink-0 h-10 w-10">
@@ -397,7 +393,7 @@ const MessageManagement: React.FC = () => {
                             setShowViewModal(true);
                             if (!message.is_read) handleMarkAsRead(message.id);
                           }}
-                          className="text-blue-600 hover:text-blue-900"
+                          className="text-primary-600 hover:text-primary-900"
                         >
                           <Eye size={16} />
                         </button>
@@ -428,7 +424,7 @@ const MessageManagement: React.FC = () => {
               <h3 className="text-lg font-medium text-gray-900 dark:text-white">Message Templates</h3>
               <button
                 onClick={() => setShowTemplateModal(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
+                className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center space-x-2"
               >
                 <Plus size={16} />
                 <span>New Template</span>
@@ -503,7 +499,7 @@ const MessageManagement: React.FC = () => {
                 <select
                   value={composeForm.recipient}
                   onChange={(e) => setComposeForm(prev => ({ ...prev, recipient: Number(e.target.value) }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                 >
                   <option value={0}>Select recipient...</option>
                   {users.map((user) => (
@@ -522,7 +518,7 @@ const MessageManagement: React.FC = () => {
                   type="text"
                   value={composeForm.subject}
                   onChange={(e) => setComposeForm(prev => ({ ...prev, subject: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   placeholder="Enter subject..."
                 />
               </div>
@@ -534,7 +530,7 @@ const MessageManagement: React.FC = () => {
                 <select
                   value={composeForm.message_type}
                   onChange={(e) => setComposeForm(prev => ({ ...prev, message_type: e.target.value as any }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                 >
                   <option value="in_app">In-App Message</option>
                   <option value="email">Email</option>
@@ -548,7 +544,7 @@ const MessageManagement: React.FC = () => {
                 <select
                   value={composeForm.priority}
                   onChange={(e) => setComposeForm(prev => ({ ...prev, priority: e.target.value as any }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                 >
                   <option value="low">Low</option>
                   <option value="normal">Normal</option>
@@ -565,7 +561,7 @@ const MessageManagement: React.FC = () => {
                   value={composeForm.content}
                   onChange={(e) => setComposeForm(prev => ({ ...prev, content: e.target.value }))}
                   rows={6}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   placeholder="Enter your message..."
                 />
               </div>
@@ -581,7 +577,7 @@ const MessageManagement: React.FC = () => {
               <button
                 onClick={handleComposeMessage}
                 disabled={saving || !composeForm.recipient || !composeForm.subject || !composeForm.content}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
                 <span>{saving ? 'Sending...' : 'Send Message'}</span>
@@ -615,7 +611,7 @@ const MessageManagement: React.FC = () => {
                   type="text"
                   value={templateForm.name}
                   onChange={(e) => setTemplateForm(prev => ({ ...prev, name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   placeholder="Enter template name..."
                 />
               </div>
@@ -628,7 +624,7 @@ const MessageManagement: React.FC = () => {
                   type="text"
                   value={templateForm.subject}
                   onChange={(e) => setTemplateForm(prev => ({ ...prev, subject: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   placeholder="Enter subject..."
                 />
               </div>
@@ -640,7 +636,7 @@ const MessageManagement: React.FC = () => {
                 <select
                   value={templateForm.message_type}
                   onChange={(e) => setTemplateForm(prev => ({ ...prev, message_type: e.target.value as any }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                 >
                   <option value="in_app">In-App Message</option>
                   <option value="email">Email</option>
@@ -656,7 +652,7 @@ const MessageManagement: React.FC = () => {
                   value={templateForm.content}
                   onChange={(e) => setTemplateForm(prev => ({ ...prev, content: e.target.value }))}
                   rows={6}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
                   placeholder="Enter template content..."
                 />
               </div>
@@ -672,7 +668,7 @@ const MessageManagement: React.FC = () => {
               <button
                 onClick={handleCreateTemplate}
                 disabled={saving || !templateForm.name || !templateForm.subject || !templateForm.content}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
               >
                 {saving ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
                 <span>{saving ? 'Saving...' : 'Save Template'}</span>

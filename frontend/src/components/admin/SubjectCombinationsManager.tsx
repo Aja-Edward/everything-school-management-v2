@@ -123,7 +123,7 @@ const SubjectCombinationsManager: React.FC = () => {
           <Button
             onClick={handleCreateCombination}
             disabled={!selectedStream || isLoading}
-            className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white shadow-lg"
+            className="bg-gradient-to-r from-cyan-500 to-primary-600 hover:from-cyan-600 hover:to-primary-700 text-white shadow-lg"
           >
             <Plus className="w-4 h-4 mr-2" />
             New Combination
@@ -473,7 +473,7 @@ const SubjectCombinationsManager: React.FC = () => {
                   <Button
                     onClick={handleSaveCombination}
                     disabled={isLoading || !editingCombination.name?.trim() || !editingCombination.code?.trim()}
-                    className="bg-gradient-to-r from-cyan-500 to-blue-600"
+                    className="bg-gradient-to-r from-cyan-500 to-primary-600"
                   >
                     <Save className="w-4 h-4 mr-2" />
                     Save Combination

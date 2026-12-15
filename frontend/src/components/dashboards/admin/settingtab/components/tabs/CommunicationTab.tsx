@@ -38,8 +38,8 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({ id, checked, onChange, labe
     <button
       id={id}
       type="button"
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-        checked ? 'bg-gradient-to-r from-blue-500 to-purple-600' : 'bg-slate-200'
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${
+        checked ? 'bg-gradient-to-r from-primary-500 to-primary-700' : 'bg-slate-200'
       }`}
       onClick={() => onChange(!checked)}
     >
@@ -223,7 +223,7 @@ const CommunicationTab: React.FC = () => {
           <button
             onClick={saveCommunicationSettings}
             disabled={saving || loading}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors"
+            className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors"
           >
             {saving ? 'Saving...' : 'Save Settings'}
           </button>
@@ -252,8 +252,8 @@ const CommunicationTab: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-slate-50 rounded-xl p-6">
                 <h4 className="font-medium text-slate-900 mb-4 flex items-center gap-2">
-                  <div className="w-6 h-6 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Mail className="w-3 h-3 text-blue-600" />
+                  <div className="w-6 h-6 bg-primary-100 rounded-lg flex items-center justify-center">
+                    <Mail className="w-3 h-3 text-primary-600" />
                   </div>
                   Email Notifications
                   {brevoConfig.isConfigured && <CheckCircle className="w-4 h-4 text-green-500" />}
@@ -305,7 +305,7 @@ const CommunicationTab: React.FC = () => {
               <select
                 value={settings.digestFrequency}
                 onChange={(e) => setSettings({ ...settings, digestFrequency: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-200"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all duration-200"
               >
                 <option value="realtime">Real-time</option>
                 <option value="hourly">Hourly</option>
@@ -320,8 +320,8 @@ const CommunicationTab: React.FC = () => {
         {activeTab === 'email' && (
           <div className="space-y-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <Mail className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center">
+                <Mail className="w-5 h-5 text-primary-600" />
               </div>
               <div>
                 <h4 className="font-semibold text-slate-900">Email Delivery</h4>
@@ -346,9 +346,9 @@ const CommunicationTab: React.FC = () => {
                 </p>
               </div>
             ) : (
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl text-sm text-blue-900">
+              <div className="p-4 bg-primary-50 border border-primary-200 rounded-xl text-sm text-primary-900">
                 <p className="font-medium mb-1">Emails are already working — no setup needed.</p>
-                <p className="text-blue-800">
+                <p className="text-primary-800">
                   Your school's emails currently go out through our email service, showing your school's name as the sender.
                   Add your own Brevo account below only if you want them sent from your own address, or want to manage
                   delivery and billing yourself.
@@ -367,7 +367,7 @@ const CommunicationTab: React.FC = () => {
                     value={brevoConfig.apiKey}
                     onChange={(e) => setBrevoConfig({ ...brevoConfig, apiKey: e.target.value })}
                     placeholder="Leave empty to keep using our email service"
-                    className="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-200"
+                    className="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all duration-200"
                   />
                   <button
                     type="button"
@@ -387,7 +387,7 @@ const CommunicationTab: React.FC = () => {
                     value={brevoConfig.senderEmail}
                     onChange={(e) => setBrevoConfig({ ...brevoConfig, senderEmail: e.target.value })}
                     placeholder="noreply@yourschool.com"
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-200"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all duration-200"
                   />
                 </div>
                 <div>
@@ -397,7 +397,7 @@ const CommunicationTab: React.FC = () => {
                     value={brevoConfig.senderName}
                     onChange={(e) => setBrevoConfig({ ...brevoConfig, senderName: e.target.value })}
                     placeholder="Your School Name"
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-200"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all duration-200"
                   />
                 </div>
               </div>
@@ -408,7 +408,7 @@ const CommunicationTab: React.FC = () => {
                   id="brevo-test-mode"
                   checked={brevoConfig.testMode}
                   onChange={(e) => setBrevoConfig({ ...brevoConfig, testMode: e.target.checked })}
-                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                 />
                 <label htmlFor="brevo-test-mode" className="text-sm text-slate-700">
                   Enable test mode (emails won't be sent to actual recipients)
@@ -419,7 +419,7 @@ const CommunicationTab: React.FC = () => {
                 <button
                   onClick={testBrevoConnection}
                   disabled={loading || !brevoConfig.apiKey}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                  className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
                 >
                   <Settings className="w-4 h-4" />
                   Test Connection

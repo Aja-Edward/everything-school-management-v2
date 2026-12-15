@@ -125,7 +125,7 @@ const StreamManagement: React.FC = () => {
       <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg">
+            <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-primary-600 rounded-2xl flex items-center justify-center shadow-lg">
               <Layers className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -137,7 +137,7 @@ const StreamManagement: React.FC = () => {
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-xl font-medium hover:from-cyan-600 hover:to-blue-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-primary-600 text-white rounded-xl font-medium hover:from-cyan-600 hover:to-primary-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
             >
               <Plus className="w-5 h-5" />
               Add Stream
@@ -147,9 +147,9 @@ const StreamManagement: React.FC = () => {
 
         {/* Info Banner */}
         {streams.length === 0 && !showForm && (
-          <div className="flex items-start gap-3 p-4 bg-blue-50 border border-blue-200 rounded-xl mb-6">
-            <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-blue-800">
+          <div className="flex items-start gap-3 p-4 bg-primary-50 border border-primary-200 rounded-xl mb-6">
+            <Info className="w-5 h-5 text-primary-600 flex-shrink-0 mt-0.5" />
+            <div className="text-sm text-primary-800">
               <p className="font-semibold mb-1">No streams found</p>
               <p>Get started by creating your first academic stream (e.g., Science, Arts, Commercial).</p>
             </div>
@@ -158,7 +158,7 @@ const StreamManagement: React.FC = () => {
 
         {/* Form */}
         {showForm && (
-          <div className="bg-gradient-to-r from-cyan-50 to-blue-50 rounded-2xl p-6 border border-cyan-200 mb-6">
+          <div className="bg-gradient-to-r from-cyan-50 to-primary-50 rounded-2xl p-6 border border-cyan-200 mb-6">
             <div className="flex items-center justify-between mb-6">
               <h4 className="text-lg font-bold text-slate-900">
                 {editingStream ? 'Edit Stream' : 'Create New Stream'}
@@ -233,7 +233,7 @@ const StreamManagement: React.FC = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-xl font-medium hover:from-cyan-600 hover:to-blue-700 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-primary-600 text-white rounded-xl font-medium hover:from-cyan-600 hover:to-primary-700 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {saving ? (
                     <>
@@ -281,7 +281,7 @@ const StreamManagement: React.FC = () => {
                   <div className="flex items-center gap-4 flex-1">
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-white shadow-md ${
                       stream.is_active
-                        ? 'bg-gradient-to-br from-cyan-500 to-blue-600'
+                        ? 'bg-gradient-to-br from-cyan-500 to-primary-600'
                         : 'bg-gradient-to-br from-slate-400 to-slate-500'
                     }`}>
                       {stream.code.substring(0, 3).toUpperCase()}

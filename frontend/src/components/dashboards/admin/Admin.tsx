@@ -310,7 +310,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all duration-150
                       ${isSidebarCollapsed ? 'justify-center' : ''}
                       ${active
-                        ? 'bg-gray-900 text-white'
+                        ? 'bg-primary-600 text-white'
                         : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                       }
                     `}
@@ -394,7 +394,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
         {canAccessPasswordRecovery() && !isMobileMenuOpen && (
           <button
             onClick={() => navigate('/admin/password-recovery')}
-            className="fixed bottom-6 right-6 z-40 w-12 h-12 bg-gray-900 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-gray-800 hover:shadow-xl transition-all"
+            className="fixed bottom-6 right-6 z-40 w-12 h-12 bg-primary-600 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-primary-700 hover:shadow-xl transition-all"
             title="Password Recovery"
           >
             <Key className="w-5 h-5" />

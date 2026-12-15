@@ -290,7 +290,7 @@ const EducationLevelChart: React.FC<EducationLevelChartProps> = ({
                 onClick={() => setView(v)}
                 className={`px-3 py-1 text-xs rounded capitalize ${
                   view === v
-                    ? 'bg-blue-500 text-white'
+                    ? 'bg-primary-500 text-white'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -304,9 +304,9 @@ const EducationLevelChart: React.FC<EducationLevelChartProps> = ({
       <CardContent className="space-y-5">
         {/* Summary strip */}
         <div className="grid grid-cols-3 gap-3">
-          <div className="text-center p-3 bg-blue-50 rounded-lg border border-blue-100">
-            <p className="text-xs text-blue-600 font-medium">Total Enrolled</p>
-            <p className="text-2xl font-bold text-blue-900">{totalEnrolled}</p>
+          <div className="text-center p-3 bg-primary-50 rounded-lg border border-primary-100">
+            <p className="text-xs text-primary-600 font-medium">Total Enrolled</p>
+            <p className="text-2xl font-bold text-primary-900">{totalEnrolled}</p>
             <p className="text-xs text-gray-400 mt-0.5">students</p>
           </div>
           <div className="text-center p-3 bg-gray-50 rounded-lg border border-gray-200">

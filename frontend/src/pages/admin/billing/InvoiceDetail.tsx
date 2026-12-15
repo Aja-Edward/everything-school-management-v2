@@ -69,7 +69,7 @@ export const InvoiceDetail: React.FC = () => {
   // Loading state
   if (loading) {
     return (
-      <div className="container mx-auto p-6 max-w-5xl">
+      <div className="mx-auto max-w-5xl">
         <div className="flex items-center gap-4 mb-6">
           <Button variant="ghost" size="sm" onClick={handleBack}>
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -96,7 +96,7 @@ export const InvoiceDetail: React.FC = () => {
   // Error state
   if (error || !invoice) {
     return (
-      <div className="container mx-auto p-6 max-w-5xl">
+      <div className="mx-auto max-w-5xl">
         <div className="flex items-center gap-4 mb-6">
           <Button variant="ghost" size="sm" onClick={handleBack}>
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -121,7 +121,7 @@ export const InvoiceDetail: React.FC = () => {
   const canPay = invoice.status !== 'paid' && invoice.status !== 'cancelled' && balanceDue > 0;
 
   return (
-    <div className="container mx-auto p-6 max-w-5xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="sm" onClick={handleBack}>

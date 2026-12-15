@@ -142,12 +142,12 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
     <div className="space-y-8 p-8">
       {/* Save Button - Fixed at top */}
       {hasChanges && (
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex items-center justify-between">
-          <p className="text-sm text-blue-700 dark:text-blue-300">You have unsaved changes</p>
+        <div className="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4 flex items-center justify-between">
+          <p className="text-sm text-primary-700 dark:text-primary-300">You have unsaved changes</p>
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {isSaving ? (
               <>
@@ -187,7 +187,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
       {/* Two-Factor Authentication */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
         <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-6 flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-lg flex items-center justify-center">
+          <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-cyan-600 rounded-lg flex items-center justify-center">
             <Lock className="w-4 h-4 text-white" />
           </div>
           Two-Factor Authentication
@@ -203,9 +203,9 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
           />
 
           {securitySettings.twoFactorAuth && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-              <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">2FA Configuration</h4>
-              <p className="text-sm text-blue-700 dark:text-blue-300">
+            <div className="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4">
+              <h4 className="font-semibold text-primary-900 dark:text-primary-100 mb-2">2FA Configuration</h4>
+              <p className="text-sm text-primary-700 dark:text-primary-300">
                 Users will be required to set up two-factor authentication on their next login.
                 Supported methods: SMS, Email, Authenticator Apps
               </p>
@@ -291,7 +291,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
       {/* Session Management */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
         <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-6 flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center">
+          <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center">
             <Users className="w-4 h-4 text-white" />
           </div>
           Session Management
@@ -306,7 +306,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
               type="number"
               value={securitySettings.sessionTimeout}
               onChange={(e) => updateSecuritySetting('sessionTimeout', parseInt(e.target.value))}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
               min="5"
               max="480"
             />
@@ -323,7 +323,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
               type="number"
               value={securitySettings.maxLoginAttempts}
               onChange={(e) => updateSecuritySetting('maxLoginAttempts', parseInt(e.target.value))}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
               min="3"
               max="10"
             />
@@ -337,7 +337,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
               type="number"
               value={securitySettings.lockoutDuration}
               onChange={(e) => updateSecuritySetting('lockoutDuration', parseInt(e.target.value))}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
               min="5"
               max="1440"
             />
@@ -395,7 +395,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
       {/* Security Logging */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
         <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-6 flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+          <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center">
             <EyeOff className="w-4 h-4 text-white" />
           </div>
           Security Logging
@@ -419,9 +419,9 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
           />
 
           {securitySettings.auditLogging && (
-            <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4">
-              <h4 className="font-semibold text-indigo-900 dark:text-indigo-100 mb-2">Audit Log Configuration</h4>
-              <p className="text-sm text-indigo-700 dark:text-indigo-300">
+            <div className="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4">
+              <h4 className="font-semibold text-primary-900 dark:text-primary-100 mb-2">Audit Log Configuration</h4>
+              <p className="text-sm text-primary-700 dark:text-primary-300">
                 The following activities will be logged: login attempts, password changes, 
                 permission changes, data access, and security events.
               </p>
@@ -436,7 +436,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
         <button
           onClick={handleSave}
           disabled={isSaving || !hasChanges}
-          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 font-medium"
+          className="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 font-medium"
         >
           {isSaving ? (
             <>

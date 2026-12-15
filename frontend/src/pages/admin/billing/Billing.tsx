@@ -15,6 +15,7 @@ import { formatCurrency } from '@/services/BillingService';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 
+import { ui, PageHeader } from '@/components/ui/page';
 // ============================================================================
 // COMPONENT
 // ============================================================================
@@ -48,20 +49,18 @@ export const Billing: React.FC = () => {
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Billing</h1>
-          <p className="text-gray-600 mt-1">
-            Manage invoices and payments for your school
-          </p>
-        </div>
-        <Button onClick={handleGenerateInvoice} size="lg">
-          <Plus className="mr-2 h-5 w-5" />
-          Generate Invoice
-        </Button>
-      </div>
+    <div className="max-w-7xl mx-auto space-y-6">
+      <PageHeader
+        eyebrow="School"
+        title="Billing"
+        description="Your school's invoices and payments."
+        actions={
+          <button onClick={handleGenerateInvoice} className={ui.btnPrimary}>
+            <Plus className="h-4 w-4" />
+            Generate invoice
+          </button>
+        }
+      />
 
       {/* Summary Cards */}
       {summaryLoading ? (
@@ -118,7 +117,7 @@ export const Billing: React.FC = () => {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Invoiced</CardTitle>
-              <TrendingUp className="h-4 w-4 text-blue-600" />
+              <TrendingUp className="h-4 w-4 text-primary-600" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{formatCurrency(summary.total_invoiced)}</div>

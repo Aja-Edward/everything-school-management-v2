@@ -13,7 +13,7 @@ const AUDIENCES = [
 
 const inputClass =
   'w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-900 ' +
-  'text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none';
+  'text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none';
 
 // Sent bulks: 'sent' when queued, then 'delivered' or 'failed' once every email's result is known.
 const wasSent = (b: BulkMessage) => ['sent', 'delivered', 'failed'].includes(b.status);
@@ -85,7 +85,7 @@ const BulkMessagesPanel: React.FC = () => {
                 key={a.id}
                 className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm cursor-pointer ${
                   roles.includes(a.id)
-                    ? 'border-blue-600 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+                    ? 'border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300'
                     : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300'
                 }`}
               >
@@ -124,7 +124,7 @@ const BulkMessagesPanel: React.FC = () => {
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-60"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 disabled:opacity-60"
         >
           {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           Send

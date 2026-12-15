@@ -69,7 +69,7 @@ const PaymentCallback: React.FC = () => {
       <div className="w-full max-w-md bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-8 text-center">
         {status === 'verifying' && (
           <>
-            <Loader2 className="w-10 h-10 mx-auto mb-4 text-blue-600 animate-spin" />
+            <Loader2 className="w-10 h-10 mx-auto mb-4 text-primary-600 animate-spin" />
             <h1 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
               Confirming your payment
             </h1>

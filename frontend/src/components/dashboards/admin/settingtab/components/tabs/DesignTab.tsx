@@ -84,7 +84,7 @@ const ColourField: React.FC<{
         <p className="text-xs text-gray-500 mb-1 font-medium">Hex value</p>
         <input type="text" value={value} aria-label={`${title} hex value`}
           onChange={e => { const v = e.target.value; if (/^#[0-9A-Fa-f]{0,6}$/.test(v)) onChange(v); }}
-          className="w-full font-mono text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          className="w-full font-mono text-sm px-3 py-2 rounded-lg border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-primary-500" />
       </div>
     </div>
     <div className="flex flex-wrap gap-2 mt-3">
@@ -164,7 +164,7 @@ const DesignTab: React.FC<DesignTabProps> = ({ onSettingsUpdate }) => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="w-7 h-7 animate-spin text-blue-600" />
+        <Loader2 className="w-7 h-7 animate-spin text-primary-600" />
       </div>
     );
   }
@@ -199,7 +199,7 @@ const DesignTab: React.FC<DesignTabProps> = ({ onSettingsUpdate }) => {
           </button>
           {changed && (
             <button onClick={save} disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors">
+              className="inline-flex items-center gap-2 px-5 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 disabled:opacity-50 transition-colors">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               {saving ? 'Saving…' : 'Save'}
             </button>
@@ -232,15 +232,15 @@ const DesignTab: React.FC<DesignTabProps> = ({ onSettingsUpdate }) => {
               <button key={t.id} type="button" onClick={() => setS(p => ({ ...p, theme: t.id }))}
                 aria-pressed={selected}
                 className={`group relative text-left rounded-2xl overflow-hidden border-2 bg-white transition-all focus:outline-none
-                  ${selected ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-100 hover:border-gray-300'}`}>
+                  ${selected ? 'border-primary-500 ring-2 ring-primary-200' : 'border-gray-100 hover:border-gray-300'}`}>
                 <ThemePreview id={t.id} primary={s.primary_color} secondary={s.secondary_color} />
                 <div className="px-3 py-2.5 border-t border-gray-100">
-                  <p className={`text-sm font-semibold ${selected ? 'text-blue-700' : 'text-gray-900'}`}>{t.name}</p>
+                  <p className={`text-sm font-semibold ${selected ? 'text-primary-700' : 'text-gray-900'}`}>{t.name}</p>
                   <p className="text-xs text-gray-500 leading-snug">{t.tagline}</p>
                   <p className="text-[11px] text-gray-400 mt-1">Best for: {t.bestFor}</p>
                 </div>
                 {selected && (
-                  <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
+                  <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-primary-600 rounded-full flex items-center justify-center">
                     <Check className="w-3 h-3 text-white" />
                   </div>
                 )}
@@ -257,11 +257,11 @@ const DesignTab: React.FC<DesignTabProps> = ({ onSettingsUpdate }) => {
           {fonts.map(f => (
             <button key={f.value} onClick={() => setS(p => ({ ...p, typography: f.value as DesignSettings['typography'] }))}
               className={`p-4 rounded-xl border-2 text-left transition-all focus:outline-none
-                ${s.typography === f.value ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300 bg-white'}`}>
+                ${s.typography === f.value ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:border-gray-300 bg-white'}`}>
               <span className="block text-2xl font-bold text-gray-800 mb-1" style={{ fontFamily: f.value }}>
                 Aa
               </span>
-              <span className={`text-sm font-medium ${s.typography === f.value ? 'text-blue-700' : 'text-gray-600'}`}>
+              <span className={`text-sm font-medium ${s.typography === f.value ? 'text-primary-700' : 'text-gray-600'}`}>
                 {f.label}
               </span>
               <p className="text-xs text-gray-400 mt-0.5" style={{ fontFamily: f.value }}>
@@ -277,7 +277,7 @@ const DesignTab: React.FC<DesignTabProps> = ({ onSettingsUpdate }) => {
         <div className="flex items-center justify-between pt-4 border-t border-gray-100">
           <p className="text-sm text-amber-600 font-medium">You have unsaved changes</p>
           <button onClick={save} disabled={saving}
-            className="inline-flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-colors">
+            className="inline-flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 disabled:opacity-50 transition-colors">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             {saving ? 'Saving…' : 'Save Changes'}
           </button>

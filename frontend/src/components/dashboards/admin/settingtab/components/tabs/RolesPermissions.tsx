@@ -510,7 +510,7 @@ const RolesPermissions = () => {
       <div className="space-y-8">
         <div className="bg-white rounded-2xl p-8 shadow-sm border border-slate-100">
           <div className="text-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto" />
             <p className="text-slate-600 mt-2">Checking permissions...</p>
           </div>
         </div>
@@ -552,7 +552,7 @@ const RolesPermissions = () => {
             <div className="flex gap-3">
               <button
                 onClick={() => setShowCreateRole(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors flex items-center gap-2"
               >
                 <PlusCircle className="w-4 h-4" />
                 Create Role
@@ -560,7 +560,7 @@ const RolesPermissions = () => {
               <button
                 onClick={createSecondarySectionAdminRole}
                 disabled={saving}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
               >
                 {saving ? (
                   <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />Creating...</>
@@ -610,7 +610,7 @@ const RolesPermissions = () => {
           <div className="space-y-6">
             {loading ? (
               <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto" />
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto" />
                 <p className="text-slate-600 mt-2">Loading roles...</p>
               </div>
             ) : (
@@ -624,7 +624,7 @@ const RolesPermissions = () => {
                           <h4 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
                             {role.name}
                             {role.is_system && (
-                              <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">System</span>
+                              <span className="px-2 py-1 bg-primary-100 text-primary-700 text-xs rounded-full">System</span>
                             )}
                           </h4>
                           <p className="text-slate-600 text-sm">{role.description}</p>
@@ -633,13 +633,13 @@ const RolesPermissions = () => {
 
                       <div className="flex items-center gap-2">
                         <span className="text-sm text-slate-500">{role.user_count} users</span>
-                        <button onClick={() => viewRoleUsers(role)} className="p-2 text-slate-400 hover:text-purple-600 transition-colors" title="View users">
+                        <button onClick={() => viewRoleUsers(role)} className="p-2 text-slate-400 hover:text-primary-600 transition-colors" title="View users">
                           <Users className="w-4 h-4" />
                         </button>
                         <button onClick={() => editRolePermissions(role)} className="p-2 text-slate-400 hover:text-green-600 transition-colors" title="Edit permissions">
                           <Settings2 className="w-4 h-4" />
                         </button>
-                        <button onClick={() => duplicateRole(role)} className="p-2 text-slate-400 hover:text-blue-600 transition-colors" title="Duplicate role">
+                        <button onClick={() => duplicateRole(role)} className="p-2 text-slate-400 hover:text-primary-600 transition-colors" title="Duplicate role">
                           <Copy className="w-4 h-4" />
                         </button>
                         {!role.is_system && (
@@ -777,7 +777,7 @@ const RolesPermissions = () => {
                   value={newRole.name}
                   onChange={(e) => setNewRole({ ...newRole, name: e.target.value })}
                   placeholder="Enter role name"
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
                 />
               </div>
               <div>
@@ -787,7 +787,7 @@ const RolesPermissions = () => {
                   onChange={(e) => setNewRole({ ...newRole, description: e.target.value })}
                   placeholder="Enter role description"
                   rows={3}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
                 />
               </div>
               <div>
@@ -813,7 +813,7 @@ const RolesPermissions = () => {
                         id={id}
                         checked={newRole[field as keyof typeof newRole] as boolean}
                         onChange={(e) => setNewRole({ ...newRole, [field]: e.target.checked })}
-                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                       />
                       <label htmlFor={id} className="text-sm text-slate-700">{label}</label>
                     </div>
@@ -826,7 +826,7 @@ const RolesPermissions = () => {
               <button
                 onClick={createRole}
                 disabled={saving || !newRole.name.trim()}
-                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
               >
                 {saving ? <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />Creating...</> : <><Save className="w-4 h-4" />Create Role</>}
               </button>
@@ -857,7 +857,7 @@ const RolesPermissions = () => {
                 <select
                   value={selectedUser?.id || ''}
                   onChange={(e) => setSelectedUser(users.find(u => u.id === parseInt(e.target.value)) || null)}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
                 >
                   <option value="">Choose a user...</option>
                   {users.map((user) => (
@@ -873,7 +873,7 @@ const RolesPermissions = () => {
                 <select
                   value={selectedRole?.id || ''}
                   onChange={(e) => setSelectedRole(roles.find(r => r.id === parseInt(e.target.value)) || null)}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
                 >
                   <option value="">Choose a role...</option>
                   {roles.map((role) => (
@@ -896,7 +896,7 @@ const RolesPermissions = () => {
                         id={id}
                         checked={userRoleAssignment[field as keyof typeof userRoleAssignment] as boolean}
                         onChange={(e) => setUserRoleAssignment({ ...userRoleAssignment, [field]: e.target.checked })}
-                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                       />
                       <label htmlFor={id} className="text-sm text-slate-700">{label}</label>
                     </div>
@@ -910,7 +910,7 @@ const RolesPermissions = () => {
                   type="datetime-local"
                   value={userRoleAssignment.expires_at}
                   onChange={(e) => setUserRoleAssignment({ ...userRoleAssignment, expires_at: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
                 />
               </div>
 
@@ -920,7 +920,7 @@ const RolesPermissions = () => {
                   id="user-role-active"
                   checked={userRoleAssignment.is_active}
                   onChange={(e) => setUserRoleAssignment({ ...userRoleAssignment, is_active: e.target.checked })}
-                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                 />
                 <label htmlFor="user-role-active" className="text-sm text-slate-700">Active</label>
               </div>
@@ -1033,7 +1033,7 @@ const RolesPermissions = () => {
                         <td className="py-3 px-4 text-slate-600">{user.email}</td>
                         <td className="py-3 px-4">
                           <div className="flex gap-2">
-                            {user.primary_section_access && <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">Primary</span>}
+                            {user.primary_section_access && <span className="px-2 py-1 bg-primary-100 text-primary-700 text-xs rounded-full">Primary</span>}
                             {user.secondary_section_access && <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full">Secondary</span>}
                             {user.nursery_section_access && <span className="px-2 py-1 bg-purple-100 text-purple-700 text-xs rounded-full">Nursery</span>}
                           </div>

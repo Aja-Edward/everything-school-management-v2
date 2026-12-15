@@ -46,9 +46,9 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({ id, checked, onChange, labe
           role="switch"
           aria-checked={checked}
           aria-labelledby={id}
-          className={`w-11 h-6 rounded-full cursor-pointer transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:ring-offset-2 dark:focus:ring-offset-slate-900 ${
+          className={`w-11 h-6 rounded-full cursor-pointer transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-400 focus:ring-offset-2 dark:focus:ring-offset-slate-900 ${
             checked 
-              ? 'bg-gradient-to-r from-blue-500 to-purple-600 shadow-lg shadow-blue-500/25 dark:shadow-blue-500/10' 
+              ? 'bg-gradient-to-r from-primary-500 to-primary-700 shadow-lg shadow-primary-500/25 dark:shadow-primary-500/10' 
               : 'bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 dark:hover:bg-slate-500'
           }`}
         >

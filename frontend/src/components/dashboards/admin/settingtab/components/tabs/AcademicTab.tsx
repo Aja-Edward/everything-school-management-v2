@@ -481,7 +481,7 @@ const AcademicTabContent: React.FC = () => {
                           e.target.value as AllAcademicSettings['grading_system']
                         )
                       }
-                      className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all bg-white font-medium"
+                      className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all bg-white font-medium"
                     >
                       <option value="percentage">Percentage (0-100)</option>
                       <option value="letter">Letter Grades (A-F)</option>
@@ -502,7 +502,7 @@ const AcademicTabContent: React.FC = () => {
                       onChange={(e) =>
                         updateSetting('pass_percentage', parseInt(e.target.value) || 0)
                       }
-                      className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all bg-white font-medium text-center"
+                      className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all bg-white font-medium text-center"
                     />
                   </div>
                 </div>
@@ -624,7 +624,7 @@ const AcademicTabContent: React.FC = () => {
           <div className="space-y-6">
             <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200">
               <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl flex items-center justify-center">
                   <BookOpen className="w-5 h-5 text-white" />
                 </div>
                 Curriculum Settings
@@ -674,7 +674,7 @@ const AcademicTabContent: React.FC = () => {
           <div className="space-y-6">
             <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200">
               <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center">
+                <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center">
                   <Users className="w-5 h-5 text-white" />
                 </div>
                 Teaching Model
@@ -713,7 +713,7 @@ const AcademicTabContent: React.FC = () => {
                     key={field}
                     className={`rounded-2xl border p-5 transition-all ${
                       settings[field]
-                        ? 'border-blue-200 bg-blue-50'
+                        ? 'border-primary-200 bg-primary-50'
                         : 'border-slate-200 bg-slate-50'
                     }`}
                   >
@@ -723,7 +723,7 @@ const AcademicTabContent: React.FC = () => {
                         <span
                           className={`inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded-full ${
                             settings[field]
-                              ? 'bg-blue-100 text-blue-700'
+                              ? 'bg-primary-100 text-primary-700'
                               : 'bg-slate-200 text-slate-600'
                           }`}
                         >
@@ -782,7 +782,7 @@ const AcademicTabContent: React.FC = () => {
               className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all shadow-lg ${
                 saveStatus === 'saving' || isLoading
                   ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
-                  : 'bg-black text-white hover:shadow-xl transform hover:-translate-y-0.5'
+                  : 'bg-primary-600 text-white hover:shadow-xl transform hover:-translate-y-0.5'
               }`}
             >
               {saveStatus === 'saving' ? (

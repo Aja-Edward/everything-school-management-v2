@@ -128,7 +128,7 @@ export function CredentialExportPanel({
       <button
         onClick={handleExport}
         disabled={exporting}
-        className="bg-black hover:bg-gray-700 disabled:bg-gray-400 text-white font-medium rounded-md transition-colors p-2"
+        className="bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 text-white font-medium rounded-md transition-colors p-2"
       >
         {exporting
           ? "Preparing download…"

@@ -176,13 +176,13 @@ const FormField = ({ label, required, hint, children }: {
   </div>
 );
 
-const inputCls = "w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all text-sm";
+const inputCls = "w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all text-sm";
 
 const SaveButton = ({ saving, label, onClick }: { saving: boolean; label: string; onClick: () => void }) => (
   <button
     onClick={onClick}
     disabled={saving}
-    className="px-6 py-3 bg-black text-white rounded-lg hover:bg-gray-800 disabled:opacity-50 flex items-center space-x-2 font-medium text-sm transition-colors"
+    className="px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 flex items-center space-x-2 font-medium text-sm transition-colors"
   >
     {saving
       ? <><div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" /><span>Saving…</span></>
@@ -251,7 +251,7 @@ const ComponentSummaryPanel = ({
     <div className="bg-gray-50 rounded-xl border border-gray-200 p-4 space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-gray-700">Active Components for this Level</p>
-        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${mismatch ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700'}`}>
+        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${mismatch ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-700'}`}>
           Sum: {componentSum}
         </span>
       </div>
@@ -784,7 +784,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                 onClick={() => toggle(l.level_type)}
                 className={`text-xs px-3 py-1.5 rounded-full font-medium border transition-colors disabled:opacity-50 ${
                   active
-                    ? 'bg-black text-white border-black'
+                    ? 'bg-primary-600 text-white border-black'
                     : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
                 }`}
               >
@@ -1302,7 +1302,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                       onClick={() => handleSubjectRemarkSource(field, option.value)}
                       className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:cursor-not-allowed ${
                         fromGrade === option.value
-                          ? 'bg-black text-white'
+                          ? 'bg-primary-600 text-white'
                           : 'text-gray-600 hover:text-gray-900'
                       } ${saving ? 'opacity-60' : ''}`}
                     >
@@ -1756,7 +1756,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                           <td className="px-4 py-3 text-gray-500">{comp.display_order}</td>
                           <td className="px-4 py-3">
                             {comp.is_active
-                              ? <span className="text-xs bg-gray-900 text-white px-2 py-0.5 rounded-full">Active</span>
+                              ? <span className="text-xs bg-primary-600 text-white px-2 py-0.5 rounded-full">Active</span>
                               : <span className="text-xs bg-gray-200 text-gray-500 px-2 py-0.5 rounded-full">Inactive</span>}
                           </td>
                           <td className="px-4 py-3">
@@ -1849,7 +1849,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                         {(et as any).category_display || et.category}
                       </span>
                       {et.is_active
-                        ? <span className="text-xs bg-gray-900 text-white px-2 py-0.5 rounded-full">Active</span>
+                        ? <span className="text-xs bg-primary-600 text-white px-2 py-0.5 rounded-full">Active</span>
                         : <span className="text-xs bg-gray-200 text-gray-500 px-2 py-0.5 rounded-full">Inactive</span>}
                     </div>
                   </div>
@@ -1899,7 +1899,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                           <div className="flex items-center gap-2 mb-1">
                             <p className="font-semibold text-gray-900">{sess.name}</p>
                             {sess.is_published && (
-                              <span className="text-xs bg-gray-900 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
+                              <span className="text-xs bg-primary-600 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
                                 <CheckCircle className="w-3 h-3" />Published
                               </span>
                             )}
@@ -1981,7 +1981,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <p className="font-semibold text-gray-900">{gs.name}</p>
-                            {gs.is_active && <span className="text-xs bg-gray-900 text-white px-2 py-0.5 rounded-full">Active</span>}
+                            {gs.is_active && <span className="text-xs bg-primary-600 text-white px-2 py-0.5 rounded-full">Active</span>}
                           </div>
                           <div className="flex gap-2 text-xs flex-wrap">
                             <span className="bg-gray-100 px-2 py-0.5 rounded-full">{gs.grading_type}</span>
@@ -2017,7 +2017,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                       {gsGrades.length > 0 && (
                         <div className="flex gap-1 flex-wrap mt-2">
                           {[...gsGrades].sort((a, b) => Number(b.min_score) - Number(a.min_score)).map((g) => (
-                            <span key={g.id} className={`text-xs px-2 py-0.5 rounded-full font-medium ${g.is_passing ? 'bg-gray-900 text-white' : 'bg-gray-200 text-gray-500'}`}>
+                            <span key={g.id} className={`text-xs px-2 py-0.5 rounded-full font-medium ${g.is_passing ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-500'}`}>
                               {g.grade}
                             </span>
                           ))}
@@ -2074,7 +2074,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                           <div className="flex items-center gap-2 mb-1">
                             <p className="font-semibold text-gray-900">{cfg.name}</p>
                             {cfg.is_default && (
-                              <span className="text-xs bg-gray-900 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
+                              <span className="text-xs bg-primary-600 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
                                 <Star className="w-3 h-3" />Default
                               </span>
                             )}
@@ -2084,7 +2084,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                             <span className="bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full">{cfg.result_type}</span>
                             <span className="bg-gray-100 px-2 py-0.5 rounded-full">Max: {cfg.total_max_score}</span>
                             {cfg.is_active
-                              ? <span className="bg-gray-900 text-white px-2 py-0.5 rounded-full">Active</span>
+                              ? <span className="bg-primary-600 text-white px-2 py-0.5 rounded-full">Active</span>
                               : <span className="bg-gray-200 text-gray-500 px-2 py-0.5 rounded-full">Inactive</span>}
                           </div>
                           {mismatch && (
@@ -2648,7 +2648,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                   setGradeForm(blankGrade(selectedGradingSystem.id));
                   setShowGradeForm(true);
                 }}
-                className="mb-5 flex items-center gap-2 px-4 py-2 bg-black text-white rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors"
+                className="mb-5 flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
               >
                 <Plus className="w-4 h-4" /> Add Grade
               </button>
@@ -2669,7 +2669,7 @@ const [traitFieldForm, setTraitFieldForm] = useState(blankTraitField('AFFECTIVE'
                             {g.grade_point !== undefined ? ` · GP: ${g.grade_point}` : ''}
                           </p>
                         </div>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ml-2 ${g.is_passing ? 'bg-gray-900 text-white' : 'bg-gray-200 text-gray-500'}`}>
+                        <span className={`text-xs px-2 py-0.5 rounded-full ml-2 ${g.is_passing ? 'bg-primary-600 text-white' : 'bg-gray-200 text-gray-500'}`}>
                           {g.is_passing ? 'Pass' : 'Fail'}
                         </span>
                       </div>

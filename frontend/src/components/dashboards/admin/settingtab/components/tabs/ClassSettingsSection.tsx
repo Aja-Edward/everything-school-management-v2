@@ -244,7 +244,7 @@ const ClassSettingsSection: React.FC<ClassSettingsSectionProps> = ({
             className={`flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-200 shadow-sm ${
               !bulkValid || isBulkSaving || isBusy || classrooms.length === 0
                 ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none'
-                : 'bg-black text-white hover:bg-slate-800 hover:shadow-md'
+                : 'bg-primary-600 text-white hover:bg-slate-800 hover:shadow-md'
             }`}
           >
             {isBulkSaving ? (
@@ -427,7 +427,7 @@ const ClassSettingsSection: React.FC<ClassSettingsSectionProps> = ({
                             <button
                               onClick={() => handleSaveOne(classroom.id, editValue)}
                               disabled={isSavingThis}
-                              className="w-7 h-7 bg-black text-white rounded-lg flex items-center justify-center
+                              className="w-7 h-7 bg-primary-600 text-white rounded-lg flex items-center justify-center
                                          hover:bg-slate-800 disabled:opacity-50 transition-colors"
                               title="Save"
                             >

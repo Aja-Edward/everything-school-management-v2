@@ -258,7 +258,7 @@ const handleEdLevelSubmit = async () => {
 
   if (loading) return (
     <div className="p-6 text-center">
-      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"/>
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto mb-4"/>
       <p className="text-gray-600">Loading academic settings...</p>
     </div>
   );
@@ -270,7 +270,7 @@ const handleEdLevelSubmit = async () => {
         <p className="text-gray-500 text-sm">Define your school's grade levels and sections</p>
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800">
+      <div className="bg-primary-50 border border-primary-200 rounded-lg p-4 text-sm text-primary-800">
         <strong>Setup guide:</strong> Create grade levels (e.g. "Primary 1", "JSS 2") under each
         education level, then add sections (A, B, C) to each grade. Classrooms are built from
         grade + section combinations.
@@ -358,7 +358,7 @@ const handleEdLevelSubmit = async () => {
           </button>
           <button
             onClick={handleEdLevelSubmit}
-            className="flex-1 px-4 py-2 bg-black text-white rounded-lg hover:bg-green-700 flex items-center justify-center gap-2 text-sm">
+            className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-green-700 flex items-center justify-center gap-2 text-sm">
             <Save size={16}/> Create
           </button>
         </div>
@@ -374,7 +374,7 @@ const handleEdLevelSubmit = async () => {
             <h3 className="text-lg font-bold text-white">Grade Levels ({gradeLevels.length})</h3>
           </div>
           <button onClick={() => { resetGradeLevelForm(); setShowGradeLevelModal(true); }}
-            className="bg-white text-black px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-blue-50">
+            className="bg-white text-black px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-primary-50">
             <Plus size={16}/> Add Grade Level
           </button>
         </div>
@@ -403,14 +403,14 @@ const handleEdLevelSubmit = async () => {
                               <p className="font-medium text-gray-900">{gl.name}</p>
                               <p className="text-xs text-gray-400 mt-0.5">Order: {gl.order} • {gradeSections.length} section{gradeSections.length !== 1 ? 's' : ''}</p>
                             </div>
-                            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${gl.is_active ? 'bg-black text-white hover:bg-green-100 hover:text-green-600'  : 'bg-red-100 text-red-700' }`}>
+                            <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${gl.is_active ? 'bg-primary-600 text-white hover:bg-green-100 hover:text-green-600'  : 'bg-red-100 text-red-700' }`}>
                               {gl.is_active ? 'Active' : 'Inactive'}
                             </span>
                           </div>
                           <div className="flex flex-wrap gap-1 mb-3 min-h-[24px]">
                             {gradeSections.length > 0
                               ? gradeSections.map(s => (
-                                  <span key={s.id} className="px-2 py-0.5 bg-gray-800 hover:bg-blue-100 text-white hover:text-blue-600 rounded text-xs">{s.name}</span>
+                                  <span key={s.id} className="px-2 py-0.5 bg-gray-800 hover:bg-primary-100 text-white hover:text-primary-600 rounded text-xs">{s.name}</span>
                                 ))
                               : <span className="text-xs text-gray-300 italic">No sections yet</span>
                             }
@@ -439,14 +439,14 @@ const handleEdLevelSubmit = async () => {
 
       {/* Sections */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div className="bg-black text-white px-6 py-4 flex items-center justify-between">
+        <div className="bg-primary-600 text-white px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Layers className="w-5 h-5 text-white"/>
             <h3 className="text-lg font-bold text-white">Sections ({sections.length})</h3>
           </div>
           <button onClick={() => { resetSectionForm(); setShowSectionModal(true); }}
             disabled={gradeLevels.length === 0}
-            className="bg-white text-black px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-indigo-50 disabled:opacity-40">
+            className="bg-white text-black px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-primary-50 disabled:opacity-40">
             <Plus size={16}/> Add Section
           </button>
         </div>
@@ -506,7 +506,7 @@ const handleEdLevelSubmit = async () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Name *</label>
                 <input type="text" value={gradeLevelForm.name}
                   onChange={e => setGradeLevelForm({...gradeLevelForm, name: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
                   placeholder="e.g., Primary 1, JSS 2, SS 3"/>
               </div>
 
@@ -514,7 +514,7 @@ const handleEdLevelSubmit = async () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Education Level *</label>
                 <select value={gradeLevelForm.education_level}
                   onChange={e => setGradeLevelForm({...gradeLevelForm, education_level: parseInt(e.target.value)})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none">
                   <option value={0}>Select education level</option>
                   {educationLevels.map(el => (
                     <option key={el.id} value={el.id}>{el.name}</option>
@@ -527,7 +527,7 @@ const handleEdLevelSubmit = async () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Order *</label>
                 <input type="number" min={1} value={gradeLevelForm.order}
                   onChange={e => setGradeLevelForm({...gradeLevelForm, order: parseInt(e.target.value) || 1})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"/>
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"/>
                 <p className="text-xs text-gray-400 mt-1">Sequence within the education level (1 = first grade, 2 = second, etc.)</p>
               </div>
 
@@ -535,7 +535,7 @@ const handleEdLevelSubmit = async () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
                 <textarea value={gradeLevelForm.description} rows={2}
                   onChange={e => setGradeLevelForm({...gradeLevelForm, description: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
                   placeholder="Optional"/>
               </div>
 
@@ -552,7 +552,7 @@ const handleEdLevelSubmit = async () => {
                   <X size={16}/> Cancel
                 </button>
                 <button onClick={handleGradeLevelSubmit}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 text-sm">
+                  className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center justify-center gap-2 text-sm">
                   <Save size={16}/> {editingGradeLevel ? 'Update' : 'Create'}
                 </button>
               </div>
@@ -573,7 +573,7 @@ const handleEdLevelSubmit = async () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Section Name *</label>
                 <input type="text" value={sectionForm.name}
                   onChange={e => setSectionForm({...sectionForm, name: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
                   placeholder="e.g., A, B, C, Gold, Silver"/>
               </div>
 
@@ -589,7 +589,7 @@ const handleEdLevelSubmit = async () => {
                     const classId = getClassIdForGradeLevel(glId);
                     setSectionForm({...sectionForm, class_grade: classId});
                   }}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none">
                   <option value={0}>Select grade level</option>
                   {educationLevels.map(el => {
                     const elGrades = gradeLevels.filter(g => g.education_level === el.id);
@@ -622,7 +622,7 @@ const handleEdLevelSubmit = async () => {
                   <X size={16}/> Cancel
                 </button>
                 <button onClick={handleSectionSubmit}
-                  className="flex-1 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center justify-center gap-2 text-sm">
+                  className="flex-1 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center justify-center gap-2 text-sm">
                   <Save size={16}/> {editingSection ? 'Update' : 'Create'}
                 </button>
               </div>

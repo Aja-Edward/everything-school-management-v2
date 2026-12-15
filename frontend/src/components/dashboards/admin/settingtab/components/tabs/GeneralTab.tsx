@@ -317,7 +317,7 @@ const { t } = useTranslation();
               type="text"
               value={formData.school_name}
               onChange={(e) => handleInputChange('school_name', e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
               placeholder="Enter school name"
               required
             />
@@ -331,7 +331,7 @@ const { t } = useTranslation();
               type="text"
               value={formData.site_name}
               onChange={(e) => handleInputChange('site_name', e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
               placeholder="Enter site name"
             />
           </div>
@@ -343,7 +343,7 @@ const { t } = useTranslation();
     type="text"
     value={formData.school_code}
     onChange={(e) => handleInputChange('school_code', e.target.value.toUpperCase())}
-    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
     placeholder="e.g., AQIS, SCH, HIS"
     maxLength={10}
   />
@@ -358,7 +358,7 @@ const { t } = useTranslation();
               value={formData.address}
               onChange={(e) => handleInputChange('address', e.target.value)}
               rows={3}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
               placeholder="Enter school address"
             />
           </div>
@@ -371,7 +371,7 @@ const { t } = useTranslation();
               type="tel"
               value={formData.phone}
               onChange={(e) => handleInputChange('phone', e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
               placeholder="+1234567890"
             />
           </div>
@@ -384,7 +384,7 @@ const { t } = useTranslation();
               type="email"
               value={formData.email}
               onChange={(e) => handleInputChange('email', e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
               placeholder="school@example.com"
               required
             />
@@ -398,7 +398,7 @@ const { t } = useTranslation();
               type="text"
               value={formData.motto}
               onChange={(e) => handleInputChange('motto', e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
               placeholder="School motto"
             />
           </div>
@@ -422,7 +422,7 @@ const { t } = useTranslation();
             <select
               value={formData.timezone}
               onChange={(e) => handleInputChange('timezone', e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
             >
               {timezones.map(tz => (
                 <option key={tz} value={tz}>{tz}</option>
@@ -437,7 +437,7 @@ const { t } = useTranslation();
             <select
               value={formData.dateFormat}
               onChange={(e) => handleInputChange('dateFormat', e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all"
             >
               {dateFormats.map(format => (
                 <option key={format} value={format}>{format}</option>
@@ -485,11 +485,11 @@ const { t } = useTranslation();
                 accept="image/*"
                 onChange={handleLogoUpload}
                 disabled={isUploadingLogo}
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               />
               {isUploadingLogo && (
                 <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 rounded-xl">
-                  <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                  <Loader2 className="w-5 h-5 animate-spin text-primary-600" />
                 </div>
               )}
             </div>
@@ -511,11 +511,11 @@ const { t } = useTranslation();
                 accept="image/*"
                 onChange={handleFaviconUpload}
                 disabled={isUploadingFavicon}
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               />
               {isUploadingFavicon && (
                 <div className="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 rounded-xl">
-                  <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                  <Loader2 className="w-5 h-5 animate-spin text-primary-600" />
                 </div>
               )}
             </div>
@@ -529,7 +529,7 @@ const { t } = useTranslation();
         <button
           onClick={handleSave}
           disabled={isLoading}
-          className="flex items-center gap-3 px-6 py-3 bg-black text-white rounded-xl hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
+          className="flex items-center gap-3 px-6 py-3 bg-primary-600 text-white rounded-xl hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl transform hover:scale-105"
         >
           {isLoading ? (
             <Loader2 className="w-5 h-5 animate-spin" />

@@ -244,7 +244,7 @@ const SubjectCategoryManagement = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
+          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-primary-600" />
           <p className="text-gray-600">Loading categories…</p>
         </div>
       </div>
@@ -258,7 +258,7 @@ const SubjectCategoryManagement = () => {
         {/* ── Header ── */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Tag className="w-8 h-8 text-blue-600" />
+            <Tag className="w-8 h-8 text-primary-600" />
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Subject Categories</h1>
               <p className="text-gray-500 text-sm mt-0.5">Manage categories used to organise subjects</p>
@@ -301,7 +301,7 @@ const SubjectCategoryManagement = () => {
             <div className="flex gap-2">
               <button
                 onClick={() => setShowModal(true)}
-                className="bg-gray-900 text-white px-4 py-2.5 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm font-medium"
+                className="bg-primary-600 text-white px-4 py-2.5 rounded-lg hover:bg-primary-700 transition-colors flex items-center gap-2 text-sm font-medium"
               >
                 <Plus className="w-4 h-4" /> Add Category
               </button>
@@ -334,7 +334,7 @@ const SubjectCategoryManagement = () => {
               <input
                 type="text"
                 placeholder="Search categories…"
-                className="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent w-56"
+                className="pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent w-56"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
               />
@@ -389,7 +389,7 @@ const SubjectCategoryManagement = () => {
                   <div className="flex gap-1 ml-2 shrink-0">
                     <button
                       onClick={() => handleEdit(category)}
-                      className="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                      className="p-1.5 text-primary-500 hover:bg-primary-50 rounded-lg transition-colors"
                     >
                       <Edit className="w-4 h-4" />
                     </button>
@@ -414,7 +414,7 @@ const SubjectCategoryManagement = () => {
                       {category.is_active ? 'Active' : 'Inactive'}
                     </span>
                     {category.subject_count !== undefined && (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-700">
                         {category.subject_count} subject{category.subject_count !== 1 ? 's' : ''}
                       </span>
                     )}
@@ -474,7 +474,7 @@ const SubjectCategoryManagement = () => {
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex gap-1">
-                        <button onClick={() => handleEdit(category)} className="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors">
+                        <button onClick={() => handleEdit(category)} className="p-1.5 text-primary-500 hover:bg-primary-50 rounded-lg transition-colors">
                           <Edit className="w-4 h-4" />
                         </button>
                         <button onClick={() => { setCategoryToDelete(category); setShowDeleteModal(true); }} className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
@@ -496,7 +496,7 @@ const SubjectCategoryManagement = () => {
             {!categories.length && (
               <button
                 onClick={() => setShowModal(true)}
-                className="mt-4 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 transition-colors"
+                className="mt-4 bg-primary-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-primary-700 transition-colors"
               >
                 Create your first category
               </button>
@@ -550,7 +550,7 @@ const SubjectCategoryManagement = () => {
                   </label>
                   <input
                     type="text"
-                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.name ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
+                    className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent ${errors.name ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
                     placeholder="e.g. Core Science"
                     value={formData.name}
                     onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
@@ -567,7 +567,7 @@ const SubjectCategoryManagement = () => {
                     </label>
                     <input
                       type="text"
-                      className={`w-full px-3 py-2.5 border rounded-lg text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.code ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
+                      className={`w-full px-3 py-2.5 border rounded-lg text-sm font-mono focus:ring-2 focus:ring-primary-500 focus:border-transparent ${errors.code ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
                       placeholder="e.g. CORE_SCI"
                       value={formData.code}
                       onChange={e => setFormData(prev => ({ ...prev, code: e.target.value.toUpperCase() }))}
@@ -582,7 +582,7 @@ const SubjectCategoryManagement = () => {
                     <input
                       type="number"
                       min={0}
-                      className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.display_order ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
+                      className={`w-full px-3 py-2.5 border rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent ${errors.display_order ? 'border-red-400 bg-red-50' : 'border-gray-300'}`}
                       value={formData.display_order}
                       onChange={e => setFormData(prev => ({ ...prev, display_order: parseInt(e.target.value) || 0 }))}
                     />
@@ -594,7 +594,7 @@ const SubjectCategoryManagement = () => {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1.5">Description</label>
                   <textarea
-                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                    className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
                     placeholder="Optional description for this category…"
                     rows={2}
                     value={formData.description}
@@ -617,7 +617,7 @@ const SubjectCategoryManagement = () => {
                       />
                       <input
                         type="text"
-                        className="w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                         value={formData.color_code}
                         onChange={e => setFormData(prev => ({ ...prev, color_code: e.target.value }))}
                         placeholder="#3B82F6"
@@ -665,7 +665,7 @@ const SubjectCategoryManagement = () => {
                     className="transition-colors"
                   >
                     {formData.is_active
-                      ? <ToggleRight className="w-8 h-8 text-blue-600" />
+                      ? <ToggleRight className="w-8 h-8 text-primary-600" />
                       : <ToggleLeft className="w-8 h-8 text-gray-400" />
                     }
                   </button>
@@ -678,7 +678,7 @@ const SubjectCategoryManagement = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={saving}
-                  className="flex-1 bg-blue-600 text-white py-2.5 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-60"
+                  className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 transition-colors flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-60"
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   {editingCategory ? 'Update Category' : 'Create Category'}

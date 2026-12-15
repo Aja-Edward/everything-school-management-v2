@@ -238,13 +238,14 @@ useEffect(() => {
 }, [classroomsArray]);
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
+    <div className="max-w-7xl mx-auto">
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <div className={`mb-8 transition-all duration-700 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'}`}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold text-gray-900">
+            <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Dashboard</p>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
               {getGreeting()}, {getUserName()}
             </h1>
             <p className="text-sm text-gray-500 mt-1">
@@ -259,7 +260,7 @@ useEffect(() => {
             <button
               onClick={handleRefresh}
               disabled={isRefreshing}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
               Refresh
@@ -385,7 +386,7 @@ useEffect(() => {
           </div>
           {enhancedStatsLoading ? (
             <div className="h-[200px] flex items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-violet-600"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
             </div>
           ) : enhancedStats?.grade_distribution?.top_subjects && enhancedStats.grade_distribution.top_subjects.length > 0 ? (
             <ResponsiveContainer width="100%" height={200}>
@@ -468,7 +469,7 @@ useEffect(() => {
         <div className="bg-white rounded-xl border border-gray-200 p-5">
           <div className="flex items-center justify-between mb-5">
             <h3 className="text-sm font-semibold text-gray-900">Upcoming Events</h3>
-            <button className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1">
+            <button className="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
               Calendar
               <ArrowUpRight className="w-3 h-3" />
             </button>

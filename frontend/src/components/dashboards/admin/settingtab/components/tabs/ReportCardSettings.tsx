@@ -306,7 +306,7 @@ const ReportCardSettings: React.FC = () => {
                 onClick={() => setColors((c) => ({ ...c, mode: o.mode }))}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                   colors.mode === o.mode
-                    ? 'bg-black text-white border-black'
+                    ? 'bg-primary-600 text-white border-black'
                     : 'border-gray-200 text-gray-700 hover:border-gray-400'
                 }`}
               >
@@ -411,7 +411,7 @@ const ReportCardSettings: React.FC = () => {
             type="button"
             onClick={save}
             disabled={!dirty || saving}
-            className="inline-flex items-center gap-1.5 bg-black text-white text-sm font-medium px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 bg-primary-600 text-white text-sm font-medium px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Save className="h-4 w-4" />
             {saving ? 'Saving…' : 'Save'}

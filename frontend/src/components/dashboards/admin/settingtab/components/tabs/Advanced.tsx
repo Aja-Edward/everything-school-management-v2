@@ -64,17 +64,17 @@
 
 // const Inp: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = (p) => (
 //   <input {...p} className={`w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 placeholder-gray-400
-//     focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${p.className ?? ''}`} />
+//     focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all ${p.className ?? ''}`} />
 // );
 
 // const Sel: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = (p) => (
 //   <select {...p} className={`w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800
-//     focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${p.className ?? ''}`} />
+//     focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all ${p.className ?? ''}`} />
 // );
 
 // const Txt: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = (p) => (
 //   <textarea {...p} className={`w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800
-//     placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none ${p.className ?? ''}`} />
+//     placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all resize-none ${p.className ?? ''}`} />
 // );
 
 // const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string; desc?: string }> = ({ checked, onChange, label, desc }) => (
@@ -84,7 +84,7 @@
 //       {desc && <p className="text-xs text-gray-400">{desc}</p>}
 //     </div>
 //     <button type="button" onClick={() => onChange(!checked)}
-//       className={`relative h-6 w-11 rounded-full transition-colors focus:outline-none ${checked ? 'bg-blue-600' : 'bg-gray-200'}`}>
+//       className={`relative h-6 w-11 rounded-full transition-colors focus:outline-none ${checked ? 'bg-primary-600' : 'bg-gray-200'}`}>
 //       <span className={`absolute top-1 left-1 h-4 w-4 bg-white rounded-full shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
 //     </button>
 //   </div>
@@ -157,7 +157,7 @@
 //             Discard
 //           </button>
 //           <button onClick={save} disabled={saving}
-//             className="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
+//             className="inline-flex items-center gap-2 px-5 py-2 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 disabled:opacity-50 transition-colors">
 //             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
 //             Save Portal Settings
 //           </button>
@@ -268,8 +268,8 @@
 //             { v: 'ribbon', icon: <Radio className="w-5 h-5" />, label: 'Ribbon', desc: 'Scrolling top bar' },
 //           ] as const).map(({ v, icon, label, desc }) => (
 //             <button key={v} type="button" onClick={() => upd({ display_type: v })}
-//               className={`p-3 rounded-xl border-2 text-left transition-all ${form.display_type === v ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
-//               <div className={`mb-1 ${form.display_type === v ? 'text-blue-600' : 'text-gray-400'}`}>{icon}</div>
+//               className={`p-3 rounded-xl border-2 text-left transition-all ${form.display_type === v ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:border-gray-300'}`}>
+//               <div className={`mb-1 ${form.display_type === v ? 'text-primary-600' : 'text-gray-400'}`}>{icon}</div>
 //               <div className="text-sm font-semibold text-gray-800">{label}</div>
 //               <div className="text-xs text-gray-500">{desc}</div>
 //             </button>
@@ -381,7 +381,7 @@
 //         <button type="button" onClick={onCancel}
 //           className="px-4 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-600">Cancel</button>
 //         <button type="submit" disabled={saving}
-//           className="inline-flex items-center gap-2 px-6 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
+//           className="inline-flex items-center gap-2 px-6 py-2 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 disabled:opacity-50 transition-colors">
 //           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
 //           {isEdit ? 'Update Event' : 'Create Event'}
 //         </button>
@@ -393,7 +393,7 @@
 // // ─── Event Management ─────────────────────────────────────────────────────────
 
 // const displayTypeColor: Record<DisplayType, string> = {
-//   banner:   'bg-blue-100 text-blue-700',
+//   banner:   'bg-primary-100 text-primary-700',
 //   carousel: 'bg-purple-100 text-purple-700',
 //   ribbon:   'bg-amber-100 text-amber-700',
 // };
@@ -467,18 +467,18 @@
 //           ))}
 //         </div>
 //         <button onClick={() => { setEditTarget(null); setShowForm(true); }}
-//           className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors">
+//           className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 transition-colors">
 //           <Plus className="w-4 h-4" /> New Event
 //         </button>
 //       </div>
 
 //       {/* Quick-help banner */}
 //       {!showForm && events.length === 0 && !loading && (
-//         <div className="p-5 bg-blue-50 border border-blue-100 rounded-xl text-sm text-blue-800 space-y-2">
+//         <div className="p-5 bg-primary-50 border border-primary-100 rounded-xl text-sm text-primary-800 space-y-2">
 //           <p className="font-semibold">How events work on your landing page:</p>
-//           <ul className="space-y-1 text-blue-700">
+//           <ul className="space-y-1 text-primary-700">
 //             <li className="flex gap-2"><Radio className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" /><span><strong>Ribbon</strong> — a scrolling marquee bar at the very top of the page. Great for urgent notices.</span></li>
-//             <li className="flex gap-2"><LayoutTemplate className="w-4 h-4 shrink-0 mt-0.5 text-blue-500" /><span><strong>Banner</strong> — replaces the hero section image and text with your event content.</span></li>
+//             <li className="flex gap-2"><LayoutTemplate className="w-4 h-4 shrink-0 mt-0.5 text-primary-500" /><span><strong>Banner</strong> — replaces the hero section image and text with your event content.</span></li>
 //             <li className="flex gap-2"><ImageIcon className="w-4 h-4 shrink-0 mt-0.5 text-purple-500" /><span><strong>Carousel</strong> — adds your images to the hero slideshow. Multiple carousel events = multiple slides.</span></li>
 //           </ul>
 //         </div>
@@ -505,7 +505,7 @@
 //       {/* List */}
 //       {loading ? (
 //         <div className="flex items-center justify-center py-12">
-//           <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+//           <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
 //         </div>
 //       ) : filtered.length === 0 ? (
 //         <div className="py-14 text-center border-2 border-dashed border-gray-200 rounded-2xl">
@@ -560,7 +560,7 @@
 //                   {evt.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
 //                 </button>
 //                 <button onClick={() => { setEditTarget(evt); setShowForm(true); }}
-//                   className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
+//                   className="p-2 bg-primary-100 text-primary-600 rounded-lg hover:bg-primary-200 transition-colors">
 //                   <Edit3 className="w-4 h-4" />
 //                 </button>
 //                 <button onClick={() => deleteEvent(evt.id)}
@@ -646,7 +646,7 @@
 //     } catch { setToast({ msg: 'Failed to delete.', type: 'error' }); }
 //   };
 
-//   const priorityColor: Record<Priority, string> = { low: 'bg-blue-100 text-blue-700', medium: 'bg-amber-100 text-amber-700', high: 'bg-red-100 text-red-700' };
+//   const priorityColor: Record<Priority, string> = { low: 'bg-primary-100 text-primary-700', medium: 'bg-amber-100 text-amber-700', high: 'bg-red-100 text-red-700' };
 
 //   return (
 //     <div className="space-y-4">
@@ -655,7 +655,7 @@
 //       <div className="flex items-center justify-between">
 //         <p className="text-sm text-gray-500">Announcements appear inside the portal for targeted users.</p>
 //         <button onClick={openNew}
-//           className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors">
+//           className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 transition-colors">
 //           <Plus className="w-4 h-4" /> New Announcement
 //         </button>
 //       </div>
@@ -705,7 +705,7 @@
 //           <div className="flex justify-end gap-3 pt-1">
 //             <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-600">Cancel</button>
 //             <button type="submit" disabled={saving}
-//               className="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50">
+//               className="inline-flex items-center gap-2 px-5 py-2 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 disabled:opacity-50">
 //               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
 //               {editId ? 'Update' : 'Create'}
 //             </button>
@@ -715,7 +715,7 @@
 
 //       {/* List */}
 //       {loading ? (
-//         <div className="flex items-center justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-blue-600" /></div>
+//         <div className="flex items-center justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-primary-600" /></div>
 //       ) : list.length === 0 ? (
 //         <div className="py-14 text-center border-2 border-dashed border-gray-200 rounded-2xl">
 //           <Megaphone className="w-10 h-10 text-gray-300 mx-auto mb-3" />
@@ -741,7 +741,7 @@
 //                 <button onClick={() => toggle(a)} className={`p-2 rounded-lg transition-colors ${a.is_active ? 'bg-green-100 text-green-600 hover:bg-green-200' : 'bg-gray-100 text-gray-400 hover:bg-gray-200'}`}>
 //                   {a.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
 //                 </button>
-//                 <button onClick={() => openEdit(a)} className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200">
+//                 <button onClick={() => openEdit(a)} className="p-2 bg-primary-100 text-primary-600 rounded-lg hover:bg-primary-200">
 //                   <Edit3 className="w-4 h-4" />
 //                 </button>
 //                 <button onClick={() => del(a.id)} className="p-2 bg-red-100 text-red-500 rounded-lg hover:bg-red-200">
@@ -793,7 +793,7 @@
 //     </Section>
 
 //     {/* Events */}
-//     <Section icon={<Star className="w-4 h-4 text-white" />} color="bg-gradient-to-br from-blue-500 to-indigo-600"
+//     <Section icon={<Star className="w-4 h-4 text-white" />} color="bg-gradient-to-br from-primary-500 to-primary-600"
 //       title="Event Management" subtitle="Create banners, carousel slides, and scrolling ribbon messages for your landing page">
 //       <EventManagement />
 //     </Section>
@@ -872,17 +872,17 @@ const Field: React.FC<{ label: string; required?: boolean; children: React.React
 
 const Inp: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = (p) => (
   <input {...p} className={`w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 placeholder-gray-400
-    focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${p.className ?? ''}`} />
+    focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all ${p.className ?? ''}`} />
 );
 
 const Sel: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = (p) => (
   <select {...p} className={`w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800
-    focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all ${p.className ?? ''}`} />
+    focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all ${p.className ?? ''}`} />
 );
 
 const Txt: React.FC<React.TextareaHTMLAttributes<HTMLTextAreaElement>> = (p) => (
   <textarea {...p} className={`w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800
-    placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none ${p.className ?? ''}`} />
+    placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all resize-none ${p.className ?? ''}`} />
 );
 
 const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label: string; desc?: string }> = ({ checked, onChange, label, desc }) => (
@@ -892,7 +892,7 @@ const Toggle: React.FC<{ checked: boolean; onChange: (v: boolean) => void; label
       {desc && <p className="text-xs text-gray-400">{desc}</p>}
     </div>
     <button type="button" onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 rounded-full transition-colors focus:outline-none ${checked ? 'bg-blue-600' : 'bg-gray-200'}`}>
+      className={`relative h-6 w-11 rounded-full transition-colors focus:outline-none ${checked ? 'bg-primary-600' : 'bg-gray-200'}`}>
       <span className={`absolute top-1 left-1 h-4 w-4 bg-white rounded-full shadow transition-transform ${checked ? 'translate-x-5' : ''}`} />
     </button>
   </div>
@@ -984,7 +984,7 @@ const PortalSettings: React.FC = () => {
             Discard
           </button>
           <button onClick={save} disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
+            className="inline-flex items-center gap-2 px-5 py-2 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 disabled:opacity-50 transition-colors">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Save Portal Settings
           </button>
@@ -1140,8 +1140,8 @@ const EventForm: React.FC<{
             { v: 'ribbon',   icon: <Radio           className="w-5 h-5" />, label: 'Ribbon',   desc: 'Scrolling top bar' },
           ] as const).map(({ v, icon, label, desc }) => (
             <button key={v} type="button" onClick={() => upd({ display_type: v })}
-              className={`p-3 rounded-xl border-2 text-left transition-all ${form.display_type === v ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
-              <div className={`mb-1 ${form.display_type === v ? 'text-blue-600' : 'text-gray-400'}`}>{icon}</div>
+              className={`p-3 rounded-xl border-2 text-left transition-all ${form.display_type === v ? 'border-primary-500 bg-primary-50' : 'border-gray-200 hover:border-gray-300'}`}>
+              <div className={`mb-1 ${form.display_type === v ? 'text-primary-600' : 'text-gray-400'}`}>{icon}</div>
               <div className="text-sm font-semibold text-gray-800">{label}</div>
               <div className="text-xs text-gray-500">{desc}</div>
             </button>
@@ -1253,7 +1253,7 @@ const EventForm: React.FC<{
         <button type="button" onClick={onCancel}
           className="px-4 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-600">Cancel</button>
         <button type="submit" disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
+          className="inline-flex items-center gap-2 px-6 py-2 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 disabled:opacity-50 transition-colors">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {isEdit ? 'Update Event' : 'Create Event'}
         </button>
@@ -1265,7 +1265,7 @@ const EventForm: React.FC<{
 // ─── Event Management ─────────────────────────────────────────────────────────
 
 const displayTypeColor: Record<DisplayType, string> = {
-  banner:   'bg-blue-100 text-blue-700',
+  banner:   'bg-primary-100 text-primary-700',
   carousel: 'bg-purple-100 text-purple-700',
   ribbon:   'bg-amber-100 text-amber-700',
 };
@@ -1339,18 +1339,18 @@ const EventManagement: React.FC = () => {
           ))}
         </div>
         <button onClick={() => { setEditTarget(null); setShowForm(true); }}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors">
+          className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 transition-colors">
           <Plus className="w-4 h-4" /> New Event
         </button>
       </div>
 
       {/* Quick-help banner */}
       {!showForm && events.length === 0 && !loading && (
-        <div className="p-5 bg-blue-50 border border-blue-100 rounded-xl text-sm text-blue-800 space-y-2">
+        <div className="p-5 bg-primary-50 border border-primary-100 rounded-xl text-sm text-primary-800 space-y-2">
           <p className="font-semibold">How events work on your landing page:</p>
-          <ul className="space-y-1 text-blue-700">
+          <ul className="space-y-1 text-primary-700">
             <li className="flex gap-2"><Radio className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" /><span><strong>Ribbon</strong> — a scrolling marquee bar at the very top of the page. Great for urgent notices.</span></li>
-            <li className="flex gap-2"><LayoutTemplate className="w-4 h-4 shrink-0 mt-0.5 text-blue-500" /><span><strong>Banner</strong> — replaces the hero section image and text with your event content.</span></li>
+            <li className="flex gap-2"><LayoutTemplate className="w-4 h-4 shrink-0 mt-0.5 text-primary-500" /><span><strong>Banner</strong> — replaces the hero section image and text with your event content.</span></li>
             <li className="flex gap-2"><ImageIcon className="w-4 h-4 shrink-0 mt-0.5 text-purple-500" /><span><strong>Carousel</strong> — adds your images to the hero slideshow. Multiple carousel events = multiple slides.</span></li>
           </ul>
         </div>
@@ -1383,7 +1383,7 @@ const EventManagement: React.FC = () => {
       {/* List */}
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary-600" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="py-14 text-center border-2 border-dashed border-gray-200 rounded-2xl">
@@ -1438,7 +1438,7 @@ const EventManagement: React.FC = () => {
                   {evt.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </button>
                 <button onClick={() => { setEditTarget(evt); setShowForm(true); }}
-                  className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors">
+                  className="p-2 bg-primary-100 text-primary-600 rounded-lg hover:bg-primary-200 transition-colors">
                   <Edit3 className="w-4 h-4" />
                 </button>
                 <button onClick={() => deleteEvent(evt.id)}
@@ -1532,7 +1532,7 @@ const AnnouncementsManager: React.FC = () => {
   };
 
   const priorityColor: Record<Priority, string> = {
-    low:    'bg-blue-100 text-blue-700',
+    low:    'bg-primary-100 text-primary-700',
     medium: 'bg-amber-100 text-amber-700',
     high:   'bg-red-100 text-red-700',
   };
@@ -1544,7 +1544,7 @@ const AnnouncementsManager: React.FC = () => {
       <div className="flex items-center justify-between">
         <p className="text-sm text-gray-500">Announcements appear inside the portal for targeted users.</p>
         <button onClick={openNew}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 transition-colors">
+          className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-sm font-semibold rounded-xl hover:bg-primary-700 transition-colors">
           <Plus className="w-4 h-4" /> New Announcement
         </button>
       </div>
@@ -1597,7 +1597,7 @@ const AnnouncementsManager: React.FC = () => {
             <button type="button" onClick={() => setShowForm(false)}
               className="px-4 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-600">Cancel</button>
             <button type="submit" disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50">
+              className="inline-flex items-center gap-2 px-5 py-2 bg-primary-600 text-white text-sm font-semibold rounded-lg hover:bg-primary-700 disabled:opacity-50">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               {editId ? 'Update' : 'Create'}
             </button>
@@ -1607,7 +1607,7 @@ const AnnouncementsManager: React.FC = () => {
 
       {/* List */}
       {loading ? (
-        <div className="flex items-center justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-blue-600" /></div>
+        <div className="flex items-center justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-primary-600" /></div>
       ) : list.length === 0 ? (
         <div className="py-14 text-center border-2 border-dashed border-gray-200 rounded-2xl">
           <Megaphone className="w-10 h-10 text-gray-300 mx-auto mb-3" />
@@ -1634,7 +1634,7 @@ const AnnouncementsManager: React.FC = () => {
                   className={`p-2 rounded-lg transition-colors ${a.is_active ? 'bg-green-100 text-green-600 hover:bg-green-200' : 'bg-gray-100 text-gray-400 hover:bg-gray-200'}`}>
                   {a.is_active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                 </button>
-                <button onClick={() => openEdit(a)} className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200">
+                <button onClick={() => openEdit(a)} className="p-2 bg-primary-100 text-primary-600 rounded-lg hover:bg-primary-200">
                   <Edit3 className="w-4 h-4" />
                 </button>
                 <button onClick={() => del(a.id)} className="p-2 bg-red-100 text-red-500 rounded-lg hover:bg-red-200">
@@ -1670,7 +1670,7 @@ const Advanced: React.FC = () => (
   <div className="space-y-6 p-6 bg-gray-50 min-h-screen">
     {/* Header */}
     <div className="flex items-center gap-4 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-      <div className="w-11 h-11 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center">
+      <div className="w-11 h-11 bg-gradient-to-br from-primary-500 to-primary-700 rounded-xl flex items-center justify-center">
         <Zap className="w-5 h-5 text-white" />
       </div>
       <div>
@@ -1692,7 +1692,7 @@ const Advanced: React.FC = () => (
     {/* Events */}
     <Section
       icon={<Star className="w-4 h-4 text-white" />}
-      color="bg-gradient-to-br from-blue-500 to-indigo-600"
+      color="bg-gradient-to-br from-primary-500 to-primary-600"
       title="Event Management"
       subtitle="Create banners, carousel slides, and scrolling ribbon messages for your landing page"
     >
