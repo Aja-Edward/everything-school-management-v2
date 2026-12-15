@@ -6,7 +6,7 @@ import {
   GraduationCap, Building2, TrendingUp, RefreshCw,
   Loader2, MapPin, Calendar, Hash, UserCog, Phone,
   Mail, BadgeCheck, Save, Pencil, XCircle, ChevronLeft,
-  Plus, Clock, Coffee, Settings, BookOpen,
+  Plus, Clock, Coffee, Settings, BookOpen, ClipboardCheck,
 } from 'lucide-react';
 import { Classroom, Teacher, ClassroomTeacherAssignment } from '@/types/classroomtypes';
 import classroomService from '@/services/ClassroomService';
@@ -18,11 +18,12 @@ import {
 import type {Student, Period, TimetableSlot, SlotForm} from '@/types/classtimetabletypes'
 import TransferTeacherPanel from '@/components/dashboards/admin/TransferTeacherPanel';
 import TransferTargetOptions from '@/components/dashboards/admin/TransferTargetOptions';
+import ClassAttendancePanel from '@/components/dashboards/admin/ClassAttendancePanel';
 
 // ─── Auth hook ────────────────────────────────────────────────────────────────
 import { useAuth } from '@/hooks/useAuth';
 
-type TabType = 'overview' | 'students' | 'teachers' | 'form-teacher' | 'timetable';
+type TabType = 'overview' | 'students' | 'teachers' | 'form-teacher' | 'timetable' | 'attendance';
 
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -966,6 +967,7 @@ useEffect(() => {
         { key: 'teachers',     label: 'Teachers',     count: classroom.teacher_assignments?.length ?? 0 },
         { key: 'form-teacher', label: formTeacherLabel },
         { key: 'timetable',    label: 'Timetable' },
+        { key: 'attendance',   label: 'Attendance' },
       ]
     : [];
 
@@ -1092,6 +1094,12 @@ useEffect(() => {
                     >
                       {classroom.is_active ? '● Active' : '○ Inactive'}
                     </span>
+                    <button
+                      onClick={() => setActiveTab('attendance')}
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-gray-900 text-[11px] font-bold tracking-wide hover:bg-white/90 transition-all"
+                    >
+                      <ClipboardCheck size={12} /> Attendance
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1940,6 +1948,9 @@ useEffect(() => {
               )}
             </div>
           )}
+
+          {/* ── ATTENDANCE ── */}
+          {activeTab === 'attendance' && <ClassAttendancePanel classroomId={classroom.id} />}
 
           {/* ── TIMETABLE ── */}
           {activeTab === 'timetable' && (

@@ -502,7 +502,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                 <div className="flex items-center justify-center gap-3">
                   <button
-                    onClick={() => navigate(`/admin/classrooms/${classroom.id}`, { state: { classroom } })}
+                    onClick={() => navigate(`/admin/classroom-management/classrooms/${classroom.id}`, { state: { classroom } })}
                     className="p-3 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg transition-all duration-200 hover:scale-110 group relative"
                     title="View Details"
                   >
