@@ -88,11 +88,11 @@ const StreamConfigurationManager: React.FC = () => {
 
   const getStreamColor = (streamType: string | undefined) => {
     switch (streamType) {
-      case 'SCIENCE': return 'from-cyan-500 to-primary-600';
-      case 'ARTS': return 'from-amber-500 to-orange-600';
-      case 'COMMERCIAL': return 'from-emerald-500 to-teal-600';
-      case 'TECHNICAL': return 'from-violet-500 to-purple-600';
-      default: return 'from-slate-500 to-gray-600';
+      case 'SCIENCE': return ' bg-cyan-500 ';
+      case 'ARTS': return ' bg-amber-500 ';
+      case 'COMMERCIAL': return ' bg-emerald-500 ';
+      case 'TECHNICAL': return ' bg-primary-500 ';
+      default: return ' bg-slate-500 ';
     }
   };
 
@@ -115,7 +115,7 @@ const StreamConfigurationManager: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-[600px]">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-lg font-medium text-slate-700">Loading Stream Configuration...</p>
           <p className="text-sm text-slate-500 mt-2">Setting up your academic streams</p>
         </div>
@@ -132,7 +132,7 @@ const StreamConfigurationManager: React.FC = () => {
           </div>
           <h3 className="text-lg font-semibold text-slate-900 mb-2">Failed to Load Configuration</h3>
           <p className="text-slate-600 mb-6">{error}</p>
-          <Button onClick={loadAllData} className="bg-gradient-to-r from-cyan-500 to-primary-600">
+          <Button onClick={loadAllData} className="bg-primary-600 hover:bg-primary-700">
             Try Again
           </Button>
         </div>
@@ -143,12 +143,12 @@ const StreamConfigurationManager: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-8 text-white shadow-2xl">
+      <div className="bg-primary-800 rounded-3xl p-8 text-white shadow-2xl">
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-3 mb-3">
               <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/20">
-                <Layers className="w-6 h-6 text-cyan-400" />
+                <Layers className="w-6 h-6 text-white/80" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold tracking-tight">Stream Configuration</h1>
@@ -160,7 +160,7 @@ const StreamConfigurationManager: React.FC = () => {
           <Button
             onClick={setupDefaultConfigurations}
             disabled={isLoading}
-            className="bg-gradient-to-r from-cyan-500 to-primary-600 hover:from-cyan-600 hover:to-primary-700 text-white shadow-lg"
+            className=" bg-primary-600 hover:bg-primary-700 text-white shadow-lg"
           >
             <Sparkles className="w-4 h-4 mr-2" />
             Setup Defaults
@@ -189,7 +189,7 @@ const StreamConfigurationManager: React.FC = () => {
         <div className="col-span-3 space-y-4">
           <Card className="p-4 border-slate-200">
             <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-              <GraduationCap className="w-4 h-4 text-cyan-600" />
+              <GraduationCap className="w-4 h-4 text-primary-600" />
               Select Stream
             </h3>
             <div className="space-y-2">
@@ -205,7 +205,7 @@ const StreamConfigurationManager: React.FC = () => {
                     }}
                     className={`w-full text-left p-3 rounded-xl transition-all ${
                       selectedStream === stream.id
-                        ? 'bg-gradient-to-r ' + getStreamColor(stream.stream_type) + ' text-white shadow-md'
+                        ? ' ' + getStreamColor(stream.stream_type) + ' text-white shadow-md'
                         : 'bg-slate-50 hover:bg-slate-100 text-slate-700'
                     }`}
                   >
@@ -224,7 +224,7 @@ const StreamConfigurationManager: React.FC = () => {
           {selectedStream && (
             <Card className="p-4 border-slate-200">
               <h3 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                <ListChecks className="w-4 h-4 text-cyan-600" />
+                <ListChecks className="w-4 h-4 text-primary-600" />
                 Subject Roles
               </h3>
               <div className="space-y-2">
@@ -283,7 +283,7 @@ const StreamConfigurationManager: React.FC = () => {
               <p className="text-slate-600 mb-6">
                 This {currentStream?.name} stream doesn't have a {selectedRole} configuration yet.
               </p>
-              <Button onClick={setupDefaultConfigurations} className="bg-gradient-to-r from-cyan-500 to-primary-600">
+              <Button onClick={setupDefaultConfigurations} className="bg-primary-600 hover:bg-primary-700">
                 <Sparkles className="w-4 h-4 mr-2" />
                 Setup Defaults
               </Button>
@@ -355,7 +355,7 @@ const StreamConfigurationManager: React.FC = () => {
               {/* Assigned Subjects */}
               <Card className="p-6 border-slate-200">
                 <h3 className="font-semibold text-slate-900 mb-4 flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-cyan-600" />
+                  <BookOpen className="w-4 h-4 text-primary-600" />
                   Assigned Subjects ({currentConfig.subjects?.length || 0})
                 </h3>
                 
@@ -397,7 +397,7 @@ const StreamConfigurationManager: React.FC = () => {
               {/* Add Subjects */}
               <Card className="p-6 border-slate-200">
                 <h3 className="font-semibold text-slate-900 mb-4 flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-cyan-600" />
+                  <Plus className="w-4 h-4 text-primary-600" />
                   Add Subjects
                 </h3>
                 
@@ -445,7 +445,7 @@ const StreamConfigurationManager: React.FC = () => {
                         key={subject.id}
                         onClick={() => addSubjectToConfiguration(currentConfig.id, subject.id)}
                         disabled={isLoading}
-                        className="flex items-center justify-between p-4 bg-white rounded-xl hover:bg-cyan-50 transition-colors border border-slate-200 hover:border-cyan-300 text-left disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center justify-between p-4 bg-white rounded-xl hover:bg-primary-50 transition-colors border border-slate-200 hover:border-primary-300 text-left disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <div className="flex-1">
                           <div className="font-medium text-slate-900">{subject.name}</div>
@@ -454,7 +454,7 @@ const StreamConfigurationManager: React.FC = () => {
                             <span className="text-xs text-slate-500">{subject.credit_weight} credits</span>
                           </div>
                         </div>
-                        <Plus className="w-5 h-5 text-cyan-600" />
+                        <Plus className="w-5 h-5 text-primary-600" />
                       </button>
                     ))}
                 </div>

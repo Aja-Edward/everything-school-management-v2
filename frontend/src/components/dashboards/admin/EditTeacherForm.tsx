@@ -635,7 +635,7 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center">
+              <div className="bg-primary-500 w-20 h-20 rounded-full flex items-center justify-center">
                 <span className="text-lg font-bold text-white">
                   {getInitials(formData.first_name, formData.last_name)}
                 </span>

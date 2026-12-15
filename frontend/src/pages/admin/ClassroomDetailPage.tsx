@@ -1015,22 +1015,7 @@ useEffect(() => {
         {/* ══════════════════════════════════
             HERO HEADER
         ══════════════════════════════════ */}
-        <div
-          className="relative overflow-hidden rounded-2xl"
-          style={{
-            background:
-              'linear-gradient(160deg, rgb(var(--color-primary-900, 30 42 58)) 0%, rgb(var(--color-primary-800, 45 63 85)) 60%, rgb(var(--color-primary-950, 26 48 72)) 100%)',
-          }}
-        >
-          {/* Dot-grid texture */}
-          <div
-            className="absolute inset-0 opacity-[0.06]"
-            style={{
-              backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)',
-              backgroundSize: '24px 24px',
-            }}
-          />
-
+        <div className="relative overflow-hidden rounded-2xl bg-primary-800">
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
             {/* Breadcrumb */}
             <div className="flex items-center gap-2 pt-6 pb-2">

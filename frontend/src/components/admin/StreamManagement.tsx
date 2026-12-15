@@ -125,7 +125,7 @@ const StreamManagement: React.FC = () => {
       <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-primary-600 rounded-2xl flex items-center justify-center shadow-lg">
+            <div className="bg-primary-600 w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg">
               <Layers className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -137,7 +137,7 @@ const StreamManagement: React.FC = () => {
           {!showForm && (
             <button
               onClick={() => setShowForm(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-primary-600 text-white rounded-xl font-medium hover:from-cyan-600 hover:to-primary-700 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+              className="bg-primary-600 hover:bg-primary-700 flex items-center gap-2 px-6 py-3 text-white rounded-xl font-medium transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
             >
               <Plus className="w-5 h-5" />
               Add Stream
@@ -158,7 +158,7 @@ const StreamManagement: React.FC = () => {
 
         {/* Form */}
         {showForm && (
-          <div className="bg-gradient-to-r from-cyan-50 to-primary-50 rounded-2xl p-6 border border-cyan-200 mb-6">
+          <div className="bg-primary-50 rounded-2xl p-6 border border-primary-200 mb-6">
             <div className="flex items-center justify-between mb-6">
               <h4 className="text-lg font-bold text-slate-900">
                 {editingStream ? 'Edit Stream' : 'Create New Stream'}
@@ -182,7 +182,7 @@ const StreamManagement: React.FC = () => {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g., Science, Arts, Commercial"
-                    className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all bg-white font-medium"
+                    className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all bg-white font-medium"
                     required
                   />
                 </div>
@@ -196,7 +196,7 @@ const StreamManagement: React.FC = () => {
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                     placeholder="e.g., SCI, ART, COM"
-                    className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all bg-white font-medium uppercase"
+                    className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all bg-white font-medium uppercase"
                     maxLength={10}
                     required
                   />
@@ -212,7 +212,7 @@ const StreamManagement: React.FC = () => {
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Enter a brief description of this stream..."
                   rows={3}
-                  className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition-all bg-white font-medium resize-none"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all bg-white font-medium resize-none"
                 />
               </div>
 
@@ -222,7 +222,7 @@ const StreamManagement: React.FC = () => {
                   id="is_active"
                   checked={formData.is_active}
                   onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                  className="w-5 h-5 text-cyan-600 rounded focus:ring-2 focus:ring-cyan-500"
+                  className="w-5 h-5 text-primary-600 rounded focus:ring-2 focus:ring-primary-500"
                 />
                 <label htmlFor="is_active" className="text-sm font-medium text-slate-700">
                   Active (Stream is available for use)
@@ -233,7 +233,7 @@ const StreamManagement: React.FC = () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-primary-600 text-white rounded-xl font-medium hover:from-cyan-600 hover:to-primary-700 transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="bg-primary-600 hover:bg-primary-700 flex items-center gap-2 px-6 py-3 text-white rounded-xl font-medium transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {saving ? (
                     <>
@@ -263,7 +263,7 @@ const StreamManagement: React.FC = () => {
         {/* Streams List */}
         {isLoading ? (
           <div className="py-12 text-center">
-            <div className="w-8 h-8 border-2 border-slate-200 border-t-cyan-600 rounded-full animate-spin mx-auto" />
+            <div className="w-8 h-8 border-2 border-slate-200 border-t-primary-600 rounded-full animate-spin mx-auto" />
             <p className="mt-3 text-sm text-slate-500">Loading streams...</p>
           </div>
         ) : streams.length > 0 ? (
@@ -273,7 +273,7 @@ const StreamManagement: React.FC = () => {
                 key={stream.id}
                 className={`p-6 rounded-2xl border transition-all ${
                   stream.is_active
-                    ? 'bg-white border-slate-200 hover:border-cyan-300 hover:shadow-md'
+                    ? 'bg-white border-slate-200 hover:border-primary-300 hover:shadow-md'
                     : 'bg-slate-50 border-slate-200 opacity-60'
                 }`}
               >
@@ -281,8 +281,8 @@ const StreamManagement: React.FC = () => {
                   <div className="flex items-center gap-4 flex-1">
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-white shadow-md ${
                       stream.is_active
-                        ? 'bg-gradient-to-br from-cyan-500 to-primary-600'
-                        : 'bg-gradient-to-br from-slate-400 to-slate-500'
+                        ? 'bg-primary-600'
+                        : ' bg-slate-500 '
                     }`}>
                       {stream.code.substring(0, 3).toUpperCase()}
                     </div>
@@ -319,7 +319,7 @@ const StreamManagement: React.FC = () => {
                     
                     <button
                       onClick={() => handleEdit(stream)}
-                      className="p-2 hover:bg-cyan-50 text-cyan-600 rounded-lg transition-colors"
+                      className="p-2 hover:bg-primary-50 text-primary-600 rounded-lg transition-colors"
                       title="Edit stream"
                     >
                       <Edit2 className="w-5 h-5" />

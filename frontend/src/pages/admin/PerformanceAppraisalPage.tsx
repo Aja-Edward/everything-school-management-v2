@@ -276,7 +276,7 @@ function AppraisalDetail({ appraisal, onClose, onSubmit, onDelete, onRefresh }: 
           {/* Overall score */}
           {appraisal.overall_score != null && (
             <div className="grid grid-cols-3 gap-3">
-              <div className="col-span-2 bg-gradient-to-br from-violet-50 to-violet-100 rounded-xl p-4">
+              <div className="bg-gray-50 col-span-2 rounded-xl p-4">
                 <p className="text-xs text-violet-600 font-semibold uppercase tracking-wider">Overall Score</p>
                 <p className="text-3xl font-bold text-violet-900 mt-1">{appraisal.overall_score}%</p>
               </div>
@@ -317,9 +317,9 @@ function AppraisalDetail({ appraisal, onClose, onSubmit, onDelete, onRefresh }: 
 
           {/* Comments */}
           {appraisal.overall_comment && (
-            <div className="bg-blue-50 rounded-xl p-4">
-              <p className="text-xs font-semibold text-blue-700 mb-1">Overall Comment</p>
-              <p className="text-sm text-blue-900">{appraisal.overall_comment}</p>
+            <div className="bg-primary-50 rounded-xl p-4">
+              <p className="text-xs font-semibold text-primary-700 mb-1">Overall Comment</p>
+              <p className="text-sm text-primary-900">{appraisal.overall_comment}</p>
             </div>
           )}
           {appraisal.recommendation && (
@@ -542,7 +542,7 @@ const PerformanceAppraisalPage: React.FC = () => {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1">
                           <button onClick={() => setViewAppraisal(a)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50" title="View">
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50" title="View">
                             <Eye className="w-4 h-4" />
                           </button>
                           {a.status === 'draft' && (

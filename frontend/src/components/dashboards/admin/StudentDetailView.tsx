@@ -294,7 +294,7 @@ const StudentDetailView: React.FC = () => {
             {/* Profile Hero */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               {/* Gradient Banner */}
-              <div className="h-24 bg-gradient-to-br from-primary-500 via-primary-600 to-primary-600" />
+              <div className="bg-primary-500 h-24 " />
 
               <div className="px-6 pb-6">
                 {/* Avatar */}

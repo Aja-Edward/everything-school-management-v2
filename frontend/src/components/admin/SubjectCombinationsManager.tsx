@@ -106,12 +106,12 @@ const SubjectCombinationsManager: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-8 text-white shadow-2xl">
+      <div className="bg-primary-800 rounded-3xl p-8 text-white shadow-2xl">
         <div className="flex items-start justify-between">
           <div>
             <div className="flex items-center gap-3 mb-3">
               <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/20">
-                <GitBranch className="w-6 h-6 text-cyan-400" />
+                <GitBranch className="w-6 h-6 text-white/80" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold tracking-tight">Subject Combinations</h1>
@@ -123,7 +123,7 @@ const SubjectCombinationsManager: React.FC = () => {
           <Button
             onClick={handleCreateCombination}
             disabled={!selectedStream || isLoading}
-            className="bg-gradient-to-r from-cyan-500 to-primary-600 hover:from-cyan-600 hover:to-primary-700 text-white shadow-lg"
+            className=" bg-primary-600 hover:bg-primary-700 text-white shadow-lg"
           >
             <Plus className="w-4 h-4 mr-2" />
             New Combination
@@ -153,7 +153,7 @@ const SubjectCombinationsManager: React.FC = () => {
             <div className="flex items-center gap-2 text-sm">
               <span className="text-white/60">Requirements:</span>
               {crossCuttingConfig && (
-                <span className="text-cyan-300">
+                <span className="text-white/80">
                   {crossCuttingConfig.min_subjects_required}-{crossCuttingConfig.max_subjects_allowed} Cross-cutting
                 </span>
               )}
@@ -179,7 +179,7 @@ const SubjectCombinationsManager: React.FC = () => {
         <div className="col-span-5">
           <Card className="p-6 border-slate-200">
             <h3 className="font-semibold text-slate-900 mb-4 flex items-center gap-2">
-              <ListChecks className="w-4 h-4 text-cyan-600" />
+              <ListChecks className="w-4 h-4 text-primary-600" />
               Existing Combinations ({combinations.length})
             </h3>
             
@@ -194,7 +194,7 @@ const SubjectCombinationsManager: React.FC = () => {
                 {combinations.map(combo => (
                   <div
                     key={combo.id}
-                    className="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-cyan-300 transition-colors cursor-pointer"
+                    className="p-4 bg-slate-50 rounded-xl border border-slate-200 hover:border-primary-300 transition-colors cursor-pointer"
                     onClick={() => setEditingCombination(combo)}
                   >
                     <div className="flex items-start justify-between mb-2">
@@ -217,7 +217,7 @@ const SubjectCombinationsManager: React.FC = () => {
                             e.stopPropagation();
                             setEditingCombination(combo);
                           }}
-                          className="text-cyan-600 hover:text-cyan-700 hover:bg-cyan-50"
+                          className="text-primary-600 hover:text-primary-700 hover:bg-primary-50"
                         >
                           <Edit className="w-4 h-4" />
                         </Button>
@@ -237,7 +237,7 @@ const SubjectCombinationsManager: React.FC = () => {
                     </div>
                     
                     <div className="grid grid-cols-3 gap-2 text-xs text-slate-500 mt-3">
-                      <span className="flex items-center gap-1 bg-cyan-50 text-cyan-700 px-2 py-1 rounded">
+                      <span className="flex items-center gap-1 bg-primary-50 text-primary-700 px-2 py-1 rounded">
                         <Sparkles className="w-3 h-3" />
                         {combo.cross_cutting_subjects?.length || 0} CC
                       </span>
@@ -271,7 +271,7 @@ const SubjectCombinationsManager: React.FC = () => {
             <Card className="p-6 border-slate-200">
               <div className="flex items-center justify-between mb-6">
                 <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-                  <Edit className="w-4 h-4 text-cyan-600" />
+                  <Edit className="w-4 h-4 text-primary-600" />
                   {editingCombination.id ? 'Edit' : 'Create'} Combination
                 </h3>
                 <Button
@@ -329,7 +329,7 @@ const SubjectCombinationsManager: React.FC = () => {
                 {/* Cross-Cutting Subjects */}
                 <div>
                   <Label className="mb-3 flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-cyan-600" />
+                    <Sparkles className="w-4 h-4 text-primary-600" />
                     Cross-Cutting Subjects
                     {crossCuttingConfig && (
                       <span className="text-xs text-slate-500 font-normal">
@@ -337,7 +337,7 @@ const SubjectCombinationsManager: React.FC = () => {
                       </span>
                     )}
                   </Label>
-                  <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-3 bg-cyan-50 rounded-xl border border-cyan-200">
+                  <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-3 bg-primary-50 rounded-xl border border-primary-200">
                     {crossCuttingSubjects.length > 0 ? (
                       crossCuttingSubjects.map(subject => (
                         <label
@@ -473,7 +473,7 @@ const SubjectCombinationsManager: React.FC = () => {
                   <Button
                     onClick={handleSaveCombination}
                     disabled={isLoading || !editingCombination.name?.trim() || !editingCombination.code?.trim()}
-                    className="bg-gradient-to-r from-cyan-500 to-primary-600"
+                    className="bg-primary-600 hover:bg-primary-700"
                   >
                     <Save className="w-4 h-4 mr-2" />
                     Save Combination

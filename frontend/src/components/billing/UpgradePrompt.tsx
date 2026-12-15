@@ -112,11 +112,11 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
       >
         <CardHeader className="text-center pb-4">
           <div className="flex justify-center mb-4">
-            <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-6 rounded-full">
+            <div className=" bg-primary-500 p-6 rounded-full">
               <Lock className="h-12 w-12 text-white" />
             </div>
           </div>
-          <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <CardTitle className="text-3xl font-bold text-primary-600">
             {featureInfo.title}
           </CardTitle>
           <CardDescription className="text-lg mt-2">
@@ -142,7 +142,7 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
 
           {/* Pricing */}
           {featureInfo.pricePerStudent > 0 && (
-            <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-lg border border-blue-200">
+            <div className=" bg-gray-50 p-6 rounded-lg border border-primary-200">
               <div className="text-center">
                 <p className="text-sm text-gray-600 mb-1">Starting from</p>
                 <div className="flex items-baseline justify-center gap-2">
@@ -168,7 +168,7 @@ export const UpgradePrompt: React.FC<UpgradePromptProps> = ({
           <Button
             onClick={handleUpgrade}
             size="lg"
-            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-6 text-lg"
+            className="bg-primary-600 hover:bg-primary-700 w-full text-white font-semibold py-6 text-lg"
           >
             <CreditCard className="mr-2 h-5 w-5" />
             Upgrade Now

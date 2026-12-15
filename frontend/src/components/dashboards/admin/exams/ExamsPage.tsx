@@ -941,7 +941,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
                 setEditingExam(null);
                 setShowExamModal(true);
               }}
-              className="px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-xl hover:from-primary-700 hover:to-primary-800 transition-all duration-200 shadow-lg font-medium"
+              className="bg-primary-600 hover:bg-primary-700 px-6 py-3 text-white rounded-xl transition-all duration-200 shadow-lg font-medium"
             >
               Create Your First Exam
             </button>

@@ -166,7 +166,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
         {/* Master Security Toggle */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
         <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-2 flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-slate-500 to-slate-700 rounded-lg flex items-center justify-center">
+          <div className="bg-slate-500 w-8 h-8 rounded-lg flex items-center justify-center">
             <Lock className="w-4 h-4 text-white" />
           </div>
           Advanced Security Features
@@ -187,7 +187,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
       {/* Two-Factor Authentication */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
         <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-6 flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-cyan-600 rounded-lg flex items-center justify-center">
+          <div className="bg-primary-500 w-8 h-8 rounded-lg flex items-center justify-center">
             <Lock className="w-4 h-4 text-white" />
           </div>
           Two-Factor Authentication
@@ -217,7 +217,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
       {/* Password Policy */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
         <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-6 flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center">
+          <div className="bg-green-500 w-8 h-8 rounded-lg flex items-center justify-center">
             <Lock className="w-4 h-4 text-white" />
           </div>
           Password Policy
@@ -291,7 +291,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
       {/* Session Management */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
         <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-6 flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center">
+          <div className="bg-primary-500 w-8 h-8 rounded-lg flex items-center justify-center">
             <Users className="w-4 h-4 text-white" />
           </div>
           Session Management
@@ -348,7 +348,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
       {/* IP Whitelist */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
         <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-6 flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg flex items-center justify-center">
+          <div className="bg-orange-500 w-8 h-8 rounded-lg flex items-center justify-center">
             <Lock className="w-4 h-4 text-white" />
           </div>
           IP Address Whitelist
@@ -395,7 +395,7 @@ const Security: React.FC<SecurityProps> = ({ settings, onSettingsUpdate }) => {
       {/* Security Logging */}
       <div className="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-sm border border-slate-100 dark:border-slate-700">
         <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-6 flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-to-br from-primary-500 to-primary-700 rounded-lg flex items-center justify-center">
+          <div className="bg-primary-500 w-8 h-8 rounded-lg flex items-center justify-center">
             <EyeOff className="w-4 h-4 text-white" />
           </div>
           Security Logging

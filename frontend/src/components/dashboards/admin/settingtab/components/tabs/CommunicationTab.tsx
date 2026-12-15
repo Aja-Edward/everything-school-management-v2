@@ -39,7 +39,7 @@ const ToggleSwitch: React.FC<ToggleSwitchProps> = ({ id, checked, onChange, labe
       id={id}
       type="button"
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 ${
-        checked ? 'bg-gradient-to-r from-primary-500 to-primary-700' : 'bg-slate-200'
+        checked ? ' bg-primary-500 ' : 'bg-slate-200'
       }`}
       onClick={() => onChange(!checked)}
     >
@@ -215,7 +215,7 @@ const CommunicationTab: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-xl font-semibold text-slate-900 flex items-center gap-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-teal-600 rounded-lg flex items-center justify-center">
+            <div className="bg-green-500 w-8 h-8 rounded-lg flex items-center justify-center">
               <MessageSquare className="w-4 h-4 text-white" />
             </div>
             Communication Settings

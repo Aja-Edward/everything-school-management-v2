@@ -328,7 +328,7 @@ const AcademicTabContent: React.FC = () => {
           <div className="space-y-6">
             <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200">
               <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center">
+                <div className="bg-amber-500 w-10 h-10 rounded-2xl flex items-center justify-center">
                   <Calendar className="w-5 h-5 text-white" />
                 </div>
                 Academic Year Settings
@@ -399,7 +399,7 @@ const AcademicTabContent: React.FC = () => {
               </div>
 
               {/* Summary */}
-              <div className="mt-8 p-6 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200">
+              <div className="bg-amber-50 mt-8 p-6 rounded-2xl border border-amber-200">
                 <div className="flex items-center gap-3 mb-4">
                   <Target className="w-5 h-5 text-amber-700" />
                   <h4 className="font-semibold text-amber-900">Academic Year Summary</h4>
@@ -552,7 +552,7 @@ const AcademicTabContent: React.FC = () => {
           <div className="space-y-6">
             <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200">
               <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center">
+                <div className="bg-orange-500 w-10 h-10 rounded-2xl flex items-center justify-center">
                   <Users className="w-5 h-5 text-white" />
                 </div>
                 Attendance Settings
@@ -624,7 +624,7 @@ const AcademicTabContent: React.FC = () => {
           <div className="space-y-6">
             <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200">
               <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl flex items-center justify-center">
+                <div className="bg-primary-500 w-10 h-10 rounded-2xl flex items-center justify-center">
                   <BookOpen className="w-5 h-5 text-white" />
                 </div>
                 Curriculum Settings
@@ -674,7 +674,7 @@ const AcademicTabContent: React.FC = () => {
           <div className="space-y-6">
             <div className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200">
               <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-2xl flex items-center justify-center">
+                <div className="bg-primary-500 w-10 h-10 rounded-2xl flex items-center justify-center">
                   <Users className="w-5 h-5 text-white" />
                 </div>
                 Teaching Model

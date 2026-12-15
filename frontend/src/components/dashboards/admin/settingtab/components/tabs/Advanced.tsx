@@ -777,7 +777,7 @@
 //   <div className="space-y-6 p-6 bg-gray-50 min-h-screen">
 //     {/* Header */}
 //     <div className="flex items-center gap-4 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-//       <div className="w-11 h-11 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center">
+//       <div className="bg-primary-500 w-11 h-11 rounded-xl flex items-center justify-center">
 //         <Zap className="w-5 h-5 text-white" />
 //       </div>
 //       <div>
@@ -787,19 +787,19 @@
 //     </div>
 
 //     {/* Portal Settings */}
-//     <Section icon={<Users className="w-4 h-4 text-white" />} color="bg-gradient-to-br from-emerald-500 to-green-600"
+//     <Section icon={<Users className="w-4 h-4 text-white" />} color=" bg-emerald-500 "
 //       title="Portal Access Control" subtitle="Enable or disable student, teacher, and parent portals">
 //       <PortalSettings />
 //     </Section>
 
 //     {/* Events */}
-//     <Section icon={<Star className="w-4 h-4 text-white" />} color="bg-gradient-to-br from-primary-500 to-primary-600"
+//     <Section icon={<Star className="w-4 h-4 text-white" />} color=" bg-primary-500 "
 //       title="Event Management" subtitle="Create banners, carousel slides, and scrolling ribbon messages for your landing page">
 //       <EventManagement />
 //     </Section>
 
 //     {/* Announcements */}
-//     <Section icon={<Bell className="w-4 h-4 text-white" />} color="bg-gradient-to-br from-amber-500 to-orange-600"
+//     <Section icon={<Bell className="w-4 h-4 text-white" />} color=" bg-amber-500 "
 //       title="Announcements" subtitle="Send notices to students, teachers, and parents inside the portal">
 //       <AnnouncementsManager />
 //     </Section>
@@ -1670,7 +1670,7 @@ const Advanced: React.FC = () => (
   <div className="space-y-6 p-6 bg-gray-50 min-h-screen">
     {/* Header */}
     <div className="flex items-center gap-4 bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-      <div className="w-11 h-11 bg-gradient-to-br from-primary-500 to-primary-700 rounded-xl flex items-center justify-center">
+      <div className="bg-primary-500 w-11 h-11 rounded-xl flex items-center justify-center">
         <Zap className="w-5 h-5 text-white" />
       </div>
       <div>
@@ -1682,7 +1682,7 @@ const Advanced: React.FC = () => (
     {/* Portal Settings */}
     <Section
       icon={<Users className="w-4 h-4 text-white" />}
-      color="bg-gradient-to-br from-emerald-500 to-green-600"
+      color=" bg-emerald-500 "
       title="Portal Access Control"
       subtitle="Enable or disable student, teacher, and parent portals"
     >
@@ -1692,7 +1692,7 @@ const Advanced: React.FC = () => (
     {/* Events */}
     <Section
       icon={<Star className="w-4 h-4 text-white" />}
-      color="bg-gradient-to-br from-primary-500 to-primary-600"
+      color=" bg-primary-500 "
       title="Event Management"
       subtitle="Create banners, carousel slides, and scrolling ribbon messages for your landing page"
     >
@@ -1702,7 +1702,7 @@ const Advanced: React.FC = () => (
     {/* Announcements */}
     <Section
       icon={<Bell className="w-4 h-4 text-white" />}
-      color="bg-gradient-to-br from-amber-500 to-orange-600"
+      color=" bg-amber-500 "
       title="Announcements"
       subtitle="Send notices to students, teachers, and parents inside the portal"
     >
