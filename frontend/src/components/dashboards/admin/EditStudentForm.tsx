@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { User, Upload, Camera, Save, ArrowLeft } from 'lucide-react';
-import api from '@/services/api';
+import { User, Upload, Camera, Save, ArrowLeft, Trash2 } from 'lucide-react';
+import api, { API_BASE_URL, buildUploadHeaders } from '@/services/api';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -264,42 +264,54 @@ const handleGradeDropdownOpen = async () => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  // A pupil's photo is optional and saves on its own, straight away: the
+  // server stores a small copy and the report card prints it when present.
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    if (!file) return;
+    event.target.value = '';
+    if (!file || !id) return;
 
-    if (!isSuperAdmin) {
-      toast.error('Only super administrators can upload profile pictures');
-      return;
-    }
     if (!file.type.startsWith('image/')) {
-      toast.error('Please select an image file');
+      toast.error('Please choose an image file (JPG or PNG)');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('File size must be less than 5MB');
+    if (file.size > 8 * 1024 * 1024) {
+      toast.error('The photo must be under 8 MB');
       return;
     }
 
     setUploading(true);
     try {
-      const cloudinaryData = new FormData();
-      cloudinaryData.append('file', file);
-      cloudinaryData.append('upload_preset', 'profile_upload');
-
-      const response = await fetch('https://api.cloudinary.com/v1_1/djbz7wunu/image/upload', {
+      const fd = new FormData();
+      fd.append('photo', file);
+      const response = await fetch(`${API_BASE_URL}/students/students/${id}/photo/`, {
         method: 'POST',
-        body: cloudinaryData,
+        body: fd,
+        credentials: 'include',
+        headers: await buildUploadHeaders(),
       });
-
-      if (!response.ok) throw new Error('Upload failed');
-
-      const result = await response.json();
-      handleInputChange('photo', result.secure_url);
-      toast.success('Profile picture uploaded successfully');
-    } catch (error) {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data?.error || data?.detail || 'Upload failed');
+      handleInputChange('photo', data.profile_picture);
+      toast.success('Photo saved');
+    } catch (error: any) {
       console.error('Error uploading photo:', error);
-      toast.error('Failed to upload profile picture');
+      toast.error(error?.message || 'The photo could not be uploaded');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handlePhotoRemove = async () => {
+    if (!id || !formData.photo) return;
+    setUploading(true);
+    try {
+      await api.delete(`/api/students/students/${id}/photo/`);
+      setFormData(prev => ({ ...prev, photo: null }));
+      toast.success('Photo removed');
+    } catch (error) {
+      console.error('Error removing photo:', error);
+      toast.error('The photo could not be removed');
     } finally {
       setUploading(false);
     }
@@ -374,7 +386,6 @@ const handleGradeDropdownOpen = async () => {
         payment_method: formData.paymentMethod,
         medical_conditions: formData.medicalConditions,
         special_requirements: formData.specialRequirements,
-        ...(formData.photo ? { profile_picture: formData.photo } : {}),
       };
 
       const response = await StudentService.updateStudent(parseInt(id), updateData);
@@ -472,9 +483,8 @@ const handleGradeDropdownOpen = async () => {
 
         <form onSubmit={handleSubmit} className="bg-white shadow-lg rounded-lg overflow-hidden">
 
-          {/* Profile Picture — Super Admin only */}
-          {isSuperAdmin && (
-            <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
+          {/* Photo — optional; any admin who can edit the pupil */}
+          <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
               <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
                 <Camera className="w-5 h-5 mr-2" />
                 Profile Picture
@@ -518,11 +528,24 @@ const handleGradeDropdownOpen = async () => {
                       </>
                     )}
                   </label>
-                  <p className="mt-1 text-xs text-gray-500">JPG, PNG or GIF. Max size 5MB.</p>
+                  {formData.photo && (
+                    <button
+                      type="button"
+                      onClick={handlePhotoRemove}
+                      disabled={uploading}
+                      className="ml-2 inline-flex items-center px-4 py-2 border border-red-200 rounded-md text-sm font-medium text-red-600 bg-white hover:bg-red-50 disabled:opacity-50"
+                    >
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Remove
+                    </button>
+                  )}
+                  <p className="mt-1 text-xs text-gray-500">
+                    Optional. JPG or PNG, up to 8 MB. Saved straight away and printed on report cards;
+                    without one the report leaves the photo box blank.
+                  </p>
                 </div>
               </div>
-            </div>
-          )}
+          </div>
 
           {/* Student Information */}
           <div className="px-6 py-4 border-b border-gray-200">
@@ -893,26 +916,6 @@ const handleGradeDropdownOpen = async () => {
             </button>
           </div>
         </form>
-
-        {/* Access notice — only shown to non-super-admins, scoped to photo upload */}
-        {!isSuperAdmin && (
-          <div className="mt-6 bg-yellow-50 border border-yellow-200 rounded-md p-4">
-            <div className="flex">
-              <div className="flex-shrink-0">
-                <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="ml-3">
-                <h3 className="text-sm font-medium text-yellow-800">Note</h3>
-                <p className="mt-1 text-sm text-yellow-700">
-                  Profile picture uploads are restricted to super administrators.
-                  All other student fields can be edited freely.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
 
       </div>
     </div>

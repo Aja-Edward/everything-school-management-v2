@@ -299,6 +299,10 @@ class UserProfileAPITest(APITestCase):
 
     def test_upload_profile_picture(self):
         """Test POST /profiles/upload_profile_picture/ endpoint"""
+        # Staff set their own photo; a pupil's photo is the admin's to set
+        # (students.tests_student_photo covers students and parents being refused).
+        self.user.role = "teacher"
+        self.user.save(update_fields=["role"])
         url = reverse("userprofile:userprofile-upload-profile-picture")
 
         image = SimpleUploadedFile(

@@ -25,6 +25,21 @@ from .permissions import (
 User = get_user_model()
 
 
+def _refuse_pupil_photo(request):
+    """
+    A pupil's photo is set by the school's admins only (Edit Student). The
+    report card falls back to the account's own photo, so students and
+    parents can't set that either.
+    """
+    role = (getattr(request.user, "role", "") or "").lower()
+    if role in ("student", "parent"):
+        return Response(
+            {"error": "Only the school's admins can change this photo."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return None
+
+
 class UserProfileViewSet(viewsets.ModelViewSet):
     serializer_class = UserProfileSerializer
     permission_classes = [IsAuthenticated, IsOwnerOfProfile]
@@ -91,6 +106,9 @@ class UserProfileViewSet(viewsets.ModelViewSet):
     )
     def upload_profile_picture(self, request):
         """Handle profile picture upload"""
+        refused = _refuse_pupil_photo(request)
+        if refused:
+            return refused
         profile = self.get_user_profile()
         serializer = UserProfilePictureSerializer(
             profile, data=request.data, partial=True
@@ -201,6 +219,10 @@ class UserProfileViewSet(viewsets.ModelViewSet):
 
     def update(self, request, *args, **kwargs):
         """Override update to handle profile creation if needed"""
+        if "profile_picture" in request.data:
+            refused = _refuse_pupil_photo(request)
+            if refused:
+                return refused
         profile = self.get_user_profile()
         serializer = self.get_serializer(profile, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)

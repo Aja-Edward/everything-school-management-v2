@@ -925,6 +925,10 @@ def _with_parent_count(queryset):
     )
 
 
+# A pupil's photo, as uploaded; Cloudinary stores a 600px copy.
+PHOTO_MAX_BYTES = 8 * 1024 * 1024
+
+
 class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelViewSet):
     """
     CRITICAL: TenantFilterMixin MUST be first to ensure tenant isolation.
@@ -1320,6 +1324,66 @@ class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
                 {"error": f"Failed to get current period: {str(e)}"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
+    @action(detail=True, methods=["post", "delete"], url_path="photo")
+    def photo(self, request, pk=None):
+        """
+        Add, change (POST, multipart `photo`) or remove (DELETE) a pupil's
+        photo. Optional: a pupil without one shows initials in the app and a
+        blank photo box on the report.
+
+        Only the school's admins: writes on this viewset already need
+        HasStudentsPermissionOrReadOnly, and get_object() keeps a section
+        admin to their own pupils. Students and parents are refused outright
+        even if a role ever grants them students-write.
+        """
+        role = (getattr(request.user, "role", "") or "").lower()
+        if role in ("student", "parent"):
+            raise PermissionDenied("Only the school's admins can change a pupil's photo.")
+        student = self.get_object()
+
+        if request.method == "DELETE":
+            # Only the photo column: Student.save() re-validates the whole
+            # record, and an unrelated problem there mustn't block a photo.
+            Student.objects.filter(pk=student.pk).update(profile_picture=None)
+            return Response({"profile_picture": None})
+
+        file_obj = request.FILES.get("photo")
+        if not file_obj:
+            return Response({"error": "Choose a photo to upload."}, status=400)
+        if not (file_obj.content_type or "").startswith("image/"):
+            return Response({"error": "The photo must be an image (JPG or PNG)."}, status=400)
+        if file_obj.size > PHOTO_MAX_BYTES:
+            return Response(
+                {"error": f"The photo must be under {PHOTO_MAX_BYTES // (1024 * 1024)} MB."},
+                status=400,
+            )
+
+        import cloudinary.uploader
+
+        tenant = getattr(request, "tenant", None) or student.tenant
+        try:
+            result = cloudinary.uploader.upload(
+                file_obj,
+                folder=f"student_photos/{getattr(tenant, 'slug', 'school')}",
+                public_id=f"student_{student.pk}",
+                overwrite=True,
+                invalidate=True,
+                resource_type="image",
+                # Passport size is all the app and report ever show, so the
+                # stored copy is small whatever the phone or camera took.
+                transformation=[
+                    {"width": 600, "height": 600, "crop": "limit"},
+                    {"quality": "auto"},
+                    {"fetch_format": "jpg"},
+                ],
+            )
+        except Exception as exc:
+            logger.error("Student photo upload failed for %s: %s", student.pk, exc)
+            return Response({"error": "The photo could not be uploaded. Please try again."}, status=502)
+
+        Student.objects.filter(pk=student.pk).update(profile_picture=result["secure_url"])
+        return Response({"profile_picture": result["secure_url"]})
 
     @action(detail=True, methods=["get"])
     def schedule(self, request, pk=None):
