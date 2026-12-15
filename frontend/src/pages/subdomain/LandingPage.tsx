@@ -15,6 +15,7 @@ import {
   Check
 } from 'lucide-react';
 import type { LoginCredentials, UserRole } from '@/types/types';
+import { platformLoginHint } from '@/utils/appleLoginHint';
 
 type PortalType = 'student' | 'teacher' | 'parent' | 'admin';
 
@@ -139,6 +140,11 @@ const SubdomainLandingPage: React.FC = () => {
   }
 
   const schoolName = tenant.name;
+  const appleLoginUrl = platformLoginHint(tenant.slug, window.location.hostname, {
+    userAgent: navigator.userAgent,
+    platform: navigator.platform,
+    maxTouchPoints: navigator.maxTouchPoints,
+  });
   const logoUrl = settings?.logo;
   const primaryColor = settings?.primary_color || '#2563eb';
 
@@ -234,6 +240,21 @@ const SubdomainLandingPage: React.FC = () => {
               <h2 className="text-xl font-semibold text-gray-900 mb-1">Sign in</h2>
               <p className="text-sm text-gray-500">Select your portal and enter credentials</p>
             </div>
+
+            {appleLoginUrl && (
+              <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+                <p className="text-sm text-amber-900">
+                  On an iPhone, iPad or Safari? Sign in here instead, so you stay logged in:
+                </p>
+                <a
+                  href={appleLoginUrl}
+                  className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-900 underline underline-offset-2 break-all"
+                >
+                  {appleLoginUrl.replace(/^https:\/\//, '').replace(/\/login$/, '')}
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </a>
+              </div>
+            )}
 
             {/* Portal selector */}
             <div className={`mb-6 transition-all duration-500 delay-150 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
