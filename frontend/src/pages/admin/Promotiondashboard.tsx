@@ -125,7 +125,7 @@ function SelectField({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
       >
         {children}
       </select>
@@ -198,7 +198,7 @@ export default function PromotionDashboard() {
                   across all three terms to be automatically promoted.{" "}
                   <Link
                     to="/admin/classroom-management/settings"
-                    className="text-indigo-600 hover:underline text-xs"
+                    className="text-primary-600 hover:underline text-xs"
                   >
                     Edit threshold →
                   </Link>
@@ -213,14 +213,14 @@ export default function PromotionDashboard() {
             <button
               onClick={() => setShowApplyModal(true)}
               disabled={!selectedSession || !selectedClass}
-              className="px-4 py-2 border border-indigo-200 text-indigo-700 bg-white hover:bg-indigo-50 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium rounded-lg transition-colors"
+              className="px-4 py-2 border border-primary-200 text-primary-700 bg-white hover:bg-primary-50 disabled:opacity-40 disabled:cursor-not-allowed text-sm font-medium rounded-lg transition-colors"
             >
               Apply promotions
             </button>
             <button
               onClick={() => setShowRunModal(true)}
               disabled={!selectedSession || !selectedClass}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
+              className="px-4 py-2 bg-primary-600 hover:bg-primary-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg transition-colors"
             >
               Run auto-promotion
             </button>
@@ -278,7 +278,7 @@ export default function PromotionDashboard() {
               placeholder="Name or admission number…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
         </div>
@@ -287,12 +287,12 @@ export default function PromotionDashboard() {
         {selectedClass && (
           <div className="flex items-center gap-2 text-sm">
             <span className="text-gray-500">Current pass threshold:</span>
-            <span className="font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-full text-xs">
+            <span className="font-semibold text-primary-700 bg-primary-50 border border-primary-200 px-2.5 py-0.5 rounded-full text-xs">
               {threshold}%
             </span>
             <Link
               to="/admin/classroom-management/settings"
-              className="text-xs text-gray-400 hover:text-indigo-600"
+              className="text-xs text-gray-400 hover:text-primary-600"
             >
               Change in settings →
             </Link>
@@ -314,7 +314,7 @@ export default function PromotionDashboard() {
                   ? `${parseFloat(summary.class_average).toFixed(1)}%`
                   : null
               }
-              color="text-indigo-700"
+              color="text-primary-700"
             />
           </div>
         )}
@@ -408,7 +408,7 @@ export default function PromotionDashboard() {
                             ) : (
                               <button
                                 onClick={() => setDrawerStudent(promo)}
-                                className="text-xs text-indigo-600 hover:text-indigo-800 font-medium"
+                                className="text-xs text-primary-600 hover:text-primary-800 font-medium"
                               >
                                 Override
                               </button>

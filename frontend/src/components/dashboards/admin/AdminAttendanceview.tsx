@@ -404,7 +404,7 @@ const AttendanceDashboard: React.FC = () => {
               type="date"
               value={filters.date || ''}
               onChange={e => setFilter('date', e.target.value || undefined)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
 
@@ -418,7 +418,7 @@ const AttendanceDashboard: React.FC = () => {
                 setFilter('start_date', e.target.value || undefined);
                 setFilter('date', undefined as any);
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
 
@@ -429,7 +429,7 @@ const AttendanceDashboard: React.FC = () => {
               type="date"
               value={filters.end_date || ''}
               onChange={e => setFilter('end_date', e.target.value || undefined)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
 
@@ -439,7 +439,7 @@ const AttendanceDashboard: React.FC = () => {
             <select
               value={sessionFilter}
               onChange={e => { setSessionFilter(e.target.value as any); setFilters(prev => ({ ...prev, page: 1 })); }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               {SESSION_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
@@ -451,7 +451,7 @@ const AttendanceDashboard: React.FC = () => {
             <select
               value={filters.status || 'all'}
               onChange={e => setFilter('status', e.target.value === 'all' ? undefined : e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="all">All statuses</option>
               <option value="P">Present</option>
@@ -470,7 +470,7 @@ const AttendanceDashboard: React.FC = () => {
               placeholder="Name..."
               value={search}
               onChange={e => handleSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
         </div>
@@ -480,7 +480,7 @@ const AttendanceDashboard: React.FC = () => {
           <div className="flex gap-2">
             <button
               onClick={() => { setEditingRecord(null); setShowModal(true); }}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2"
+              className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2"
             >
               <Plus className="h-4 w-4" /> Add record
             </button>
@@ -567,7 +567,7 @@ const AttendanceDashboard: React.FC = () => {
                       <td className="px-4 py-3 text-sm">
                         <div className="flex items-center gap-2">
                           <button onClick={() => { setEditingRecord(r); setShowModal(true); }}
-                            className="text-blue-600 hover:text-blue-800">
+                            className="text-primary-600 hover:text-primary-800">
                             <Edit className="h-4 w-4" />
                           </button>
                           <button onClick={() => handleDelete(r.id)}
@@ -683,7 +683,7 @@ const AttendanceModal: React.FC<ModalProps> = ({ record, defaultDate, onClose, o
                 onChange={e => setStudentQuery(e.target.value)}
                 placeholder="Search by name or username…"
                 autoComplete="off"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
               {studentLoading && <p className="text-xs text-gray-400 mt-1">Searching…</p>}
               {studentOptions.length > 0 && (
@@ -691,7 +691,7 @@ const AttendanceModal: React.FC<ModalProps> = ({ record, defaultDate, onClose, o
                   {studentOptions.map(s => (
                     <li key={s.id}
                       onClick={() => { setSelectedStudent(s); setStudentQuery(s.full_name); setStudentOptions([]); }}
-                      className="px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm">
+                      className="px-3 py-2 hover:bg-primary-50 cursor-pointer text-sm">
                       {s.full_name} <span className="text-gray-400">({s.email || s.id})</span>
                     </li>
                   ))}
@@ -715,7 +715,7 @@ const AttendanceModal: React.FC<ModalProps> = ({ record, defaultDate, onClose, o
               value={date}
               onChange={e => setDate(e.target.value)}
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             />
           </div>
 
@@ -726,7 +726,7 @@ const AttendanceModal: React.FC<ModalProps> = ({ record, defaultDate, onClose, o
               {(['morning', 'afternoon'] as const).map(s => (
                 <label key={s}
                   className={`flex items-center justify-center gap-2 p-3 rounded-lg border-2 cursor-pointer transition-colors ${
-                    session === s ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                    session === s ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-gray-200 text-gray-600 hover:border-gray-300'
                   }`}>
                   <input type="radio" name="session" value={s} checked={session === s}
                     onChange={() => setSession(s)} className="sr-only" />
@@ -740,7 +740,7 @@ const AttendanceModal: React.FC<ModalProps> = ({ record, defaultDate, onClose, o
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
             <select value={status} onChange={e => setStatus(e.target.value as 'present' | 'absent' | 'late' | 'excused')}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
               {['present', 'absent', 'late', 'excused'].map(s => (
                 <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>
               ))}
@@ -753,7 +753,7 @@ const AttendanceModal: React.FC<ModalProps> = ({ record, defaultDate, onClose, o
               <div key={label}>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
                 <input type="time" value={val} onChange={e => set(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
               </div>
             ))}
           </div>
@@ -769,14 +769,14 @@ const AttendanceModal: React.FC<ModalProps> = ({ record, defaultDate, onClose, o
                 onChange={e => setBackFillReason(e.target.value)}
                 rows={2}
                 placeholder="e.g. School joined mid-term; populating historical records."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
               />
             </div>
           )}
 
           <div className="flex gap-3 pt-1">
             <button type="submit"
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg text-sm font-medium">
+              className="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2 px-4 rounded-lg text-sm font-medium">
               {record ? 'Update' : 'Add'} record
             </button>
             <button type="button" onClick={onClose}

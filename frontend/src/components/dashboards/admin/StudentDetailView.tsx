@@ -200,8 +200,8 @@ const StudentDetailView: React.FC = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="relative mx-auto w-14 h-14">
-            <div className="absolute inset-0 rounded-full border-4 border-blue-100" />
-            <div className="absolute inset-0 rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+            <div className="absolute inset-0 rounded-full border-4 border-primary-100" />
+            <div className="absolute inset-0 rounded-full border-4 border-primary-600 border-t-transparent animate-spin" />
           </div>
           <p className="text-sm text-gray-500">Loading student details…</p>
         </div>
@@ -228,7 +228,7 @@ const StudentDetailView: React.FC = () => {
             </button>
             <button
               onClick={handleRefresh}
-              className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+              className="px-4 py-2 text-sm rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-colors"
             >
               Retry
             </button>
@@ -274,7 +274,7 @@ const StudentDetailView: React.FC = () => {
               </button>
               <button
                 onClick={() => navigate(`/admin/students/${student.id}/edit`)}
-                className="flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                className="flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-lg bg-primary-600 text-white hover:bg-primary-700 transition-colors"
               >
                 <Edit className="w-3.5 h-3.5" />
                 Edit
@@ -294,7 +294,7 @@ const StudentDetailView: React.FC = () => {
             {/* Profile Hero */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               {/* Gradient Banner */}
-              <div className="h-24 bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600" />
+              <div className="h-24 bg-gradient-to-br from-primary-500 via-primary-600 to-primary-600" />
 
               <div className="px-6 pb-6">
                 {/* Avatar */}
@@ -347,7 +347,7 @@ const StudentDetailView: React.FC = () => {
               <SectionCard
                 title="Personal Information"
                 icon={<User className="w-4.5 h-4.5" />}
-                iconColor="text-blue-500"
+                iconColor="text-primary-500"
               >
                 <InfoRow
                   icon={<Calendar className="w-4 h-4" />}
@@ -429,7 +429,7 @@ const StudentDetailView: React.FC = () => {
             <SectionCard
               title="Assignments"
               icon={<ClipboardList className="w-4.5 h-4.5" />}
-              iconColor="text-blue-500"
+              iconColor="text-primary-500"
             >
               <StudentAssignmentsPanel studentId={student.id} />
             </SectionCard>
@@ -488,7 +488,7 @@ const StudentDetailView: React.FC = () => {
             <SectionCard
               title="Financial Information"
               icon={<CreditCard className="w-4.5 h-4.5" />}
-              iconColor="text-indigo-500"
+              iconColor="text-primary-500"
             >
               <InfoRow
                 icon={<CreditCard className="w-4 h-4" />}
@@ -510,7 +510,7 @@ const StudentDetailView: React.FC = () => {
               <div className="p-4 space-y-2">
                 <button
                   onClick={() => navigate(`/admin/students/${student.id}/edit`)}
-                  className="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors text-sm font-medium"
+                  className="w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-primary-50 text-primary-700 hover:bg-primary-100 transition-colors text-sm font-medium"
                 >
                   <Edit className="w-4 h-4" />
                   Edit Student
@@ -587,7 +587,7 @@ const StudentDetailView: React.FC = () => {
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div className="px-6 py-4 border-b border-gray-100">
                   <h3 className="text-base font-semibold text-gray-900 flex items-center gap-2">
-                    <Users className="w-4 h-4 text-indigo-500" />
+                    <Users className="w-4 h-4 text-primary-500" />
                     Parents / Guardians
                   </h3>
                 </div>

@@ -374,14 +374,14 @@ const LessonAttendanceDashboard = () => {
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Lesson/Class Attendance Dashboard</h1>
         <p className="text-gray-600">Manage lesson/class attendance</p>
       </div>
-      {loading && <div className="text-blue-600 mb-2">Loading...</div>}
+      {loading && <div className="text-primary-600 mb-2">Loading...</div>}
       {error && <div className="text-red-600 mb-2">{error}</div>}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
         <div className="bg-white p-6 rounded-lg shadow-md">
           <div className="flex items-center">
-            <Users className="h-8 w-8 text-blue-600 mr-3" />
+            <Users className="h-8 w-8 text-primary-600 mr-3" />
             <div>
               <p className="text-sm font-medium text-gray-600">Total Records</p>
               <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
@@ -425,37 +425,37 @@ const LessonAttendanceDashboard = () => {
       <div className="bg-white p-6 rounded-lg shadow-md mb-6">
         <div className="grid grid-cols-1 md:grid-cols-6 gap-4 mb-4">
           <select value={filters.type} onChange={e => handleFilterChange('type', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
             <option value="all">All Types</option>
             {types.slice(1).map(t => <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
           </select>
           <select value={filters.level} onChange={e => handleFilterChange('level', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
             <option value="all">All Levels</option>
             {levels.slice(1).map(l => <option key={l} value={l}>{l.charAt(0).toUpperCase() + l.slice(1)}</option>)}
           </select>
           <select value={filters.section} onChange={e => handleFilterChange('section', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
             <option value="all">All Sections</option>
             {sections.slice(1).map(s => <option key={s} value={s}>{s}</option>)}
           </select>
           <select value={filters.period} onChange={e => handleFilterChange('period', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
             {periods.map(p => <option key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</option>)}
           </select>
           <input type="date" value={filters.date} onChange={e => handleFilterChange('date', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" />
           <div className="relative">
             <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
             <input type="text" placeholder="Search by name..." value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="pl-10 pr-3 py-2 w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              className="pl-10 pr-3 py-2 w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" />
           </div>
         </div>
 
         <div className="flex justify-between items-center">
           <button onClick={handleAdd}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
+            className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md flex items-center gap-2">
             <Plus className="h-4 w-4" />
             Add Record
           </button>
@@ -503,7 +503,7 @@ const LessonAttendanceDashboard = () => {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{record.timeIn || '-'}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{record.timeOut || '-'}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <button onClick={() => handleEdit(record)} className="text-blue-600 hover:text-blue-900 mr-3">
+                    <button onClick={() => handleEdit(record)} className="text-primary-600 hover:text-primary-900 mr-3">
                       <Edit className="h-4 w-4" />
                     </button>
                     <button onClick={() => handleDelete(record.id)} className="text-red-600 hover:text-red-900">
@@ -577,7 +577,7 @@ const LessonAttendanceModal: React.FC<LessonAttendanceModalProps> = ({ record, o
                 <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
                 <input type={type} required value={(formData as any)[key]}
                   onChange={e => handleChange(key, e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" />
               </div>
             ))}
             {[
@@ -588,7 +588,7 @@ const LessonAttendanceModal: React.FC<LessonAttendanceModalProps> = ({ record, o
               <div key={key}>
                 <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
                 <select value={(formData as any)[key]} onChange={e => handleChange(key, e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500">
                   {opts.map(o => <option key={o} value={o}>{o.charAt(0).toUpperCase() + o.slice(1)}</option>)}
                 </select>
               </div>
@@ -597,7 +597,7 @@ const LessonAttendanceModal: React.FC<LessonAttendanceModalProps> = ({ record, o
               <label className="block text-sm font-medium text-gray-700 mb-1">Level</label>
               <select value={formData.level} onChange={e => handleChange('level', e.target.value)}
                 disabled={formData.type !== 'student'}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50">
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50">
                 {formData.type === 'student'
                   ? levels.map(l => <option key={l} value={l}>{l.charAt(0).toUpperCase() + l.slice(1)}</option>)
                   : <option value="all">All</option>}
@@ -606,7 +606,7 @@ const LessonAttendanceModal: React.FC<LessonAttendanceModalProps> = ({ record, o
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Class</label>
               <input type="text" required value={formData.class} onChange={e => handleChange('class', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               {(['timeIn', 'timeOut'] as const).map((k) => (
@@ -615,13 +615,13 @@ const LessonAttendanceModal: React.FC<LessonAttendanceModalProps> = ({ record, o
                     {k === 'timeIn' ? 'Time In' : 'Time Out'}
                   </label>
                   <input type="time" value={formData[k]} onChange={e => handleChange(k, e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500" />
                 </div>
               ))}
             </div>
             <div className="flex gap-3 pt-4">
               <button type="submit"
-                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md">
+                className="flex-1 bg-primary-600 hover:bg-primary-700 text-white py-2 px-4 rounded-md">
                 {record ? 'Update' : 'Add'} Record
               </button>
               <button type="button" onClick={onClose}

@@ -206,7 +206,7 @@ const AllAdmins = () => {
         </div>
         <button
           onClick={() => setShowAddForm(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors"
         >
           <Plus className="w-4 h-4" />
           Add Admin
@@ -263,7 +263,7 @@ const AllAdmins = () => {
                 placeholder="Search admins..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent"
+                className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
               />
             </div>
 
@@ -374,7 +374,7 @@ const AllAdmins = () => {
                   <tr key={admin.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-gray-900 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                        <div className="w-9 h-9 bg-primary-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
                           {getInitials(admin)}
                         </div>
                         <div>
@@ -555,7 +555,7 @@ const AllAdmins = () => {
               <button
                 onClick={handleAssign}
                 disabled={assign.saving}
-                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
               >
                 {assign.saving ? 'Saving...' : 'Save'}
               </button>

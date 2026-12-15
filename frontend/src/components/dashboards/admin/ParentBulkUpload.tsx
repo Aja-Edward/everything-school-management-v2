@@ -154,9 +154,9 @@ export default function ParentBulkUploadPage() {
       </div>
 
       {/* ── Template strip ── */}
-      <div className="flex items-center justify-between flex-wrap gap-3 bg-blue-50 border border-blue-200 rounded-xl px-4 py-3.5 mb-6">
+      <div className="flex items-center justify-between flex-wrap gap-3 bg-primary-50 border border-primary-200 rounded-xl px-4 py-3.5 mb-6">
         <div>
-          <p className="text-sm font-medium text-blue-700 m-0">
+          <p className="text-sm font-medium text-primary-700 m-0">
             Download the upload template first
           </p>
           <p className="text-xs text-gray-500 mt-0.5">
@@ -191,10 +191,10 @@ export default function ParentBulkUploadPage() {
             className={`
               border-2 border-dashed rounded-xl px-6 py-10 text-center mb-5 transition-all
               ${dragOver
-                ? "border-blue-400 bg-blue-50 cursor-copy"
+                ? "border-primary-400 bg-primary-50 cursor-copy"
                 : selectedFile
                   ? "border-gray-200 bg-gray-50 cursor-default"
-                  : "border-gray-300 bg-gray-50 cursor-pointer hover:border-blue-300 hover:bg-blue-50"
+                  : "border-gray-300 bg-gray-50 cursor-pointer hover:border-primary-300 hover:bg-primary-50"
               }
             `}
           >
@@ -216,7 +216,7 @@ export default function ParentBulkUploadPage() {
               </>
             ) : (
               <div className="flex items-center justify-center gap-3">
-                <span className="text-blue-500"><IconFile /></span>
+                <span className="text-primary-500"><IconFile /></span>
                 <div className="text-left">
                   <p className="font-medium m-0">{selectedFile.name}</p>
                   <p className="text-sm text-gray-500 mt-0.5">{formatBytes(selectedFile.size)}</p>

@@ -104,10 +104,10 @@ export default function RunPromotionModal({
           {!result ? (
             <>
               {/* Live rule summary */}
-              <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4 text-sm text-indigo-800 space-y-1">
+              <div className="bg-primary-50 border border-primary-100 rounded-lg p-4 text-sm text-primary-800 space-y-1">
                 <div className="flex items-center justify-between">
                   <p className="font-medium">Promotion rule</p>
-                  <span className="text-xs font-semibold bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-semibold bg-primary-100 border border-primary-200 px-2 py-0.5 rounded-full">
                     {threshold}% threshold
                   </span>
                 </div>
@@ -123,7 +123,7 @@ export default function RunPromotionModal({
                 </p>
                 <a
                   href="/settings/promotions"
-                  className="text-xs text-indigo-600 hover:underline inline-block pt-1"
+                  className="text-xs text-primary-600 hover:underline inline-block pt-1"
                 >
                   Change threshold in settings →
                 </a>
@@ -168,7 +168,7 @@ export default function RunPromotionModal({
                       ? `${parseFloat(summary!.class_average).toFixed(1)}%`
                       : "—"
                   }
-                  color="text-indigo-700"
+                  color="text-primary-700"
                 />
               </div>
 
@@ -208,7 +208,7 @@ export default function RunPromotionModal({
               <button
                 onClick={handleRun}
                 disabled={running}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2"
               >
                 {running ? (
                   <>
@@ -230,7 +230,7 @@ export default function RunPromotionModal({
               </button>
               <button
                 onClick={handleDone}
-                className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors"
+                className="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors"
               >
                 Done
               </button>

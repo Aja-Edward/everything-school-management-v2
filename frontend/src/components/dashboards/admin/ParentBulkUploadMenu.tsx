@@ -64,7 +64,7 @@ const ParentBulkUploadMenu: React.FC<ParentBulkUploadMenuProps> = ({
         onClick={() => setOpen((v) => !v)}
         className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border transition-colors
           ${open
-            ? "bg-gray-900 text-white border-gray-900"
+            ? "bg-primary-600 text-white border-primary-600"
             : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
           }`}
       >
@@ -87,7 +87,7 @@ const ParentBulkUploadMenu: React.FC<ParentBulkUploadMenuProps> = ({
             {/* Navigate to upload page */}
             <MenuItem
               icon={<Upload className="w-4 h-4 text-white" />}
-              iconBg="bg-gray-900"
+              iconBg="bg-primary-600"
               label="Upload Parents"
               description="Import CSV or Excel file"
               onClick={() => {
@@ -120,10 +120,10 @@ const ParentBulkUploadMenu: React.FC<ParentBulkUploadMenuProps> = ({
             <MenuItem
               icon={
                 xlsxState === "loading" ? <Spinner /> :
-                xlsxState === "done"    ? <Checkmark color="text-blue-600" /> :
-                <FileSpreadsheet className="w-4 h-4 text-blue-600" />
+                xlsxState === "done"    ? <Checkmark color="text-primary-600" /> :
+                <FileSpreadsheet className="w-4 h-4 text-primary-600" />
               }
-              iconBg="bg-blue-50"
+              iconBg="bg-primary-50"
               label={
                 xlsxState === "loading" ? "Downloading..." :
                 xlsxState === "done"    ? "Downloaded!" :
@@ -210,7 +210,7 @@ const Badge = ({
 }) => (
   <span
     className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium
-      ${color === "blue"    ? "bg-blue-100 text-blue-700" : ""}
+      ${color === "blue"    ? "bg-primary-100 text-primary-700" : ""}
       ${color === "emerald" ? "bg-emerald-100 text-emerald-700" : ""}
     `}
   >
@@ -226,7 +226,7 @@ const Checkmark = ({ color }: { color: string }) => (
 );
 
 const Spinner = () => (
-  <svg className="w-4 h-4 animate-spin text-blue-500" viewBox="0 0 24 24" fill="none">
+  <svg className="w-4 h-4 animate-spin text-primary-500" viewBox="0 0 24 24" fill="none">
     <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3"
       strokeDasharray="32" strokeDashoffset="12" strokeLinecap="round" />
   </svg>

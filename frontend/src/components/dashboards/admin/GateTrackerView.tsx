@@ -197,7 +197,7 @@ const GateTrackerView: React.FC = () => {
             }}
             className={`px-4 py-2.5 text-sm font-medium flex items-center gap-2 border-b-2 -mb-px transition-colors ${
               tab === key
-                ? 'border-blue-600 text-blue-700'
+                ? 'border-primary-600 text-primary-700'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -313,7 +313,7 @@ const EnrollmentTab: React.FC<{
         <StatCard
           label="Coverage"
           value={`${coverage}%`}
-          tone="text-blue-600"
+          tone="text-primary-600"
           hint={sectionId === '' ? 'Whole school' : 'This section'}
         />
       </div>
@@ -340,7 +340,7 @@ const EnrollmentTab: React.FC<{
                 );
                 setPage(1);
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="">Whole school</option>
               {sections.map((section) => (
@@ -361,7 +361,7 @@ const EnrollmentTab: React.FC<{
                 setFilter(event.target.value as typeof filter);
                 setPage(1);
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="all">Everyone</option>
               <option value="unenrolled">Still needs a chip</option>
@@ -382,7 +382,7 @@ const EnrollmentTab: React.FC<{
                   setPage(1);
                 }}
                 placeholder="Name or registration number"
-                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
           </div>
@@ -549,12 +549,12 @@ const ReassignPanel: React.FC<{
             if (event.key === 'Enter') lookup();
           }}
           placeholder="04:A2:24:1B"
-          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary-500"
         />
         <button
           onClick={lookup}
           disabled={looking || !uid.trim()}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-40"
+          className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-40"
         >
           <Search className="h-4 w-4" />
           {looking ? 'Looking…' : 'Look up'}
@@ -647,18 +647,18 @@ const ReassignForm: React.FC<{
           onChange={(event) => setStudentId(event.target.value)}
           placeholder="Student ID"
           inputMode="numeric"
-          className="sm:w-40 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="sm:w-40 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
         />
         <input
           value={reason}
           onChange={(event) => setReason(event.target.value)}
           placeholder="Reason (kept on the record)"
-          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
         />
         <button
           onClick={submit}
           disabled={saving}
-          className="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-40"
+          className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-40"
         >
           <Copy className="h-4 w-4" />
           {saving ? 'Moving…' : 'Reassign'}
@@ -722,7 +722,7 @@ const ScanLogTab: React.FC<{ onError: (message: string | null) => void }> = ({
                 setDirection(event.target.value as typeof direction);
                 setPage(1);
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="">Arrivals and departures</option>
               <option value="in">Arrivals only</option>
@@ -743,7 +743,7 @@ const ScanLogTab: React.FC<{ onError: (message: string | null) => void }> = ({
                   setPage(1);
                 }}
                 placeholder="Name, chip ID or device"
-                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
           </div>
@@ -898,12 +898,12 @@ const NotificationLogTab: React.FC<{
   return (
     <div className="space-y-6">
       {queued > 0 && (
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
+        <div className="p-4 bg-primary-50 border border-primary-200 rounded-lg text-sm text-primary-800">
           <p className="font-medium mb-1">
             {queued} alert{queued === 1 ? '' : 's'} on this page still waiting
             to send.
           </p>
-          <p className="text-blue-700">
+          <p className="text-primary-700">
             Email and SMS are sent by a background worker. If they stay queued,
             the worker is not running — in-app alerts still reach parents in the
             portal either way.
@@ -923,7 +923,7 @@ const NotificationLogTab: React.FC<{
                 setChannel(event.target.value as typeof channel);
                 setPage(1);
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="">Every channel</option>
               <option value="in_app">In-app</option>
@@ -942,7 +942,7 @@ const NotificationLogTab: React.FC<{
                 setStatus(event.target.value as typeof status);
                 setPage(1);
               }}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="">Any status</option>
               <option value="sent">Sent</option>

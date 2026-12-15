@@ -51,11 +51,11 @@ const LessonManagement: React.FC = () => {
     textTertiary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
     borderHover: isDarkMode ? 'border-gray-600' : 'border-gray-300',
-    iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
+    iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
     iconSecondary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
     buttonPrimary: isDarkMode
-      ? 'bg-blue-600 hover:bg-blue-700 text-white'
-      : 'bg-blue-600 hover:bg-blue-700 text-white',
+      ? 'bg-primary-600 hover:bg-primary-700 text-white'
+      : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonSecondary: isDarkMode
       ? 'bg-gray-700 hover:bg-gray-600 text-white'
       : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
@@ -221,7 +221,7 @@ const LessonManagement: React.FC = () => {
     return (
       <div className={`min-h-screen ${themeClasses.bgPrimary} p-6`}>
         <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
         </div>
       </div>
     );
@@ -269,7 +269,7 @@ const LessonManagement: React.FC = () => {
                   <p className={`text-sm font-medium ${themeClasses.textSecondary}`}>Total Lessons</p>
                   <p className={`text-2xl font-bold ${themeClasses.textPrimary}`}>{statistics.total_lessons}</p>
                 </div>
-                <div className={`p-3 rounded-full ${isDarkMode ? 'bg-blue-900' : 'bg-blue-100'}`}>
+                <div className={`p-3 rounded-full ${isDarkMode ? 'bg-primary-900' : 'bg-primary-100'}`}>
                   <BookOpen size={24} className={themeClasses.iconPrimary} />
                 </div>
               </div>
@@ -360,7 +360,7 @@ const LessonManagement: React.FC = () => {
               placeholder="Search lessons..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className={`pl-10 pr-4 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              className={`pl-10 pr-4 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent`}
             />
           </div>
 
@@ -368,7 +368,7 @@ const LessonManagement: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+            className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent`}
           >
             {statusOptions.map(option => (
               <option key={option.value} value={option.value}>
@@ -381,7 +381,7 @@ const LessonManagement: React.FC = () => {
           <select
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+            className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent`}
           >
             {dateOptions.map(option => (
               <option key={option.value} value={option.value}>
@@ -394,7 +394,7 @@ const LessonManagement: React.FC = () => {
           <select
             value={streamFilter}
             onChange={(e) => setStreamFilter(e.target.value)}
-            className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+            className={`px-3 py-2 rounded-lg border ${themeClasses.border} ${themeClasses.bgSecondary} ${themeClasses.textPrimary} focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent`}
           >
             {streamOptions.map(option => (
               <option key={option.value} value={option.value}>
@@ -462,7 +462,7 @@ const LessonManagement: React.FC = () => {
       {editLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-8 text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
             <p className="text-lg font-medium text-gray-700 dark:text-gray-200">Loading lesson...</p>
           </div>
         </div>

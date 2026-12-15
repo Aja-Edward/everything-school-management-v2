@@ -164,7 +164,7 @@ const AddAdminForm: React.FC = () => {
       <div className="flex justify-end gap-4 pt-6 border-t border-gray-200">
         <button 
           onClick={handleSave} 
-          className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
+          className="bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" 
           disabled={loading || !formData.firstName || !formData.lastName || !formData.email}
         >
           {loading ? 'Saving...' : 'Save Admin'}
@@ -186,14 +186,14 @@ const AddAdminForm: React.FC = () => {
       {showPasswordModal && (adminUsername || adminPassword) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
           <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full text-center">
-            <h3 className="text-lg font-semibold mb-4 text-blue-700">Admin Account Created</h3>
+            <h3 className="text-lg font-semibold mb-4 text-primary-700">Admin Account Created</h3>
             <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
               <p className="text-sm text-yellow-800 font-medium mb-2">Important: Save These Credentials</p>
               <p className="text-xs text-yellow-700">These credentials will only be shown once. Please copy them now.</p>
             </div>
             {adminUsername && (
-              <div className="mb-4 p-4 bg-blue-50 rounded-lg text-left">
-                <h4 className="font-semibold text-blue-800 mb-3">Login Credentials</h4>
+              <div className="mb-4 p-4 bg-primary-50 rounded-lg text-left">
+                <h4 className="font-semibold text-primary-800 mb-3">Login Credentials</h4>
                 <div className="space-y-3">
                   <div>
                     <span className="text-sm font-semibold text-gray-700 block mb-1">Username:</span>
@@ -204,7 +204,7 @@ const AddAdminForm: React.FC = () => {
                           navigator.clipboard.writeText(adminUsername);
                           toast.success('Username copied!');
                         }} 
-                        className="px-3 py-2 text-xs text-blue-600 hover:bg-blue-100 rounded border border-blue-200"
+                        className="px-3 py-2 text-xs text-primary-600 hover:bg-primary-100 rounded border border-primary-200"
                       >
                         Copy
                       </button>
@@ -219,7 +219,7 @@ const AddAdminForm: React.FC = () => {
                           navigator.clipboard.writeText(adminPassword!);
                           toast.success('Password copied!');
                         }} 
-                        className="px-3 py-2 text-xs text-blue-600 hover:bg-blue-100 rounded border border-blue-200"
+                        className="px-3 py-2 text-xs text-primary-600 hover:bg-primary-100 rounded border border-primary-200"
                       >
                         Copy
                       </button>
@@ -233,7 +233,7 @@ const AddAdminForm: React.FC = () => {
             </p>
             <button 
               onClick={handleCloseModal} 
-              className="w-full bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors"
+              className="w-full bg-primary-600 text-white px-4 py-2 rounded hover:bg-primary-700 transition-colors"
             >
               Close
             </button>

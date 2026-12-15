@@ -1,17 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Search, Plus, Edit, Trash2, Eye, User,
-  Phone, MapPin, Users, GraduationCap, X,
-  Power, PowerOff,
+  Search, Plus, Edit, Trash2, Eye, Phone, MapPin, Users, GraduationCap, Power, PowerOff,
+  LayoutGrid, List, Copy, Link2,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
-import ParentService, {
-  Parent, CreateParentData, UpdateParentData,
-} from '@/services/ParentService';
+import ParentService, { Parent, CreateParentData, UpdateParentData } from '@/services/ParentService';
 import api from '@/services/api';
-import ParentViewModal from "@/components/dashboards/admin/ParentViewModal";
-import ParentBulkUploadMenu from "@/components/dashboards/admin/ParentBulkUploadMenu";
+import ParentViewModal from '@/components/dashboards/admin/ParentViewModal';
+import ParentBulkUploadMenu from '@/components/dashboards/admin/ParentBulkUploadMenu';
 import { usePermissions } from '@/hooks/usePermissions';
+import {
+  ui, Page, PageHeader, StatTile, StatusPill, Avatar, SegmentedControl,
+  LoadingState, ErrorState, EmptyState, Pagination, Modal,
+} from '@/components/ui/page';
+
+const PAGE_SIZE = 20;
+
+const parentName = (p: Parent) => `${p.user_first_name ?? ''} ${p.user_last_name ?? ''}`.trim() || 'Unnamed parent';
+const parentEmail = (p: Parent) => (typeof p.user === 'string' ? p.user : '');
+const childCount = (p: Parent) => `${p.students.length} ${p.students.length === 1 ? 'child' : 'children'}`;
 
 // ---------------------------------------------------------------------------
 // Main list component
@@ -19,36 +26,27 @@ import { usePermissions } from '@/hooks/usePermissions';
 
 const ParentListNew: React.FC = () => {
   const { isSectionAdmin } = usePermissions();
-  const [parents,          setParents]          = useState<Parent[]>([]);
-  const [filteredParents,  setFilteredParents]  = useState<Parent[]>([]);
-  const [selectedParent,   setSelectedParent]   = useState<Parent | null>(null);
-  const [showModal,        setShowModal]        = useState(false);
-  const [showViewModal,    setShowViewModal]    = useState(false);
-  const [modalMode,        setModalMode]        = useState<'edit' | 'create'>('create'); // ← 'view' removed
-  const [searchTerm,       setSearchTerm]       = useState('');
-  const [showDeleteConfirm,setShowDeleteConfirm]= useState<number | null>(null);
-  const [loading,          setLoading]          = useState(true);
-  const [error,            setError]            = useState<string | null>(null);
-  const [toggleLoading,    setToggleLoading]    = useState<number | null>(null);
-  const [viewMode,         setViewMode]         = useState<'cards' | 'list'>('cards');
+  const [parents, setParents] = useState<Parent[]>([]);
+  const [selectedParent, setSelectedParent] = useState<Parent | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [showViewModal, setShowViewModal] = useState(false);
+  const [modalMode, setModalMode] = useState<'edit' | 'create'>('create');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [parentToDelete, setParentToDelete] = useState<Parent | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [toggleLoading, setToggleLoading] = useState<number | null>(null);
+  const [viewMode, setViewMode] = useState<'cards' | 'list'>('list');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [counts, setCounts] = useState<{ total: number; active: number; children: number } | null>(null);
 
-  // Pagination
-  const [currentPage,      setCurrentPage]      = useState(1);
-  const [totalCount,       setTotalCount]       = useState(0);
-  const[pageSize] = useState(20);
-  const totalPages = Math.ceil(totalCount / pageSize);
-  
+  // Shown once, right after a parent account is created.
+  const [credentials, setCredentials] = useState<{ username: string; password: string } | null>(null);
 
-  // Credential popup
-  const [showCredentialModal, setShowCredentialModal] = useState(false);
-  const [parentUsername,      setParentUsername]      = useState<string | null>(null);
-  const [parentPassword,      setParentPassword]      = useState<string | null>(null);
-
-  // Filters
-  const [streamFilter,         setStreamFilter]         = useState('all');
+  const [streamFilter, setStreamFilter] = useState('all');
   const [educationLevelFilter, setEducationLevelFilter] = useState('all');
-
-  // ── Fetch ──────────────────────────────────────────────────────────────────
 
   // Search and filters run on the server, over every parent: filtering in the
   // browser only ever looked at the 20 parents on the open page.
@@ -57,87 +55,81 @@ const ParentListNew: React.FC = () => {
     const t = setTimeout(() => setDebouncedSearch(searchTerm.trim()), 350);
     return () => clearTimeout(t);
   }, [searchTerm]);
-  const reqSeq     = useRef(0);
+  const reqSeq = useRef(0);
   const loadedOnce = useRef(false);
 
   const fetchParents = async (page = 1) => {
-  const seq = ++reqSeq.current;
-  try {
-    setLoading(true);
-    setError(null);
-    const response: any = await api.get('/api/parents/', {
-      page,
-      page_size: pageSize,
-      ...(debouncedSearch && { search: debouncedSearch }),
-      ...(educationLevelFilter !== 'all' && { education_level: educationLevelFilter }),
-      ...(streamFilter !== 'all' && { stream: streamFilter }),
-    });
-    // A slower, older request (an earlier keystroke) must not overwrite this one.
-    if (seq !== reqSeq.current) return;
-    loadedOnce.current = true;
+    const seq = ++reqSeq.current;
+    try {
+      setLoading(true);
+      setError(null);
+      const response: any = await api.get('/api/parents/', {
+        page,
+        page_size: PAGE_SIZE,
+        ...(debouncedSearch && { search: debouncedSearch }),
+        ...(educationLevelFilter !== 'all' && { education_level: educationLevelFilter }),
+        ...(streamFilter !== 'all' && { stream: streamFilter }),
+      });
+      // A slower, older request (an earlier keystroke) must not overwrite this one.
+      if (seq !== reqSeq.current) return;
+      loadedOnce.current = true;
 
-    const parentsArray = Array.isArray(response)
-      ? response
-      : Array.isArray(response.results)
-      ? response.results
-      : [];
+      const parentsArray = Array.isArray(response) ? response : Array.isArray(response.results) ? response.results : [];
+      setTotalCount(response?.count ?? parentsArray.length);
+      setParents(
+        parentsArray.map((parent: any) => {
+          const userData = parent.user && typeof parent.user === 'object' ? parent.user : {};
+          return {
+            ...parent,
+            user: userData.email || parent.user || '',
+            user_first_name: userData.first_name || parent.user_first_name || '',
+            user_last_name: userData.last_name || parent.user_last_name || '',
+            parent_contact: parent.parent_contact || '',
+            parent_address: parent.parent_address || '',
+            students: Array.isArray(parent.students) ? parent.students : [],
+            is_active: Boolean(parent.is_active),
+          };
+        })
+      );
+      setCurrentPage(page);
+    } catch (err) {
+      if (seq !== reqSeq.current) return;
+      console.error('Error fetching parents:', err);
+      setError('Failed to load parents. Please try again.');
+      setParents([]);
+    } finally {
+      if (seq === reqSeq.current) setLoading(false);
+    }
+  };
 
-    const count = response?.count ?? parentsArray.length;
-    setTotalCount(count);
-
-    const sanitizedParents = parentsArray.map((parent: any) => {
-      const userData =
-        parent.user && typeof parent.user === 'object' ? parent.user : {};
-      return {
-        ...parent,
-        user:            userData.email      || parent.user            || '',
-        user_first_name: userData.first_name || parent.user_first_name || '',
-        user_last_name:  userData.last_name  || parent.user_last_name  || '',
-        parent_contact:  parent.parent_contact  || '',
-        parent_address:  parent.parent_address  || '',
-        students:        Array.isArray(parent.students) ? parent.students : [],
-        is_active:       Boolean(parent.is_active),
-      };
-    });
-
-    setParents(sanitizedParents);
-    setFilteredParents(sanitizedParents);
-    setCurrentPage(page);
-  } catch (err) {
-    if (seq !== reqSeq.current) return;
-    console.error('Error fetching parents:', err);
-    setError('Failed to load parents. Please try again.');
-    setParents([]);
-    setFilteredParents([]);
-  } finally {
-    if (seq === reqSeq.current) setLoading(false);
-  }
-};
+  // School-wide numbers for the tiles, whatever the filters say.
+  const fetchCounts = async () => {
+    try {
+      const r: any = await api.get('/api/parents/statistics/');
+      setCounts({
+        total: r?.total_parents ?? 0,
+        active: r?.active_parents ?? 0,
+        children: r?.total_students_linked ?? 0,
+      });
+    } catch {
+      setCounts(null);
+    }
+  };
 
   // First load, and page 1 again whenever the search or a filter changes.
-  useEffect(() => { fetchParents(1); }, [debouncedSearch, educationLevelFilter, streamFilter]);
-
-  // The list is already filtered; this keeps the page in step with local edits.
-  useEffect(() => { setFilteredParents(parents); }, [parents]);
+  useEffect(() => { fetchParents(1); }, [debouncedSearch, educationLevelFilter, streamFilter]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { fetchCounts(); }, []);
 
   // ── Actions ────────────────────────────────────────────────────────────────
 
   const handleToggleStatus = async (parent: Parent) => {
     try {
       setToggleLoading(parent.id);
-      if (parent.is_active) {
-        await ParentService.deactivateParent(parent.id);
-      } else {
-        await ParentService.activateParent(parent.id);
-      }
-      setParents((prev) =>
-        prev.map((p) =>
-          p.id === parent.id ? { ...p, is_active: !p.is_active } : p
-        )
-      );
-      toast.success(
-        `Parent ${parent.is_active ? 'deactivated' : 'activated'} successfully!`
-      );
+      if (parent.is_active) await ParentService.deactivateParent(parent.id);
+      else await ParentService.activateParent(parent.id);
+      setParents(prev => prev.map(p => (p.id === parent.id ? { ...p, is_active: !p.is_active } : p)));
+      toast.success(`Parent ${parent.is_active ? 'deactivated' : 'activated'} successfully!`);
+      fetchCounts();
     } catch (err: any) {
       toast.error(err.response?.data?.message || 'Failed to update parent status');
     } finally {
@@ -145,7 +137,6 @@ const ParentListNew: React.FC = () => {
     }
   };
 
-  // View opens dedicated modal — no longer touches showModal/modalMode
   const handleView = (parent: Parent) => {
     setSelectedParent(parent);
     setShowViewModal(true);
@@ -163,242 +154,221 @@ const ParentListNew: React.FC = () => {
     setShowModal(true);
   };
 
-  const handleDelete = (parentId: number) => setShowDeleteConfirm(parentId);
-
   const confirmDelete = async () => {
-  if (!showDeleteConfirm) return;
-  try {
-    await ParentService.deleteParent(showDeleteConfirm);
-    toast.success('Parent deleted successfully!');
-    const remainingOnPage = parents.length - 1;
-    const newPage = remainingOnPage === 0 && currentPage > 1
-      ? currentPage - 1
-      : currentPage;
-    await fetchParents(newPage);
-  } catch (err: any) {
-    toast.error(err.response?.data?.message || 'Failed to delete parent');
-  } finally {
-    setShowDeleteConfirm(null);
-  }
-};
-  const handleSave = async (formData: CreateParentData | UpdateParentData) => {
-  try {
-    if (modalMode === 'create') {
-      const newParent = await ParentService.createParent(
-        formData as CreateParentData
-      );
-      toast.success('Parent created successfully!');
-      if (newParent.parent_username && newParent.parent_password) {
-        setParentUsername(newParent.parent_username);
-        setParentPassword(newParent.parent_password);
-        setShowCredentialModal(true);
-      }
-      await fetchParents(1); // go to page 1 to see new parent
-    } else if (modalMode === 'edit' && selectedParent) {
-      await ParentService.updateParent(
-        selectedParent.id,
-        formData as UpdateParentData
-      );
-      toast.success('Parent updated successfully!');
-      await fetchParents(currentPage); // stay on current page
+    if (!parentToDelete) return;
+    try {
+      setDeleting(true);
+      await ParentService.deleteParent(parentToDelete.id);
+      toast.success('Parent deleted successfully!');
+      const newPage = parents.length - 1 === 0 && currentPage > 1 ? currentPage - 1 : currentPage;
+      await fetchParents(newPage);
+      fetchCounts();
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to delete parent');
+    } finally {
+      setDeleting(false);
+      setParentToDelete(null);
     }
-    setShowModal(false);
-    setSelectedParent(null);
-  } catch (err: any) {
-    toast.error(err.response?.data?.message || 'Failed to save parent');
-  }
-};
-  // ── Helpers ────────────────────────────────────────────────────────────────
+  };
 
-  const statusColor = (isActive: boolean) =>
-    isActive ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100';
+  const handleSave = async (formData: CreateParentData | UpdateParentData) => {
+    try {
+      if (modalMode === 'create') {
+        const newParent = await ParentService.createParent(formData as CreateParentData);
+        toast.success('Parent created successfully!');
+        if (newParent.parent_username && newParent.parent_password) {
+          setCredentials({ username: newParent.parent_username, password: newParent.parent_password });
+        }
+        await fetchParents(1);
+      } else if (modalMode === 'edit' && selectedParent) {
+        await ParentService.updateParent(selectedParent.id, formData as UpdateParentData);
+        toast.success('Parent updated successfully!');
+        await fetchParents(currentPage);
+      }
+      fetchCounts();
+      setShowModal(false);
+      setSelectedParent(null);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to save parent');
+    }
+  };
 
-  const statusIcon = (isActive: boolean) =>
-    isActive ? <Power className="w-4 h-4" /> : <PowerOff className="w-4 h-4" />;
-
-  // ── Loading / error guards ─────────────────────────────────────────────────
+  const filtersActive = Boolean(searchTerm.trim()) || educationLevelFilter !== 'all' || streamFilter !== 'all';
+  const clearFilters = () => {
+    setSearchTerm('');
+    setEducationLevelFilter('all');
+    setStreamFilter('all');
+  };
 
   // Only before the first list arrives; afterwards the search box must stay
   // on screen (and keep focus) while a new search loads.
-  if (loading && !loadedOnce.current) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600" />
-      </div>
-    );
+  if (loading && !loadedOnce.current) return <LoadingState label="Loading parents…" />;
+  if (error && parents.length === 0) {
+    return <ErrorState title="Couldn't load parents" message={error} onRetry={() => fetchParents(currentPage)} />;
   }
 
-  if (error) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <p className="text-red-600 text-xl mb-4">{error}</p>
-          <button
-            onClick={() => fetchParents()}
-            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-          >
-            Retry
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const toggleButton = (parent: Parent) => (
+    <button
+      onClick={() => handleToggleStatus(parent)}
+      disabled={toggleLoading === parent.id}
+      className={`${ui.iconBtn} disabled:opacity-50`}
+      title={parent.is_active ? 'Deactivate' : 'Activate'}
+      aria-label={parent.is_active ? 'Deactivate parent' : 'Activate parent'}
+    >
+      {toggleLoading === parent.id ? (
+        <div className="w-4 h-4 border-2 border-gray-200 border-t-primary-600 rounded-full animate-spin" />
+      ) : parent.is_active ? (
+        <PowerOff size={16} />
+      ) : (
+        <Power size={16} />
+      )}
+    </button>
+  );
 
-  const closeModal = () => {
-    setShowModal(false);
-    setSelectedParent(null);
-  };
-  // ── Render ─────────────────────────────────────────────────────────────────
+  const rowActions = (parent: Parent) => (
+    <div className="flex items-center gap-0.5">
+      <button onClick={() => handleView(parent)} className={ui.iconBtn} title="View parent" aria-label="View parent">
+        <Eye size={16} />
+      </button>
+      <button onClick={() => handleEdit(parent)} className={ui.iconBtn} title="Edit parent" aria-label="Edit parent">
+        <Edit size={16} />
+      </button>
+      {toggleButton(parent)}
+      <button onClick={() => setParentToDelete(parent)} className={ui.iconBtnDanger} title="Delete parent" aria-label="Delete parent">
+        <Trash2 size={16} />
+      </button>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-7xl mx-auto">
+    <Page>
+      <PageHeader
+        eyebrow="People"
+        title="Parents"
+        description="Manage parent accounts and link them to their children."
+        actions={
+          <>
+            {/* Parent imports are whole-school only; the server refuses a section admin. */}
+            {!isSectionAdmin() && <ParentBulkUploadMenu />}
+            <button onClick={handleCreate} className={ui.btnPrimary}>
+              <Plus size={18} /> Add parent
+            </button>
+          </>
+        }
+      />
 
-        {/* ── Header ── */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Parent Management</h1>
-              <p className="text-gray-600 mt-2">Manage all parent accounts and their children</p>
-            </div>
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        <StatTile label="Parents" value={counts?.total ?? '—'} note="on record" icon={Users} />
+        <StatTile
+          label="Active"
+          value={counts?.active ?? '—'}
+          note={counts ? `${Math.max(0, counts.total - counts.active)} inactive` : undefined}
+          icon={Power}
+        />
+        <StatTile label="Children linked" value={counts?.children ?? '—'} note="to at least one parent" icon={GraduationCap} />
+      </div>
 
-            <div className="flex gap-3 items-center">
-              <button
-                onClick={() => setViewMode(viewMode === 'cards' ? 'list' : 'cards')}
-                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm"
-              >
-                {viewMode === 'cards' ? 'List View' : 'Card View'}
-              </button>
-
-              {/* Parent imports are whole-school only; the server refuses a section admin. */}
-              {!isSectionAdmin() && <ParentBulkUploadMenu />}
-
-              <button
-                onClick={handleCreate}
-                className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 text-sm font-medium"
-              >
-                <Plus className="w-4 h-4" />
-                Add Parent
-              </button>
-            </div>
-          </div>
+      {/* Toolbar */}
+      <div className={`${ui.card} p-3 flex flex-col lg:flex-row lg:items-center gap-3`}>
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+          <input
+            type="text"
+            placeholder="Search by parent name, email, phone or a child's name…"
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+            className={`${ui.input} pl-9`}
+          />
         </div>
-
-        {/* ── Search & filters ── */}
-        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <input
-                type="text"
-                placeholder="Search by parent name, email, phone, or a child's name…"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-
-            <div className="flex flex-wrap gap-2 items-center">
-              <select
-                value={educationLevelFilter}
-                onChange={(e) => setEducationLevelFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
-              >
-                <option value="all">All Education Levels</option>
-                <option value="NURSERY">Nursery</option>
-                <option value="PRIMARY">Primary</option>
-                <option value="JUNIOR_SECONDARY">Junior Secondary</option>
-                <option value="SENIOR_SECONDARY">Senior Secondary</option>
-              </select>
-
-              <select
-                value={streamFilter}
-                onChange={(e) => setStreamFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
-              >
-                <option value="all">All Streams</option>
-                <option value="Science">Science</option>
-                <option value="Arts">Arts</option>
-                <option value="Commercial">Commercial</option>
-                <option value="Technical">Technical</option>
-              </select>
-
-              <span className="text-sm text-gray-500">
-              {totalCount} {debouncedSearch || educationLevelFilter !== 'all' || streamFilter !== 'all' ? 'matching' : 'total'}
-            </span>
-            </div>
-          </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <select value={educationLevelFilter} onChange={e => setEducationLevelFilter(e.target.value)} className={ui.inputBase} aria-label="Filter by level">
+            <option value="all">All levels</option>
+            <option value="NURSERY">Nursery</option>
+            <option value="PRIMARY">Primary</option>
+            <option value="JUNIOR_SECONDARY">Junior Secondary</option>
+            <option value="SENIOR_SECONDARY">Senior Secondary</option>
+          </select>
+          <select value={streamFilter} onChange={e => setStreamFilter(e.target.value)} className={ui.inputBase} aria-label="Filter by stream">
+            <option value="all">All streams</option>
+            <option value="Science">Science</option>
+            <option value="Arts">Arts</option>
+            <option value="Commercial">Commercial</option>
+            <option value="Technical">Technical</option>
+          </select>
+          <SegmentedControl
+            label="View"
+            value={viewMode}
+            onChange={setViewMode}
+            options={[
+              { value: 'list', label: 'List', icon: List },
+              { value: 'cards', label: 'Cards', icon: LayoutGrid },
+            ]}
+          />
         </div>
+      </div>
 
-        {/* ── Card grid ── */}
-        {viewMode === 'cards' ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {filteredParents.map((parent) => (
-              <div
-                key={parent.id}
-                className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow min-w-0"
+      <div className="flex items-center justify-between -mt-2 px-1 text-sm text-gray-500 dark:text-gray-400">
+        <span>
+          <span className="font-semibold text-gray-800 dark:text-gray-200">{totalCount}</span>{' '}
+          parent{totalCount !== 1 ? 's' : ''}{filtersActive ? ' match' : ''}
+        </span>
+        {filtersActive && <button onClick={clearFilters} className={ui.link}>Clear filters</button>}
+      </div>
+
+      {parents.length === 0 ? (
+        filtersActive ? (
+          <EmptyState
+            icon={Users}
+            title="No parents match"
+            message="Try a different search or clear the filters."
+            action={<button onClick={clearFilters} className={ui.btnSecondary}>Clear filters</button>}
+          />
+        ) : (
+          <EmptyState
+            icon={Users}
+            title="No parents yet"
+            message="Add your first parent and link them to their children."
+            action={
+              <button onClick={handleCreate} className={ui.btnPrimary}>
+                <Plus size={16} /> Add parent
+              </button>
+            }
+          />
+        )
+      ) : viewMode === 'cards' ? (
+        <div className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 ${loading ? 'opacity-60' : ''} transition-opacity`}>
+          {parents.map(parent => (
+            <div key={parent.id} className={`${ui.card} flex flex-col min-w-0 hover:shadow-md transition-shadow`}>
+              <button
+                onClick={() => handleView(parent)}
+                className="text-left p-5 pb-4 flex-1 rounded-t-2xl hover:bg-gray-50/60 dark:hover:bg-gray-700/30 transition-colors"
               >
-                {/* Card header */}
-                <div className="flex justify-between items-start mb-4 gap-3">
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <User className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold text-gray-900 truncate">
-                        {parent.user_first_name} {parent.user_last_name}
-                      </h3>
-                      <p className="text-sm text-gray-600 truncate">
-                        {typeof parent.user === 'string' ? parent.user : ''}
-                      </p>
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar name={parentName(parent)} size="md" />
+                    <div className="min-w-0">
+                      <h3 className="font-bold text-gray-900 dark:text-gray-100 truncate">{parentName(parent)}</h3>
+                      <p className="text-xs text-gray-400 truncate">{parentEmail(parent) || 'No email'}</p>
                     </div>
                   </div>
-                  <span
-                    className={`px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 flex-shrink-0 ${statusColor(parent.is_active)}`}
-                  >
-                    {statusIcon(parent.is_active)}
-                    <span className="hidden sm:inline">
-                      {parent.is_active ? 'Active' : 'Inactive'}
-                    </span>
-                  </span>
+                  <StatusPill active={parent.is_active} />
                 </div>
-
-                {/* Contact info */}
-                <div className="space-y-2 mb-4">
+                <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
                   {parent.parent_contact && (
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <Phone className="w-4 h-4 flex-shrink-0" />
-                      <span className="truncate">{parent.parent_contact}</span>
-                    </div>
+                    <p className="flex items-center gap-2"><Phone size={15} className="text-gray-400 flex-shrink-0" /><span className="truncate">{parent.parent_contact}</span></p>
                   )}
                   {parent.parent_address && (
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <MapPin className="w-4 h-4 flex-shrink-0" />
-                      <span className="truncate">{parent.parent_address}</span>
-                    </div>
+                    <p className="flex items-center gap-2"><MapPin size={15} className="text-gray-400 flex-shrink-0" /><span className="truncate">{parent.parent_address}</span></p>
                   )}
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <Users className="w-4 h-4 flex-shrink-0" />
-                    <span>
-                      {parent.students.length}{' '}
-                      {parent.students.length === 1 ? 'child' : 'children'}
-                    </span>
-                  </div>
                 </div>
-
-                {/* Children preview */}
-                {parent.students.length > 0 && (
-                  <div className="mb-4">
-                    <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                      Children
-                    </h4>
+                <div className="mt-4">
+                  <p className={ui.label}>{childCount(parent)}</p>
+                  {parent.students.length > 0 ? (
                     <div className="space-y-1">
-                      {parent.students.map((child) => (
+                      {parent.students.map(child => (
                         <div key={child.id} className="flex items-center gap-2 text-sm">
-                          <GraduationCap className="w-3 h-3 text-gray-400 flex-shrink-0" />
-                          <span className="text-gray-700 truncate flex-1">
-                            {child.full_name}
-                          </span>
+                          <GraduationCap size={13} className="text-primary-500 flex-shrink-0" />
+                          <span className="text-gray-700 dark:text-gray-200 truncate flex-1">{child.full_name}</span>
                           <span className="text-xs text-gray-400 flex-shrink-0">
                             {child.education_level_display || child.education_level}
                             {child.stream_name && ` · ${child.stream_name}`}
@@ -406,232 +376,121 @@ const ParentListNew: React.FC = () => {
                         </div>
                       ))}
                     </div>
-                  </div>
-                )}
-
-                {/* Card actions */}
-                <div className="flex flex-col gap-2 pt-4 border-t border-gray-100">
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handleView(parent)}
-                      className="flex-1 py-2 text-xs bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors flex items-center justify-center gap-1"
-                    >
-                      <Eye className="w-3 h-3" /> View
-                    </button>
-                    <button
-                      onClick={() => handleEdit(parent)}
-                      className="flex-1 py-2 text-xs bg-yellow-50 text-yellow-600 rounded-lg hover:bg-yellow-100 transition-colors flex items-center justify-center gap-1"
-                    >
-                      <Edit className="w-3 h-3" /> Edit
-                    </button>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => handleToggleStatus(parent)}
-                      disabled={toggleLoading === parent.id}
-                      className="flex-1 py-2 text-xs bg-gray-50 text-gray-600 rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center gap-1 disabled:opacity-50"
-                    >
-                      {toggleLoading === parent.id ? (
-                        <div className="w-3 h-3 border border-gray-300 border-t-gray-600 rounded-full animate-spin" />
-                      ) : (
-                        statusIcon(!parent.is_active)
-                      )}
-                      {parent.is_active ? 'Deactivate' : 'Activate'}
-                    </button>
-                    <button
-                      onClick={() => handleDelete(parent.id)}
-                      className="flex-1 py-2 text-xs bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center gap-1"
-                    >
-                      <Trash2 className="w-3 h-3" /> Delete
-                    </button>
-                  </div>
+                  ) : (
+                    <p className="text-sm text-amber-600">No children linked yet</p>
+                  )}
+                </div>
+              </button>
+              <div className="flex items-center justify-between px-3 py-2 border-t border-gray-100 dark:border-gray-700">
+                <button
+                  onClick={() => handleEdit(parent)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-500/10"
+                >
+                  <Edit size={15} /> Edit
+                </button>
+                <div className="flex items-center gap-0.5">
+                  {toggleButton(parent)}
+                  <button onClick={() => setParentToDelete(parent)} className={ui.iconBtnDanger} title="Delete parent" aria-label="Delete parent">
+                    <Trash2 size={16} />
+                  </button>
                 </div>
               </div>
-            ))}
-          </div>
-        ) : (
-          /* ── List / table view ── */
-          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50">
-                  <tr>
-                    {['Parent', 'Contact', 'Children', 'Streams', 'Status', 'Actions'].map((h) => (
-                      <th
-                        key={h}
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                      >
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {filteredParents.map((parent) => (
-                    <tr
-                      key={parent.id}
-                      className="hover:bg-gray-50 transition-colors"
-                    >
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <p className="text-sm font-medium text-gray-900">
-                          {parent.user_first_name} {parent.user_last_name}
-                        </p>
-                        <p className="text-sm text-gray-500">
-                          {typeof parent.user === 'string' ? parent.user : ''}
-                        </p>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <p className="text-sm text-gray-900">
-                          {parent.parent_contact || 'N/A'}
-                        </p>
-                        <p className="text-sm text-gray-500">
-                          {parent.parent_address || 'N/A'}
-                        </p>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <p className="text-sm text-gray-900">
-                          {parent.students.length}{' '}
-                          {parent.students.length === 1 ? 'child' : 'children'}
-                        </p>
-                        <p className="text-sm text-gray-500 truncate max-w-[180px]">
-                          {parent.students.map((c) => c.full_name).join(', ')}
-                        </p>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <p className="text-sm text-gray-900">
-                          {[...new Set(
-                            parent.students.map((c) => c.stream_name).filter(Boolean)
-                          )].join(', ') || 'None'}
-                        </p>
-                        <p className="text-sm text-gray-500">
-                          {[...new Set(
-                            parent.students
-                              .map((c) => c.education_level_display)
-                              .filter(Boolean)
-                          )].join(', ')}
-                        </p>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColor(parent.is_active)}`}
-                        >
-                          {statusIcon(parent.is_active)}
-                          {parent.is_active ? 'Active' : 'Inactive'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex gap-1">
-                          <button
-                            onClick={() => handleView(parent)}
-                            className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleEdit(parent)}
-                            className="p-1.5 rounded-lg text-yellow-600 hover:bg-yellow-50 transition-colors"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleToggleStatus(parent)}
-                            disabled={toggleLoading === parent.id}
-                            className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors disabled:opacity-50"
-                          >
-                            {toggleLoading === parent.id ? (
-                              <div className="w-4 h-4 border border-gray-300 border-t-gray-600 rounded-full animate-spin" />
-                            ) : (
-                              statusIcon(!parent.is_active)
-                            )}
-                          </button>
-                          <button
-                            onClick={() => handleDelete(parent.id)}
-                            className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className={`${ui.card} overflow-hidden ${loading ? 'opacity-60' : ''} transition-opacity`}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-gray-100 dark:border-gray-700">
+                  {['Parent', 'Contact', 'Children', 'Level / stream', 'Status', ''].map(h => (
+                    <th key={h} className={ui.th}>{h}</th>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* ── Empty state ── */}
-        {filteredParents.length === 0 && !loading && (
-          <div className="text-center py-12">
-            <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No parents found</h3>
-            <p className="text-gray-600 mb-4">
-              {searchTerm
-                ? 'Try adjusting your search terms.'
-                : 'Get started by adding your first parent.'}
-            </p>
-            {!searchTerm && (
-              <button
-                onClick={handleCreate}
-                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                Add Parent
-              </button>
-            )}
-          </div>
-        
-       )}
-
-        {/* ── Pagination ── */}
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalCount={totalCount}
-          pageSize={pageSize}
-          onPageChange={(page) => fetchParents(page)}
-        />
-
-      </div>
-
-      {/* ── Delete confirmation ── */}
-
-      {/* ── Delete confirmation ── */}
-      {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl p-6 max-w-md w-full">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Confirm delete</h3>
-            <p className="text-gray-600 mb-6">
-              Are you sure you want to delete this parent? This action cannot be undone.
-            </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowDeleteConfirm(null)}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={confirmDelete}
-                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-              >
-                Delete
-              </button>
-            </div>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                {parents.map(parent => {
+                  const streams = [...new Set(parent.students.map(c => c.stream_name).filter(Boolean))].join(', ');
+                  const levels = [...new Set(parent.students.map(c => c.education_level_display).filter(Boolean))].join(', ');
+                  return (
+                    <tr key={parent.id} className={ui.row}>
+                      <td className={ui.td}>
+                        <button onClick={() => handleView(parent)} className="flex items-center gap-3 text-left group">
+                          <Avatar name={parentName(parent)} />
+                          <div className="min-w-0">
+                            <p className="font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary-600">{parentName(parent)}</p>
+                            <p className="text-xs text-gray-400 mt-0.5">{parentEmail(parent) || 'No email'}</p>
+                          </div>
+                        </button>
+                      </td>
+                      <td className={ui.td}>
+                        <p className="text-gray-700 dark:text-gray-200">{parent.parent_contact || '—'}</p>
+                        <p className="text-xs text-gray-400 mt-0.5 truncate max-w-[200px]">{parent.parent_address || 'No address'}</p>
+                      </td>
+                      <td className={ui.td}>
+                        {parent.students.length > 0 ? (
+                          <>
+                            <p className="text-gray-700 dark:text-gray-200">{childCount(parent)}</p>
+                            <p className="text-xs text-gray-400 mt-0.5 truncate max-w-[200px]">{parent.students.map(c => c.full_name).join(', ')}</p>
+                          </>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700">
+                            None linked
+                          </span>
+                        )}
+                      </td>
+                      <td className={ui.td}>
+                        <p className="text-gray-700 dark:text-gray-200">{levels || '—'}</p>
+                        {streams && <p className="text-xs text-gray-400 mt-0.5">{streams}</p>}
+                      </td>
+                      <td className={ui.td}><StatusPill active={parent.is_active} /></td>
+                      <td className="px-3 py-3.5"><div className="flex justify-end">{rowActions(parent)}</div></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
 
-      {/* ── Edit / Create modal ── */}
+      <Pagination page={currentPage} pageSize={PAGE_SIZE} total={totalCount} onPage={p => fetchParents(p)} noun="parents" />
+
+      {parentToDelete && (
+        <Modal
+          title={`Delete ${parentName(parentToDelete)}?`}
+          subtitle="This cannot be undone."
+          onClose={() => !deleting && setParentToDelete(null)}
+          width="max-w-md"
+          footer={
+            <>
+              <button onClick={() => setParentToDelete(null)} disabled={deleting} className={ui.btnSecondary}>Cancel</button>
+              <button onClick={confirmDelete} disabled={deleting} className={ui.btnDanger}>
+                {deleting ? 'Deleting…' : 'Delete permanently'}
+              </button>
+            </>
+          }
+        >
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            The parent's profile is removed and their children are unlinked from it. The children's own records
+            are not affected. To keep the parent but stop them signing in, deactivate them instead.
+          </p>
+        </Modal>
+      )}
+
       {showModal && (
         <ParentModal
           parent={selectedParent}
           mode={modalMode}
           onSave={handleSave}
-          onClose={closeModal}
+          onClose={() => {
+            setShowModal(false);
+            setSelectedParent(null);
+          }}
         />
       )}
 
-      {/* ── View modal ── */}
       {showViewModal && selectedParent && (
         <ParentViewModal
           parent={selectedParent}
@@ -647,67 +506,54 @@ const ParentListNew: React.FC = () => {
         />
       )}
 
-      {/* ── Credential modal ── */}
-      {showCredentialModal && parentUsername && parentPassword && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-xl shadow-xl p-8 max-w-md w-full">
-            <h3 className="text-lg font-semibold mb-4 text-blue-700">
-              Parent account credentials
-            </h3>
-            <div className="mb-4 p-4 bg-blue-50 rounded-lg space-y-3">
-              <div className="text-sm text-gray-800 flex items-center gap-2 flex-wrap">
-                <span className="font-semibold">Username:</span>
-                <span className="font-mono bg-white px-2 py-1 rounded border border-gray-200">
-                  {parentUsername}
-                </span>
-                <button
-                  onClick={() => navigator.clipboard.writeText(parentUsername)}
-                  className="text-xs text-blue-600 hover:underline"
-                >
-                  Copy
-                </button>
+      {credentials && (
+        <Modal
+          title="Parent account created"
+          subtitle="Share these sign-in details with the parent."
+          onClose={() => setCredentials(null)}
+          width="max-w-md"
+          footer={<button onClick={() => setCredentials(null)} className={ui.btnPrimary}>Done</button>}
+        >
+          <div className="space-y-3">
+            {[
+              { label: 'Username', value: credentials.username },
+              { label: 'Password', value: credentials.password },
+            ].map(c => (
+              <div key={c.label}>
+                <p className={ui.label}>{c.label}</p>
+                <div className="flex items-center gap-2">
+                  <span className="flex-1 font-mono text-sm bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded-xl px-3 py-2">
+                    {c.value}
+                  </span>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(c.value);
+                      toast.success(`${c.label} copied`);
+                    }}
+                    className={ui.btnSecondary}
+                  >
+                    <Copy size={14} /> Copy
+                  </button>
+                </div>
               </div>
-              <div className="text-sm text-gray-800 flex items-center gap-2 flex-wrap">
-                <span className="font-semibold">Password:</span>
-                <span className="font-mono bg-white px-2 py-1 rounded border border-gray-200">
-                  {parentPassword}
-                </span>
-                <button
-                  onClick={() => navigator.clipboard.writeText(parentPassword)}
-                  className="text-xs text-blue-600 hover:underline"
-                >
-                  Copy
-                </button>
-              </div>
-            </div>
-            <p className="text-sm text-gray-500 mb-5">
-              Share these credentials securely. The parent should change their
-              password on first login.
+            ))}
+            <p className="text-sm text-gray-500 dark:text-gray-400 pt-1">
+              The password is shown only once. The parent should change it the first time they sign in.
             </p>
-            <button
-              onClick={() => {
-                setShowCredentialModal(false);
-                setParentUsername(null);
-                setParentPassword(null);
-              }}
-              className="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Close
-            </button>
           </div>
-        </div>
+        </Modal>
       )}
-    </div>
+    </Page>
   );
 };
 
 // ---------------------------------------------------------------------------
-// ParentModal — edit & create only (view is now ParentViewModal)
+// ParentModal — add and edit (viewing is ParentViewModal)
 // ---------------------------------------------------------------------------
 
 interface ParentModalProps {
   parent: Parent | null;
-  mode: 'edit' | 'create'; // ← 'view' removed
+  mode: 'edit' | 'create';
   onSave: (data: CreateParentData | UpdateParentData) => void;
   onClose: () => void;
 }
@@ -722,345 +568,189 @@ interface StudentOption {
 
 const ParentModal: React.FC<ParentModalProps> = ({ parent, mode, onSave, onClose }) => {
   const [formData, setFormData] = useState({
-    user_email:      typeof parent?.user === 'string' ? parent.user : '',
+    user_email: typeof parent?.user === 'string' ? parent.user : '',
     user_first_name: parent?.user_first_name || '',
-    user_last_name:  parent?.user_last_name  || '',
-    phone:           parent?.parent_contact  || '',
-    address:         parent?.parent_address  || '',
-    student_ids:     parent?.students?.map((s) => s.id) || [],
+    user_last_name: parent?.user_last_name || '',
+    phone: parent?.parent_contact || '',
+    address: parent?.parent_address || '',
+    student_ids: parent?.students?.map(s => s.id) || [],
   });
+  const [saving, setSaving] = useState(false);
 
-  const [availableStudents,  setAvailableStudents]  = useState<StudentOption[]>([]);
-  const [loadingStudents,    setLoadingStudents]    = useState(false);
-  const [searchStudentTerm,  setSearchStudentTerm]  = useState('');
+  // Children already linked, so they stay visible (and can be unticked) even
+  // when a search would not return them.
+  const [linked, setLinked] = useState<StudentOption[]>(
+    (parent?.students ?? []).map((s: any) => ({
+      id: s.id,
+      full_name: s.full_name,
+      education_level_display: s.education_level_display,
+      student_class_display: s.student_class_display,
+      stream_name: s.stream_name,
+    }))
+  );
+  const [results, setResults] = useState<StudentOption[]>([]);
+  const [loadingStudents, setLoadingStudents] = useState(false);
+  const [searchStudentTerm, setSearchStudentTerm] = useState('');
 
-  // Fetch students for linking
+  // Search every student on the server. This used to load one page of
+  // students and filter it here, so a child past the first 20 could not be
+  // found to link.
   useEffect(() => {
-    const fetchStudents = async () => {
+    let cancelled = false;
+    const t = setTimeout(async () => {
       try {
         setLoadingStudents(true);
-        const response = await api.get('/api/students/students/');
-        const data = Array.isArray(response)
-          ? response
-          : (response as any).results ?? [];
-        setAvailableStudents(data);
+        const q = searchStudentTerm.trim();
+        const response: any = await api.get('/api/students/students/', { page_size: 50, ...(q && { search: q }) });
+        if (!cancelled) setResults(Array.isArray(response) ? response : response?.results ?? []);
       } catch (err: any) {
-        if (err.response?.status !== 404) {
-          toast.error(`Failed to load students: ${err.message}`);
-        }
+        if (!cancelled && err.response?.status !== 404) toast.error(`Failed to load students: ${err.message}`);
       } finally {
-        setLoadingStudents(false);
+        if (!cancelled) setLoadingStudents(false);
       }
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
     };
-    fetchStudents();
-  }, []); // ← no mode check needed — this modal is never opened in view mode
-
-  // Sync form when parent prop changes (e.g. switching between records)
-  useEffect(() => {
-    if (parent) {
-      const userData =
-        parent.user && typeof parent.user === 'object'
-          ? (parent.user as any)
-          : {};
-      setFormData({
-        user_email:      userData.email      || (typeof parent.user === 'string' ? parent.user : '') || '',
-        user_first_name: userData.first_name || parent.user_first_name || '',
-        user_last_name:  userData.last_name  || parent.user_last_name  || '',
-        phone:           parent.parent_contact || '',
-        address:         parent.parent_address || '',
-        student_ids:     parent.students?.map((s) => s.id) || [],
-      });
-    } else {
-      setFormData({
-        user_email: '', user_first_name: '', user_last_name: '',
-        phone: '', address: '', student_ids: [],
-      });
-    }
-  }, [parent]);
+  }, [searchStudentTerm]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleStudentToggle = (id: number) => {
-    setFormData((prev) => ({
+  const handleStudentToggle = (student: StudentOption) => {
+    setFormData(prev => ({
       ...prev,
-      student_ids: prev.student_ids.includes(id)
-        ? prev.student_ids.filter((s) => s !== id)
-        : [...prev.student_ids, id],
+      student_ids: prev.student_ids.includes(student.id)
+        ? prev.student_ids.filter(s => s !== student.id)
+        : [...prev.student_ids, student.id],
     }));
+    setLinked(prev => (prev.some(s => s.id === student.id) ? prev : [...prev, student]));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(formData);
+    setSaving(true);
+    try {
+      await onSave(formData);
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const filtered = availableStudents.filter((s) =>
-    s.full_name.toLowerCase().includes(searchStudentTerm.toLowerCase())
-  );
+  const selected = linked.filter(s => formData.student_ids.includes(s.id));
+  const others = results.filter(s => !formData.student_ids.includes(s.id));
+
+  const studentRow = (student: StudentOption) => {
+    const on = formData.student_ids.includes(student.id);
+    return (
+      <label
+        key={student.id}
+        className={`flex items-center gap-3 px-3 py-2.5 cursor-pointer transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/40 ${on ? 'bg-primary-50 dark:bg-primary-500/10' : ''}`}
+      >
+        <input
+          type="checkbox"
+          checked={on}
+          onChange={() => handleStudentToggle(student)}
+          className="h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+        />
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{student.full_name}</p>
+          <p className="text-xs text-gray-400 truncate">
+            {student.education_level_display ?? 'Unknown level'}
+            {student.student_class_display && ` · ${student.student_class_display}`}
+            {student.stream_name && ` · ${student.stream_name}`}
+          </p>
+        </div>
+      </label>
+    );
+  };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">
-            {mode === 'create' ? 'Add new parent' : 'Edit parent'}
-          </h2>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-          >
-            <X className="w-5 h-5 text-gray-500" />
-          </button>
+    <Modal
+      title={mode === 'create' ? 'Add parent' : `Edit ${`${parent?.user_first_name ?? ''} ${parent?.user_last_name ?? ''}`.trim() || 'parent'}`}
+      subtitle="Fields marked * are required."
+      onClose={onClose}
+    >
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className={ui.label}>First name *</label>
+            <input type="text" name="user_first_name" value={formData.user_first_name} onChange={handleInputChange} required className={ui.input} />
+          </div>
+          <div>
+            <label className={ui.label}>Last name *</label>
+            <input type="text" name="user_last_name" value={formData.user_last_name} onChange={handleInputChange} required className={ui.input} />
+          </div>
+          <div>
+            <label className={ui.label}>Email address *</label>
+            <input
+              type="email"
+              name="user_email"
+              value={typeof formData.user_email === 'string' ? formData.user_email : ''}
+              onChange={handleInputChange}
+              required
+              className={ui.input}
+            />
+          </div>
+          <div>
+            <label className={ui.label}>Phone number</label>
+            <input type="tel" name="phone" value={formData.phone} onChange={handleInputChange} className={ui.input} />
+          </div>
+          <div className="sm:col-span-2">
+            <label className={ui.label}>Address</label>
+            <input type="text" name="address" value={formData.address} onChange={handleInputChange} className={ui.input} />
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <section>
+          <div className="flex items-center justify-between mb-1">
+            <p className="text-sm font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
+              <Link2 size={15} className="text-primary-500" /> Link children
+            </p>
+            {formData.student_ids.length > 0 && (
+              <span className="text-xs font-semibold text-primary-600">{formData.student_ids.length} linked</span>
+            )}
+          </div>
+          <p className="text-xs text-gray-400 mb-3">Optional. You can link children now or later.</p>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Email address *
-              </label>
-              <input
-                type="email" name="user_email"
-                value={typeof formData.user_email === 'string' ? formData.user_email : ''}
-                onChange={handleInputChange} required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
+          <div className="relative mb-2">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+            <input
+              type="text"
+              placeholder="Search students by name or registration number…"
+              value={searchStudentTerm}
+              onChange={e => setSearchStudentTerm(e.target.value)}
+              className={`${ui.input} pl-9`}
+            />
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                First name *
-              </label>
-              <input
-                type="text" name="user_first_name"
-                value={formData.user_first_name}
-                onChange={handleInputChange} required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Last name *
-              </label>
-              <input
-                type="text" name="user_last_name"
-                value={formData.user_last_name}
-                onChange={handleInputChange} required
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Contact number
-              </label>
-              <input
-                type="tel" name="phone"
-                value={formData.phone}
-                onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Address
-              </label>
-              <input
-                type="text" name="address"
-                value={formData.address}
-                onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-
-            {/* Student linking */}
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Link students (optional)
-              </label>
-              <p className="text-xs text-gray-500 mb-3">
-                Select students to link now, or do it later.
+          <div className="rounded-xl border border-gray-200 dark:border-gray-600 max-h-64 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700">
+            {selected.map(studentRow)}
+            {loadingStudents ? (
+              <div className="flex justify-center py-6">
+                <div className="w-6 h-6 border-2 border-gray-200 border-t-primary-600 rounded-full animate-spin" />
+              </div>
+            ) : others.length === 0 && selected.length === 0 ? (
+              <p className="p-4 text-center text-sm text-gray-400">
+                {searchStudentTerm ? 'No students match your search.' : 'No students available.'}
               </p>
-
-              {loadingStudents ? (
-                <div className="flex justify-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
-                </div>
-              ) : (
-                <>
-                  <input
-                    type="text"
-                    placeholder="Search students..."
-                    value={searchStudentTerm}
-                    onChange={(e) => setSearchStudentTerm(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm mb-2"
-                  />
-
-                  {formData.student_ids.length > 0 && (
-                    <p className="text-sm text-blue-600 mb-1">
-                      {formData.student_ids.length}{' '}
-                      {formData.student_ids.length === 1 ? 'student' : 'students'} selected
-                    </p>
-                  )}
-
-                  <div className="border border-gray-300 rounded-lg max-h-60 overflow-y-auto divide-y divide-gray-100">
-                    {filtered.length === 0 ? (
-                      <p className="p-4 text-center text-sm text-gray-500">
-                        {searchStudentTerm
-                          ? 'No students match your search.'
-                          : 'No students available.'}
-                      </p>
-                    ) : (
-                      filtered.map((student) => {
-                        const selected = formData.student_ids.includes(student.id);
-                        return (
-                          <label
-                            key={student.id}
-                            className={`flex items-center p-3 cursor-pointer transition-colors hover:bg-gray-50 ${selected ? 'bg-blue-50' : ''}`}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={selected}
-                              onChange={() => handleStudentToggle(student.id)}
-                              className="mr-3 h-4 w-4 text-blue-600 border-gray-300 rounded"
-                            />
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-gray-900 truncate">
-                                {student.full_name}
-                              </p>
-                              <p className="text-xs text-gray-500 truncate">
-                                {student.education_level_display ?? 'Unknown level'}
-                                {student.student_class_display && ` · ${student.student_class_display}`}
-                                {student.stream_name && (
-                                  <span className="text-blue-600 ml-1">
-                                    ({student.stream_name})
-                                  </span>
-                                )}
-                              </p>
-                            </div>
-                          </label>
-                        );
-                      })
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
+            ) : (
+              others.map(studentRow)
+            )}
           </div>
+        </section>
 
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button" onClick={onClose}
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              {mode === 'create' ? 'Create parent' : 'Save changes'}
-            </button>
-          </div>
-        </form>
-        
-      </div>
-    
-    </div>
-  );
-};
-
-interface PaginationProps {
-  currentPage: number;
-  totalPages: number;
-  totalCount: number;
-  pageSize: number;
-  onPageChange: (page: number) => void;
-}
-
-const Pagination: React.FC<PaginationProps> = ({
-  currentPage, totalPages, totalCount, pageSize, onPageChange,
-}) => {
-  if (totalPages <= 1) return null;
-
-  const startItem = (currentPage - 1) * pageSize + 1;
-  const endItem   = Math.min(currentPage * pageSize, totalCount);
-
-  // Build page number array with ellipsis
-  const getPageNumbers = () => {
-    const pages: (number | '...')[] = [];
-    if (totalPages <= 7) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
-    }
-    pages.push(1);
-    if (currentPage > 3) pages.push('...');
-    for (
-      let i = Math.max(2, currentPage - 1);
-      i <= Math.min(totalPages - 1, currentPage + 1);
-      i++
-    ) {
-      pages.push(i);
-    }
-    if (currentPage < totalPages - 2) pages.push('...');
-    pages.push(totalPages);
-    return pages;
-  };
-
-  return (
-    <div className="bg-white rounded-xl shadow-lg px-6 py-4 mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <p className="text-sm text-gray-600">
-        Showing <span className="font-medium">{startItem}</span>–
-        <span className="font-medium">{endItem}</span> of{' '}
-        <span className="font-medium">{totalCount}</span> parents
-      </p>
-
-      <div className="flex items-center gap-1">
-        {/* Previous */}
-        <button
-          onClick={() => onPageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-          className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        >
-          ← Prev
-        </button>
-
-        {/* Page numbers */}
-        {getPageNumbers().map((page, idx) =>
-          page === '...' ? (
-            <span key={`ellipsis-${idx}`} className="px-2 py-1.5 text-gray-400 text-sm">
-              …
-            </span>
-          ) : (
-            <button
-              key={page}
-              onClick={() => onPageChange(page as number)}
-              className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
-                page === currentPage
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-gray-600 hover:bg-gray-100'
-              }`}
-            >
-              {page}
-            </button>
-          )
-        )}
-
-        {/* Next */}
-        <button
-          onClick={() => onPageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
-          className="px-3 py-1.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        >
-          Next →
-        </button>
-      </div>
-    </div>
+        <div className="flex justify-end gap-3 border-t border-gray-100 dark:border-gray-700 -mx-6 px-6 pt-4">
+          <button type="button" onClick={onClose} className={ui.btnSecondary}>Cancel</button>
+          <button type="submit" disabled={saving} className={ui.btnPrimary}>
+            {saving ? 'Saving…' : mode === 'create' ? 'Create parent' : 'Save changes'}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 };
 

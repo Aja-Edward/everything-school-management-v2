@@ -320,7 +320,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
   };
 
   // ── Shared styles ─────────────────────────────────────────────────────────────
-  const inp = 'w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder:text-slate-400';
+  const inp = 'w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all placeholder:text-slate-400';
   const sel = inp + ' cursor-pointer';
   const lbl = 'block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wide';
 
@@ -353,8 +353,8 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
             <React.Fragment key={s.id}>
               <div className="flex items-center gap-2">
                 <div className={`step-dot w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold border-2
-                  ${step > s.id  ? 'bg-blue-600 border-blue-600 text-white'
-                  : step === s.id ? 'bg-white border-blue-600 text-blue-600'
+                  ${step > s.id  ? 'bg-primary-600 border-primary-600 text-white'
+                  : step === s.id ? 'bg-white border-primary-600 text-primary-600'
                   :                 'bg-white border-slate-200 text-slate-400'}`}>
                   {step > s.id ? <Check className="w-4 h-4" /> : s.id}
                 </div>
@@ -365,7 +365,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
               </div>
               {idx < STEPS.length - 1 && (
                 <div className={`step-line flex-1 h-0.5 mx-3 rounded
-                  ${step > s.id ? 'bg-blue-600' : 'bg-slate-200'}`} />
+                  ${step > s.id ? 'bg-primary-600' : 'bg-slate-200'}`} />
               )}
             </React.Fragment>
           ))}
@@ -397,7 +397,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
                   <div>
                     <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" id="teacher-photo" />
                     <label htmlFor="teacher-photo"
-                      className="text-xs font-semibold text-blue-600 border border-blue-200 px-3 py-1.5 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors">
+                      className="text-xs font-semibold text-primary-600 border border-primary-200 px-3 py-1.5 rounded-lg cursor-pointer hover:bg-primary-50 transition-colors">
                       {uploading ? 'Uploading…' : 'Upload Photo'}
                     </label>
                     <p className="text-xs text-slate-400 mt-1">Optional</p>
@@ -506,7 +506,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
                             <div className="flex gap-2">
                               <button type="button"
                                 onClick={() => set('subjects', subjectOptions.map(s => String(s.id)))}
-                                className="text-xs text-blue-600 hover:underline font-medium">
+                                className="text-xs text-primary-600 hover:underline font-medium">
                                 All
                               </button>
                               <span className="text-slate-300">|</span>
@@ -539,7 +539,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
                                         ? [...form.subjects, id]
                                         : form.subjects.filter(s => s !== id));
                                     }}
-                                    className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 h-3.5 w-3.5"
+                                    className="rounded border-slate-300 text-primary-600 focus:ring-primary-500 h-3.5 w-3.5"
                                   />
                                   <span className="text-sm text-slate-700">{subject.name} ({subject.code})</span>
                                 </label>
@@ -557,8 +557,8 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
                     {isPrimary && form.level && (
                       <div>
                         <label className={lbl}>Classroom Assignment <span className="text-rose-500">*</span></label>
-                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3">
-                          <p className="text-xs text-blue-600">
+                        <div className="bg-primary-50 border border-primary-200 rounded-xl p-4 space-y-3">
+                          <p className="text-xs text-primary-600">
                             This teacher will teach all selected subjects to one class.
                           </p>
                           <div className="grid grid-cols-2 gap-3">
@@ -633,7 +633,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
                             onClick={() =>
                               setForm(p => ({ ...p, assignments: [...p.assignments, newRow()] }))
                             }
-                            className="flex items-center gap-1 text-xs font-semibold text-blue-600 border border-blue-200 px-2.5 py-1 rounded-lg hover:bg-blue-50 transition-colors">
+                            className="flex items-center gap-1 text-xs font-semibold text-primary-600 border border-primary-200 px-2.5 py-1 rounded-lg hover:bg-primary-50 transition-colors">
                             <Plus className="w-3.5 h-3.5" /> Add
                           </button>
                         </div>
@@ -645,7 +645,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
                               onClick={() =>
                                 setForm(p => ({ ...p, assignments: [newRow()] }))
                               }
-                              className="text-blue-600 font-semibold underline">
+                              className="text-primary-600 font-semibold underline">
                               Add one
                             </button>
                           </div>
@@ -711,7 +711,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
                                         onChange={e =>
                                           updateRow(a.id, 'is_primary_teacher', e.target.checked)
                                         }
-                                        className="rounded border-slate-300 text-blue-600 h-4 w-4" />
+                                        className="rounded border-slate-300 text-primary-600 h-4 w-4" />
                                       <span className="text-sm text-slate-700">Class teacher</span>
                                     </label>
                                   </div>
@@ -814,7 +814,7 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
 
             {step < 3 ? (
               <button onClick={next}
-                className="flex items-center gap-1.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded-lg transition-colors shadow-sm">
+                className="flex items-center gap-1.5 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 px-5 py-2 rounded-lg transition-colors shadow-sm">
                 Next <ChevronRight className="w-4 h-4" />
               </button>
             ) : (
@@ -841,8 +841,8 @@ const AddTeacherForm: React.FC<AddTeacherFormProps> = ({ onTeacherAdded }) => {
             <p className="text-xs text-slate-500 mb-5">
               Copy and securely share these credentials. The teacher should change their password on first login.
             </p>
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-2 mb-4">
-              <div className="text-xs font-bold text-blue-700 uppercase tracking-wider mb-2">Login Credentials</div>
+            <div className="p-4 bg-primary-50 border border-primary-200 rounded-xl space-y-2 mb-4">
+              <div className="text-xs font-bold text-primary-700 uppercase tracking-wider mb-2">Login Credentials</div>
               <CredRow label="Username" value={modal.username} />
               <CredRow label="Password" value={modal.password} />
             </div>
@@ -888,7 +888,7 @@ const CredRow = ({ label, value }: { label: string; value?: string }) => {
       </span>
       <button
         onClick={() => { navigator.clipboard.writeText(value); toast.success(`${label} copied`); }}
-        className="text-xs text-blue-600 hover:text-blue-800 font-semibold flex-shrink-0">
+        className="text-xs text-primary-600 hover:text-primary-800 font-semibold flex-shrink-0">
         Copy
       </button>
     </div>

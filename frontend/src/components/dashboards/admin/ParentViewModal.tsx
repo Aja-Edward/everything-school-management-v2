@@ -74,8 +74,8 @@ const ParentViewModal: React.FC<Props> = ({ parent, onClose, onEdit }) => {
         {/* ── Hero section ── */}
         <div className="px-6 py-6 flex items-center gap-5 border-b border-gray-100">
           {/* Avatar */}
-          <div className="w-16 h-16 rounded-2xl bg-blue-100 flex items-center justify-center flex-shrink-0">
-            <span className="text-xl font-semibold text-blue-600">
+          <div className="w-16 h-16 rounded-2xl bg-primary-100 flex items-center justify-center flex-shrink-0">
+            <span className="text-xl font-semibold text-primary-600">
               {initials(firstName, lastName)}
             </span>
           </div>
@@ -103,7 +103,7 @@ const ParentViewModal: React.FC<Props> = ({ parent, onClose, onEdit }) => {
               </span>
 
               {(parent as any).relationship_type && (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-primary-50 text-primary-700">
                   <Shield className="w-3 h-3" />
                   {(parent as any).relationship_type}
                 </span>
@@ -119,7 +119,7 @@ const ParentViewModal: React.FC<Props> = ({ parent, onClose, onEdit }) => {
           {/* Edit button */}
           <button
             onClick={onEdit}
-            className="flex-shrink-0 px-4 py-2 text-sm font-medium bg-gray-900 text-white rounded-xl hover:bg-gray-700 transition-colors"
+            className="flex-shrink-0 px-4 py-2 text-sm font-medium bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors"
           >
             Edit
           </button>
@@ -172,7 +172,7 @@ const ParentViewModal: React.FC<Props> = ({ parent, onClose, onEdit }) => {
                 {levels.map((l) => (
                   <span
                     key={l}
-                    className="text-xs px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-medium"
+                    className="text-xs px-2.5 py-1 rounded-full bg-primary-50 text-primary-700 font-medium"
                   >
                     {l}
                   </span>
@@ -202,8 +202,8 @@ const ParentViewModal: React.FC<Props> = ({ parent, onClose, onEdit }) => {
                     className="flex items-start gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100"
                   >
                     {/* Student avatar */}
-                    <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center flex-shrink-0">
-                      <GraduationCap className="w-4 h-4 text-indigo-600" />
+                    <div className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center flex-shrink-0">
+                      <GraduationCap className="w-4 h-4 text-primary-600" />
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -284,7 +284,7 @@ const ParentViewModal: React.FC<Props> = ({ parent, onClose, onEdit }) => {
             </button>
             <button
               onClick={onEdit}
-              className="px-4 py-2 text-sm bg-gray-900 text-white rounded-xl hover:bg-gray-700 transition-colors"
+              className="px-4 py-2 text-sm bg-primary-600 text-white rounded-xl hover:bg-primary-700 transition-colors"
             >
               Edit parent
             </button>

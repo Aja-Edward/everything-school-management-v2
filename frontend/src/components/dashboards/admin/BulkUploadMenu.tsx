@@ -85,7 +85,7 @@ const BulkUploadMenu: React.FC<BulkUploadMenuProps> = ({ onOpenGuide }) => {
         className={`
           flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border
           ${open
-            ? 'bg-gray-900 text-white border-gray-900'
+            ? 'bg-primary-600 text-white border-primary-600'
             : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'}
         `}
       >
@@ -108,7 +108,7 @@ const BulkUploadMenu: React.FC<BulkUploadMenuProps> = ({ onOpenGuide }) => {
             {/* Upload */}
             <MenuItem
               icon={<Upload className="w-4 h-4 text-white" />}
-              iconBg="bg-gray-900"
+              iconBg="bg-primary-600"
               label="Upload Students"
               description="Import CSV or Excel file"
               onClick={() => {
@@ -139,10 +139,10 @@ const BulkUploadMenu: React.FC<BulkUploadMenuProps> = ({ onOpenGuide }) => {
                 xlsxState === 'loading'
                   ? <Spinner />
                   : xlsxState === 'done'
-                    ? <span className="text-blue-600 font-bold">✓</span>
-                    : <FileSpreadsheet className="w-4 h-4 text-blue-600" />
+                    ? <span className="text-primary-600 font-bold">✓</span>
+                    : <FileSpreadsheet className="w-4 h-4 text-primary-600" />
               }
-              iconBg="bg-blue-50"
+              iconBg="bg-primary-50"
               label={
                 xlsxState === 'loading'
                   ? 'Downloading...'
@@ -220,7 +220,7 @@ const Badge = ({ text, color }: { text: string; color: 'blue' | 'emerald' }) => 
 );
 
 const Spinner = () => (
-  <svg className="w-4 h-4 animate-spin text-blue-500" viewBox="0 0 24 24">
+  <svg className="w-4 h-4 animate-spin text-primary-500" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
   </svg>
 );

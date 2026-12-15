@@ -98,18 +98,18 @@ export default function ApplyPromotionsModal({
                   auto-promotion or override flagged students first.
                 </p>
               ) : (
-                <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4 text-sm text-indigo-800">
+                <div className="bg-primary-50 border border-primary-100 rounded-lg p-4 text-sm text-primary-800">
                   <p className="font-medium">
                     {graduating
                       ? `${students} will graduate`
                       : `${students} will move to ${shown.to_class?.name}`}
                   </p>
-                  <ul className="mt-2 space-y-0.5 text-indigo-700">
+                  <ul className="mt-2 space-y-0.5 text-primary-700">
                     {shown.moved.map((m) => (
                       <li key={m.student_id} className="flex justify-between gap-3">
                         <span>{m.student_name}</span>
                         {!graduating && (
-                          <span className="text-xs text-indigo-500">
+                          <span className="text-xs text-primary-500">
                             {m.section ? `Section ${m.section}` : "No section yet"}
                           </span>
                         )}
@@ -163,7 +163,7 @@ export default function ApplyPromotionsModal({
           {applied ? (
             <button
               onClick={onApplied}
-              className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors"
+              className="px-5 py-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg transition-colors"
             >
               Done
             </button>
@@ -179,7 +179,7 @@ export default function ApplyPromotionsModal({
               <button
                 onClick={handleApply}
                 disabled={working || count === 0}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors flex items-center gap-2"
               >
                 {working && plan ? (
                   <>

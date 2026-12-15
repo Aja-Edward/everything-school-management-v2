@@ -44,8 +44,8 @@ const UploadGuide: React.FC<UploadGuideProps> = ({ isOpen, onClose, onDownloadTe
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-blue-50 rounded-lg flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-blue-600" />
+            <div className="w-9 h-9 bg-primary-50 rounded-lg flex items-center justify-center">
+              <BookOpen className="w-5 h-5 text-primary-600" />
             </div>
             <h3 className="text-base font-semibold text-gray-900">Bulk Upload Guide</h3>
           </div>
@@ -107,7 +107,7 @@ const UploadGuide: React.FC<UploadGuideProps> = ({ isOpen, onClose, onDownloadTe
           <div className="pt-2">
             <button
               onClick={handleDownloadAndClose}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors"
             >
               <FileText className="w-4 h-4" />
               Download Template Now

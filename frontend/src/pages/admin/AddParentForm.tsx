@@ -91,7 +91,7 @@ const AddParentForm: React.FC = () => {
         <textarea name="address" value={formData.address} onChange={handleInputChange} rows={2} className="w-full p-3 border border-gray-300 rounded-lg" placeholder="Parent address..." />
       </div>
       <div className="flex justify-end gap-4 pt-6 border-t border-gray-200">
-        <button onClick={handleSave} className="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors" disabled={loading}>{loading ? 'Saving...' : 'Save Parent'}</button>
+        <button onClick={handleSave} className="bg-primary-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-primary-700 transition-colors" disabled={loading}>{loading ? 'Saving...' : 'Save Parent'}</button>
       </div>
       {error && <div className="text-red-500 mt-2">{error}</div>}
       {success && <div className="text-green-600 mt-2">{success}</div>}
@@ -99,24 +99,24 @@ const AddParentForm: React.FC = () => {
       {showPasswordModal && (parentUsername || parentPassword) && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
           <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full text-center">
-            <h3 className="text-lg font-semibold mb-4 text-blue-700">Account Credentials</h3>
+            <h3 className="text-lg font-semibold mb-4 text-primary-700">Account Credentials</h3>
             {parentUsername && (
               <div className="mb-2 p-3 bg-green-50 rounded">
                 <h4 className="font-semibold text-green-800 mb-2">Parent Account</h4>
                 <div className="text-sm text-gray-800">
                   <span className="font-semibold">Username:</span>
                   <span className="ml-2 font-mono text-lg bg-gray-100 px-2 py-1 rounded">{parentUsername}</span>
-                  <button onClick={() => navigator.clipboard.writeText(parentUsername!)} className="ml-2 text-xs text-blue-600 underline">Copy</button>
+                  <button onClick={() => navigator.clipboard.writeText(parentUsername!)} className="ml-2 text-xs text-primary-600 underline">Copy</button>
                 </div>
                 <div className="text-sm text-gray-800 mt-2">
                   <span className="font-semibold">Password:</span>
                   <span className="ml-2 font-mono text-lg bg-gray-100 px-2 py-1 rounded">{parentPassword}</span>
-                  <button onClick={() => navigator.clipboard.writeText(parentPassword!)} className="ml-2 text-xs text-blue-600 underline">Copy</button>
+                  <button onClick={() => navigator.clipboard.writeText(parentPassword!)} className="ml-2 text-xs text-primary-600 underline">Copy</button>
                 </div>
               </div>
             )}
             <p className="text-sm text-gray-600 mb-4">Please copy and send these credentials to the parent. They should be required to reset their password on first login.</p>
-            <button onClick={() => setShowPasswordModal(false)} className="mt-2 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Close</button>
+            <button onClick={() => setShowPasswordModal(false)} className="mt-2 bg-primary-600 text-white px-4 py-2 rounded hover:bg-primary-700">Close</button>
           </div>
         </div>
       )}
