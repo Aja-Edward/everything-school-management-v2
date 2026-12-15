@@ -147,12 +147,12 @@ const Students: React.FC = () => {
     switch (gender.toLowerCase()) {
       case 'male':
       case 'm':
-        return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
+        return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
       case 'female':
       case 'f':
-        return 'bg-pink-100 text-pink-800 dark:bg-pink-900/20 dark:text-pink-400';
+        return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
+        return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
     }
   };
 
@@ -178,15 +178,15 @@ const Students: React.FC = () => {
     
     switch (level.toUpperCase()) {
       case 'SENIOR_SECONDARY':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400';
+        return 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300';
       case 'JUNIOR_SECONDARY':
-        return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
+        return 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300';
       case 'PRIMARY':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400';
+        return 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300';
       case 'NURSERY':
-        return 'bg-pink-100 text-pink-800 dark:bg-purple-900/20 dark:text-pink-400';
+        return 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300';
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
+        return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
     }
   };
 
@@ -303,17 +303,17 @@ const Students: React.FC = () => {
               <div className="text-sm text-slate-500 dark:text-slate-400">Total Students</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary-600 dark:text-primary-400">{selectedClass.max_capacity}</div>
+              <div className="text-2xl font-bold text-slate-900 dark:text-white">{selectedClass.max_capacity}</div>
               <div className="text-sm text-slate-500 dark:text-slate-400">Max Capacity</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600 dark:text-green-400">
+              <div className="text-2xl font-bold text-slate-900 dark:text-white">
                 {Math.round((students.length / selectedClass.max_capacity) * 100)}%
               </div>
               <div className="text-sm text-slate-500 dark:text-slate-400">Enrollment Rate</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+              <div className="text-2xl font-bold text-slate-900 dark:text-white">
                 {selectedClass?.is_class_teacher ? 'Class Teacher' : 'Subject Teacher'}
               </div>
               <div className="text-sm text-slate-500 dark:text-slate-400">Your Role</div>
@@ -429,7 +429,7 @@ const Students: React.FC = () => {
                   </button>
                   <button
                     onClick={() => handleSendMessage(student.id)}
-                    className="flex-1 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200"
+                    className="flex-1 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 dark:bg-slate-800 dark:text-gray-200 dark:border-slate-600 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200"
                   >
                     Message
                   </button>
@@ -514,7 +514,7 @@ const Students: React.FC = () => {
                           </button>
                           <button
                             onClick={() => handleSendMessage(student.id)}
-                            className="text-green-600 hover:text-green-900 dark:hover:text-green-400"
+                            className="text-gray-500 hover:text-primary-600 dark:hover:text-primary-400"
                           >
                             <Mail className="w-4 h-4" />
                           </button>
