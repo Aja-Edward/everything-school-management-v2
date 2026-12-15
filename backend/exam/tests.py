@@ -1535,3 +1535,38 @@ class SectionAdminExamScreensTest(ExamApiTestCase):
         self.login("admin", is_staff=True)
 
         self.assertEqual(self.ids(self.get(EXAMS)), {self.exam.id, self.jss_exam.id})
+
+
+class ExamDocumentStorageTests(SimpleTestCase):
+    """
+    Uploaded question papers and answer keys were saved to the web server's
+    disk (Django ignores DEFAULT_FILE_STORAGE since 5.1), so every deploy
+    wiped them. They are PDFs and Word files, so they go up as raw files.
+    """
+
+    def test_papers_go_to_cloudinary_as_raw_files_outside_development(self):
+        from unittest import mock
+
+        import cloudinary
+        from cloudinary_storage.storage import RawMediaCloudinaryStorage
+        from django.test import override_settings
+
+        from exam.models import exam_document_storage
+
+        with override_settings(DEBUG=False):
+            storage = exam_document_storage()
+        self.assertIsInstance(storage, RawMediaCloudinaryStorage)
+
+        # The link handed out for a stored paper is a raw-file link that
+        # keeps the extension, so it downloads as the PDF it is.
+        with mock.patch.object(cloudinary.config(), "cloud_name", "demo"):
+            url = storage.url("media/exam_questions/paper_abc123.pdf")
+        self.assertIn("/raw/upload/", url)
+        self.assertTrue(url.endswith("exam_questions/paper_abc123.pdf"), url)
+
+    def test_both_file_fields_use_it(self):
+        from exam.models import exam_document_storage
+
+        for name in ("questions_file", "answer_key"):
+            field = Exam._meta.get_field(name)
+            self.assertIs(field._storage_callable, exam_document_storage, name)

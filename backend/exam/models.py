@@ -4,6 +4,8 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from datetime import datetime
+from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 
 from tenants.models import TenantMixin
 from academics.models import AcademicSession, Term
@@ -11,6 +13,27 @@ from subject.models import Subject
 from classroom.models import GradeLevel, Section, Stream
 from teacher.models import Teacher
 from students.models import Student
+
+
+def exam_document_storage():
+    """
+    Uploaded question papers and answer keys go to Cloudinary outside
+    development, as raw files since they are PDFs and Word documents, not
+    pictures. Django ignores DEFAULT_FILE_STORAGE since 5.1, so they were
+    saved to the web server's own disk, which every deploy wipes (see
+    events.models.event_image_storage).
+    """
+    from django.core.files.storage import default_storage
+
+    if settings.DEBUG:
+        return default_storage
+    try:
+        from cloudinary_storage.storage import RawMediaCloudinaryStorage
+
+        return RawMediaCloudinaryStorage()
+    except ImproperlyConfigured:
+        # Missing Cloudinary keys must not stop the whole site from starting.
+        return default_storage
 
 
 DIFFICULTY_CHOICES = [
@@ -466,9 +489,11 @@ class Exam(TenantMixin, models.Model):
 
     # File uploads (optional)
     questions_file = models.FileField(
-        upload_to="exam_questions/", blank=True, null=True
+        upload_to="exam_questions/", blank=True, null=True, storage=exam_document_storage
     )
-    answer_key = models.FileField(upload_to="exam_answers/", blank=True, null=True)
+    answer_key = models.FileField(
+        upload_to="exam_answers/", blank=True, null=True, storage=exam_document_storage
+    )
 
     # Flags
     is_practical = models.BooleanField(default=False)
