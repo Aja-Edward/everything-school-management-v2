@@ -23,6 +23,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "https://everything-school-management-v2.onrender.com/api/$1"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "https://everything-school-management-v2.onrender.com/sitemap.xml"
     },
