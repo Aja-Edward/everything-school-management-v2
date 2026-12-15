@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   School, Plus, Search, Edit3, Trash2, Eye, LayoutGrid, List, UserPlus,
-  Users, UserX, CheckCircle2, X, DoorOpen, RefreshCw, Loader2, AlertCircle,
+  Users, UserX, CheckCircle2, DoorOpen, Loader2,
 } from 'lucide-react';
 import {
   Classroom,
@@ -14,19 +14,9 @@ import {
 } from '@/types/classroomtypes';
 import { useClassroom } from '@/contexts/ClassroomContext';
 import { toast } from 'react-toastify';
-
-// ─── Shared styles ────────────────────────────────────────────────────────────
-
-const card = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm';
-const fieldLabel = 'block text-[10px] font-bold tracking-[0.14em] uppercase text-gray-400 dark:text-gray-500 mb-1.5';
-const inputBase =
-  'px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 ' +
-  'text-sm font-medium text-gray-800 dark:text-gray-100 placeholder:text-gray-400 ' +
-  'focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 ' +
-  'disabled:bg-gray-50 disabled:text-gray-400 dark:disabled:bg-gray-800 transition';
-const input = `w-full ${inputBase}`;
-const iconBtn =
-  'p-2 rounded-lg text-gray-400 hover:text-gray-900 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-gray-100 transition-colors';
+import {
+  ui, Page, PageHeader, StatTile, StatusPill, SegmentedControl, LoadingState, ErrorState, EmptyState, Modal,
+} from '@/components/ui/page';
 
 const LEVEL_OPTIONS: { value: EducationLevelType | 'all'; label: string }[] = [
   { value: 'all', label: 'All levels' },
@@ -40,19 +30,6 @@ const uniqueTeacherCount = (assignments?: ClassroomTeacherAssignment[]) =>
   assignments && assignments.length > 0 ? new Set(assignments.map(a => a.teacher)).size : 0;
 
 // ─── Small pieces ─────────────────────────────────────────────────────────────
-
-const StatusPill: React.FC<{ active: boolean }> = ({ active }) => (
-  <span
-    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${
-      active
-        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
-        : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
-    }`}
-  >
-    <span className={`w-1.5 h-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-gray-400'}`} />
-    {active ? 'Active' : 'Inactive'}
-  </span>
-);
 
 const TeachersPill: React.FC<{ count: number }> = ({ count }) =>
   count > 0 ? (
@@ -85,34 +62,6 @@ const CapacityBar: React.FC<{ enrolled: number; capacity: number }> = ({ enrolle
     </div>
   );
 };
-
-const Modal: React.FC<{
-  title: string;
-  subtitle?: string;
-  onClose: () => void;
-  width?: string;
-  children: React.ReactNode;
-}> = ({ title, subtitle, onClose, width = 'max-w-2xl', children }) => (
-  <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-    <div
-      className={`${card} ${width} w-full max-h-[90vh] flex flex-col shadow-xl`}
-      onClick={e => e.stopPropagation()}
-      role="dialog"
-      aria-modal="true"
-    >
-      <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-gray-100 dark:border-gray-700">
-        <div>
-          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">{title}</h2>
-          {subtitle && <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{subtitle}</p>}
-        </div>
-        <button type="button" onClick={onClose} className={iconBtn} aria-label="Close">
-          <X size={18} />
-        </button>
-      </div>
-      <div className="overflow-y-auto px-6 py-5">{children}</div>
-    </div>
-  </div>
-);
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -382,18 +331,18 @@ const ClassroomManagement: React.FC = () => {
 
   const renderRowActions = (classroom: Classroom) => (
     <div className="flex items-center gap-0.5">
-      <button onClick={() => openView(classroom)} className={iconBtn} title="Open classroom" aria-label="Open classroom">
+      <button onClick={() => openView(classroom)} className={ui.iconBtn} title="Open classroom" aria-label="Open classroom">
         <Eye size={16} />
       </button>
-      <button onClick={() => openAssign(classroom)} className={iconBtn} title="Assign teacher" aria-label="Assign teacher">
+      <button onClick={() => openAssign(classroom)} className={ui.iconBtn} title="Assign teacher" aria-label="Assign teacher">
         <UserPlus size={16} />
       </button>
-      <button onClick={() => openEdit(classroom)} className={iconBtn} title="Edit classroom" aria-label="Edit classroom">
+      <button onClick={() => openEdit(classroom)} className={ui.iconBtn} title="Edit classroom" aria-label="Edit classroom">
         <Edit3 size={16} />
       </button>
       <button
         onClick={() => handleDeleteClassroom(classroom)}
-        className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+        className={ui.iconBtnDanger}
         title="Delete classroom"
         aria-label="Delete classroom"
       >
@@ -404,34 +353,8 @@ const ClassroomManagement: React.FC = () => {
 
   // ─── Loading / error ──────────────────────────────────────────────────────
 
-  if (loading.classrooms) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
-        <div className="text-center text-gray-400">
-          <Loader2 size={28} className="animate-spin mx-auto mb-3" />
-          <p className="text-sm">Loading classrooms…</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6 flex items-center justify-center">
-        <div className={`${card} p-8 text-center max-w-md`}>
-          <AlertCircle size={28} className="text-red-400 mx-auto mb-3" />
-          <p className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-1">Couldn't load classrooms</p>
-          <p className="text-sm text-gray-400 mb-5">{error}</p>
-          <button
-            onClick={loadClassrooms}
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gray-900 dark:bg-white dark:text-gray-900 text-white text-sm font-bold hover:bg-gray-700"
-          >
-            <RefreshCw size={14} /> Try again
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (loading.classrooms) return <LoadingState label="Loading classrooms…" />;
+  if (error) return <ErrorState title="Couldn't load classrooms" message={error} onRetry={loadClassrooms} />;
 
   // ─── Page ─────────────────────────────────────────────────────────────────
 
@@ -459,52 +382,29 @@ const ClassroomManagement: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 sm:p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <>
+      <Page>
         {/* Header */}
-        <div className="flex items-end justify-between flex-wrap gap-4">
-          <div>
-            <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-gray-400 mb-1">Academics</p>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">Classrooms</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              Set up classrooms and assign teachers to the subjects they take in each one.
-            </p>
-          </div>
-          <button
-            onClick={openAdd}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow-sm transition-colors"
-          >
-            <Plus size={18} />
-            Add classroom
-          </button>
-        </div>
+        <PageHeader
+          eyebrow="Academics"
+          title="Classrooms"
+          description="Set up classrooms and assign teachers to the subjects they take in each one."
+          actions={
+            <button onClick={openAdd} className={ui.btnPrimary}>
+              <Plus size={18} /> Add classroom
+            </button>
+          }
+        />
 
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {statTiles.map(tile => (
-            <div key={tile.label} className={`${card} px-4 py-4 flex items-start justify-between gap-3`}>
-              <div>
-                <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-gray-400 mb-1.5">{tile.label}</p>
-                <p className={`text-2xl font-bold leading-none ${tile.warn ? 'text-amber-600' : 'text-gray-900 dark:text-gray-100'}`}>
-                  {tile.value}
-                </p>
-                <p className="text-xs text-gray-400 mt-1.5">{tile.note}</p>
-              </div>
-              <div
-                className={`p-2 rounded-xl ${
-                  tile.warn
-                    ? 'bg-amber-50 text-amber-600 dark:bg-amber-500/10'
-                    : 'bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-primary-400'
-                }`}
-              >
-                <tile.icon size={18} />
-              </div>
-            </div>
+            <StatTile key={tile.label} {...tile} />
           ))}
         </div>
 
         {/* Toolbar */}
-        <div className={`${card} p-3 flex flex-col lg:flex-row lg:items-center gap-3`}>
+        <div className={`${ui.card} p-3 flex flex-col lg:flex-row lg:items-center gap-3`}>
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             <input
@@ -512,14 +412,14 @@ const ClassroomManagement: React.FC = () => {
               placeholder="Search by name, level or section…"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className={`${input} pl-9`}
+              className={`${ui.input} pl-9`}
             />
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <select
               value={levelFilter}
               onChange={e => setLevelFilter(e.target.value as EducationLevelType | 'all')}
-              className={inputBase}
+              className={ui.inputBase}
               aria-label="Filter by level"
             >
               {LEVEL_OPTIONS.map(o => (
@@ -529,33 +429,22 @@ const ClassroomManagement: React.FC = () => {
             <select
               value={statusFilter}
               onChange={e => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
-              className={inputBase}
+              className={ui.inputBase}
               aria-label="Filter by status"
             >
               <option value="all">Any status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
             </select>
-            <div className="flex rounded-xl bg-gray-100 dark:bg-gray-700 p-1" role="group" aria-label="View">
-              {([
-                { mode: 'list', icon: List, label: 'List' },
-                { mode: 'card', icon: LayoutGrid, label: 'Cards' },
-              ] as const).map(v => (
-                <button
-                  key={v.mode}
-                  onClick={() => setViewMode(v.mode)}
-                  aria-pressed={viewMode === v.mode}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
-                    viewMode === v.mode
-                      ? 'bg-white dark:bg-gray-900 text-primary-700 dark:text-primary-300 shadow-sm'
-                      : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
-                  }`}
-                >
-                  <v.icon size={15} />
-                  {v.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              label="View"
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: 'list', label: 'List', icon: List },
+                { value: 'card', label: 'Cards', icon: LayoutGrid },
+              ]}
+            />
           </div>
         </div>
 
@@ -566,49 +455,38 @@ const ClassroomManagement: React.FC = () => {
             classroom{filteredClassrooms.length !== 1 ? 's' : ''}
           </span>
           {filtersActive && (
-            <button onClick={clearFilters} className="font-semibold text-primary-600 hover:text-primary-700">
-              Clear filters
-            </button>
+            <button onClick={clearFilters} className={ui.link}>Clear filters</button>
           )}
         </div>
 
         {/* Empty state */}
         {filteredClassrooms.length === 0 ? (
-          <div className={`${card} py-16 px-6 text-center`}>
-            <div className="w-12 h-12 rounded-2xl bg-gray-50 dark:bg-gray-700 flex items-center justify-center mx-auto mb-4">
-              <School size={22} className="text-gray-400" />
-            </div>
-            {filtersActive ? (
-              <>
-                <p className="font-bold text-gray-800 dark:text-gray-100">No classrooms match</p>
-                <p className="text-sm text-gray-400 mt-1 mb-5">Try a different search or clear the filters.</p>
-                <button
-                  onClick={clearFilters}
-                  className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-600 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-                >
-                  Clear filters
-                </button>
-              </>
-            ) : (
-              <>
-                <p className="font-bold text-gray-800 dark:text-gray-100">No classrooms yet</p>
-                <p className="text-sm text-gray-400 mt-1 mb-5">Add your first classroom, then assign its teachers.</p>
-                <button
-                  onClick={openAdd}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold"
-                >
+          filtersActive ? (
+            <EmptyState
+              icon={School}
+              title="No classrooms match"
+              message="Try a different search or clear the filters."
+              action={<button onClick={clearFilters} className={ui.btnSecondary}>Clear filters</button>}
+            />
+          ) : (
+            <EmptyState
+              icon={School}
+              title="No classrooms yet"
+              message="Add your first classroom, then assign its teachers."
+              action={
+                <button onClick={openAdd} className={ui.btnPrimary}>
                   <Plus size={16} /> Add classroom
                 </button>
-              </>
-            )}
-          </div>
+              }
+            />
+          )
         ) : viewMode === 'card' ? (
           /* Card view */
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredClassrooms.map(classroom => {
               const teacherCount = uniqueTeacherCount(classroom.teacher_assignments);
               return (
-                <div key={classroom.id} className={`${card} flex flex-col hover:shadow-md transition-shadow`}>
+                <div key={classroom.id} className={`${ui.card} flex flex-col hover:shadow-md transition-shadow`}>
                   <button
                     onClick={() => openView(classroom)}
                     className="text-left p-5 pb-4 flex-1 rounded-t-2xl hover:bg-gray-50/60 dark:hover:bg-gray-700/30 transition-colors"
@@ -637,12 +515,12 @@ const ClassroomManagement: React.FC = () => {
                       <UserPlus size={15} /> Assign teacher
                     </button>
                     <div className="flex items-center gap-0.5">
-                      <button onClick={() => openEdit(classroom)} className={iconBtn} title="Edit classroom" aria-label="Edit classroom">
+                      <button onClick={() => openEdit(classroom)} className={ui.iconBtn} title="Edit classroom" aria-label="Edit classroom">
                         <Edit3 size={16} />
                       </button>
                       <button
                         onClick={() => handleDeleteClassroom(classroom)}
-                        className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                        className={ui.iconBtnDanger}
                         title="Delete classroom"
                         aria-label="Delete classroom"
                       >
@@ -656,7 +534,7 @@ const ClassroomManagement: React.FC = () => {
           </div>
         ) : (
           /* List view */
-          <div className={`${card} overflow-hidden`}>
+          <div className={`${ui.card} overflow-hidden`}>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -711,7 +589,7 @@ const ClassroomManagement: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
+      </Page>
 
       {/* Add / edit classroom */}
       {(showAddModal || showEditModal) && (
@@ -725,18 +603,18 @@ const ClassroomManagement: React.FC = () => {
               <p className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-3">Class details</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label className={fieldLabel}>Name *</label>
+                  <label className={ui.label}>Name *</label>
                   <input
                     type="text"
                     value={formData.name}
                     onChange={e => setFormData({ ...formData, name: e.target.value })}
-                    className={input}
+                    className={ui.input}
                     placeholder="e.g. Primary 1A, SS1A"
                     required
                   />
                 </div>
                 <div>
-                  <label className={fieldLabel}>Grade level *</label>
+                  <label className={ui.label}>Grade level *</label>
                   <select
                     value={formData.grade_level || ''}
                     onChange={e => {
@@ -744,7 +622,7 @@ const ClassroomManagement: React.FC = () => {
                       setFormData({ ...formData, grade_level: gradeLevelId, section: 0 });
                       if (gradeLevelId) loadSections(parseInt(gradeLevelId));
                     }}
-                    className={input}
+                    className={ui.input}
                     required
                   >
                     <option value="">Select grade level</option>
@@ -756,11 +634,11 @@ const ClassroomManagement: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className={fieldLabel}>Section *</label>
+                  <label className={ui.label}>Section *</label>
                   <select
                     value={formData.section}
                     onChange={e => setFormData({ ...formData, section: parseInt(e.target.value) || 0 })}
-                    className={input}
+                    className={ui.input}
                     required
                     disabled={!formData.grade_level || sections.length === 0}
                   >
@@ -771,22 +649,22 @@ const ClassroomManagement: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className={fieldLabel}>Room number</label>
+                  <label className={ui.label}>Room number</label>
                   <input
                     type="text"
                     value={formData.room_number}
                     onChange={e => setFormData({ ...formData, room_number: e.target.value })}
-                    className={input}
+                    className={ui.input}
                     placeholder="e.g. 101, Lab 1"
                   />
                 </div>
                 <div>
-                  <label className={fieldLabel}>Max capacity *</label>
+                  <label className={ui.label}>Max capacity *</label>
                   <input
                     type="number"
                     value={formData.max_capacity}
                     onChange={e => setFormData({ ...formData, max_capacity: parseInt(e.target.value) || 30 })}
-                    className={input}
+                    className={ui.input}
                     min="1"
                     max="100"
                     required
@@ -799,7 +677,7 @@ const ClassroomManagement: React.FC = () => {
               <p className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-3">Session</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className={fieldLabel}>Academic year *</label>
+                  <label className={ui.label}>Academic year *</label>
                   <select
                     value={formData.academic_session}
                     onChange={e => {
@@ -807,7 +685,7 @@ const ClassroomManagement: React.FC = () => {
                       setFormData({ ...formData, academic_session: academicYearId, term: 0 });
                       if (academicYearId) loadTerms(academicYearId);
                     }}
-                    className={input}
+                    className={ui.input}
                     required
                   >
                     <option value="">Select academic year</option>
@@ -817,11 +695,11 @@ const ClassroomManagement: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className={fieldLabel}>Term *</label>
+                  <label className={ui.label}>Term *</label>
                   <select
                     value={formData.term}
                     onChange={e => setFormData({ ...formData, term: parseInt(e.target.value) || 0 })}
-                    className={input}
+                    className={ui.input}
                     required
                     disabled={!formData.academic_session || terms.length === 0}
                   >
@@ -841,7 +719,7 @@ const ClassroomManagement: React.FC = () => {
                 onChange={e =>
                   setFormData({ ...formData, class_teacher: e.target.value ? parseInt(e.target.value) : undefined })
                 }
-                className={input}
+                className={ui.input}
               >
                 <option value="">No class teacher yet</option>
                 {teachers.map(teacher => (
@@ -883,7 +761,7 @@ const ClassroomManagement: React.FC = () => {
         >
           <form onSubmit={handleAssignTeacher} className="space-y-5">
             <div>
-              <label className={fieldLabel}>Teacher *</label>
+              <label className={ui.label}>Teacher *</label>
               <select
                 value={assignmentData.teacher_id}
                 onChange={e => {
@@ -891,7 +769,7 @@ const ClassroomManagement: React.FC = () => {
                   setAssignmentData({ ...assignmentData, teacher_id: teacherId, subject_id: '' });
                   getAvailableSubjectsForTeacher(teacherId);
                 }}
-                className={input}
+                className={ui.input}
                 required
               >
                 <option value="">Select teacher</option>
@@ -910,7 +788,7 @@ const ClassroomManagement: React.FC = () => {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className={`${fieldLabel} mb-0`}>Subjects *</label>
+                <label className={`${ui.label} mb-0`}>Subjects *</label>
                 {availableSubjects.length > 0 && (
                   <button type="button" onClick={handleSelectAll} className="text-xs font-semibold text-primary-600 hover:text-primary-700">
                     {selectedSubjects.length === availableSubjects.length ? 'Clear all' : 'Select all'}
@@ -957,7 +835,7 @@ const ClassroomManagement: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-4 items-end">
               <div>
-                <label className={fieldLabel}>Periods per week *</label>
+                <label className={ui.label}>Periods per week *</label>
                 <input
                   type="number"
                   min="1"
@@ -966,7 +844,7 @@ const ClassroomManagement: React.FC = () => {
                   onChange={e =>
                     setAssignmentData({ ...assignmentData, periods_per_week: parseInt(e.target.value) || 1 })
                   }
-                  className={input}
+                  className={ui.input}
                   required
                 />
               </div>
@@ -1001,7 +879,7 @@ const ClassroomManagement: React.FC = () => {
           </form>
         </Modal>
       )}
-    </div>
+    </>
   );
 };
 

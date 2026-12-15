@@ -577,7 +577,7 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
     );
   }
 
-  const inputClass = `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500
+  const inputClass = `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500
     focus:border-transparent outline-none transition-all duration-300
     ${themeClasses.inputBg} ${themeClasses.inputFocus} ${themeClasses.textPrimary}`;
 
@@ -635,7 +635,7 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="w-20 h-20 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 flex items-center justify-center">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center">
                 <span className="text-lg font-bold text-white">
                   {getInitials(formData.first_name, formData.last_name)}
                 </span>
@@ -655,7 +655,7 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
             className={`px-4 py-2 rounded text-sm cursor-pointer transition-colors ${
               uploading
                 ? 'bg-gray-400 text-white cursor-not-allowed'
-                : 'bg-blue-600 text-white hover:bg-blue-700'
+                : 'bg-primary-600 text-white hover:bg-primary-700'
             }`}
           >
             {uploading ? 'Uploading…' : 'Choose New Photo'}
@@ -700,7 +700,7 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
           <label className={`block text-sm font-medium ${themeClasses.textSecondary} mb-2`}>
             Level
             {teacherLevels.length > 0 && (
-              <span className="ml-2 text-xs text-blue-500 font-normal">
+              <span className="ml-2 text-xs text-primary-500 font-normal">
                 (assigned: {teacherLevels.map(l => LEVEL_LABELS[l] ?? l).join(', ')})
               </span>
             )}
@@ -731,7 +731,7 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
                     key={lv.id}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer text-sm transition-colors ${
                       checked
-                        ? 'bg-blue-600 text-white border-blue-600'
+                        ? 'bg-primary-600 text-white border-primary-600'
                         : 'border-gray-300 text-gray-600 hover:bg-gray-50'
                     }`}
                   >
@@ -789,8 +789,8 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
                   onClick={() => { setActiveLevelFilter(lv); setSubjectPage(1); }}
                   className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
                     activeLevelFilter === lv
-                      ? 'bg-blue-600 text-white border-blue-600'
-                      : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'
+                      ? 'bg-primary-600 text-white border-primary-600'
+                      : 'bg-white text-gray-600 border-gray-300 hover:border-primary-400'
                   }`}
                 >
                   {lv === 'ALL' ? 'All Levels' : (LEVEL_LABELS[lv] ?? lv)}
@@ -816,8 +816,8 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
                 onClick={handleSelectAllOnPage}
                 className={`px-3 py-1 text-xs font-medium rounded-lg border transition-colors ${
                   allOnPageSelected
-                    ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
-                    : 'bg-white text-blue-600 border-blue-300 hover:bg-blue-50'
+                    ? 'bg-primary-600 text-white border-primary-600 hover:bg-primary-700'
+                    : 'bg-white text-primary-600 border-primary-300 hover:bg-primary-50'
                 }`}
               >
                 {allOnPageSelected
@@ -829,13 +829,13 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
 
           {selectedSubjects.length > 0 && (
              
-            <div className="mb-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
+            <div className="mb-3 p-3 bg-primary-50 rounded-lg border border-primary-100">
               
-              <p className="text-xs font-medium text-blue-700 mb-2">
+              <p className="text-xs font-medium text-primary-700 mb-2">
                 {selectedSubjects.length} selected
                 
                 {totalPages > 1 && (
-                  <span className="ml-1 font-normal text-blue-500">
+                  <span className="ml-1 font-normal text-primary-500">
                     — kept as you page through
                   </span>
                 )}
@@ -847,13 +847,13 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
                   return (
                     <span
                       key={id}
-                      className="inline-flex items-center gap-1 bg-blue-100 text-blue-800 text-sm px-2 py-1 rounded-full"
+                      className="inline-flex items-center gap-1 bg-primary-100 text-primary-800 text-sm px-2 py-1 rounded-full"
                     >
                       {subject ? subject.name : `Subject #${id}`}
                       <button
                         type="button"
                         onClick={() => handleSubjectToggle(id, false)}
-                        className="text-blue-500 hover:text-blue-800 leading-none"
+                        className="text-primary-500 hover:text-primary-800 leading-none"
                       >
                         ×
                       </button>
@@ -866,7 +866,7 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
 
           {subjectsLoading ? (
             <div className="flex items-center gap-2 p-4 text-gray-500 text-sm">
-              <div className="w-4 h-4 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-gray-300 border-t-primary-500 rounded-full animate-spin" />
               Loading subjects…
             </div>
           ) : subjectOptions.length === 0 ? (
@@ -951,7 +951,7 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
             <button
               type="button"
               onClick={addAssignment}
-              className="px-3 py-1 text-sm rounded-lg font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+              className="px-3 py-1 text-sm rounded-lg font-medium bg-primary-600 text-white hover:bg-primary-700 transition-colors"
             >
               + Add Assignment
             </button>
@@ -981,7 +981,7 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
                           Assignment {index + 1}
                         </h4>
                         {rowLevel && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-700">
                             {LEVEL_LABELS[rowLevel] ?? rowLevel}
                           </span>
                         )}
@@ -1129,7 +1129,7 @@ const EditTeacherForm: React.FC<EditTeacherFormProps> = ({
         </button>
         <button
           type="submit"
-          className="flex-1 px-4 py-2 rounded-lg font-medium bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+          className="flex-1 px-4 py-2 rounded-lg font-medium bg-primary-600 hover:bg-primary-700 text-white transition-colors"
         >
           Save Changes
         </button>
