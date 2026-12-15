@@ -353,6 +353,16 @@ class AttendanceService {
     return api.get('/api/attendance/attendance/stats/', params);
   }
 
+  // ── One class's register, for admins ─────────────────────────────────────
+
+  /**
+   * Each pupil's register counts and each school day's registers (with who
+   * marked them) for a classroom. Defaults to the current term on the server.
+   */
+  async getClassOverview(params: ClassAttendanceParams): Promise<ClassAttendanceOverview> {
+    return api.get('/api/attendance/attendance/class-overview/', params);
+  }
+
   // ── Cached section+date fetch — FIX #8 ───────────────────────────────────
 
   /**
@@ -462,6 +472,74 @@ class AttendanceService {
   }
 }
 
+
+// ── Class attendance overview (admin) ─────────────────────────────────────────
+
+export interface ClassAttendanceParams {
+  classroom: number;
+  term?: number;
+  start?: string;
+  end?: string;
+}
+
+export interface ClassAttendanceCounts {
+  present: number;
+  absent: number;
+  late: number;
+  excused: number;
+  marked: number;
+}
+
+export interface ClassAttendanceRegister extends ClassAttendanceCounts {
+  taken: boolean;
+  marked_by: string[];
+}
+
+export interface ClassAttendancePupil extends ClassAttendanceCounts {
+  id: number;
+  name: string;
+  registration_number: string;
+  enrolled: boolean;
+  rate: number | null;
+}
+
+export interface ClassAttendanceDay {
+  date: string;
+  weekday: string;
+  is_school_day: boolean;
+  sessions: Record<string, ClassAttendanceRegister>;
+}
+
+export interface ClassAttendanceTerm {
+  id: number;
+  name: string;
+  start_date: string | null;
+  end_date: string | null;
+  is_current: boolean;
+}
+
+export interface ClassAttendanceOverview {
+  classroom: { id: number; name: string; section_id: number };
+  term: ClassAttendanceTerm | null;
+  terms: ClassAttendanceTerm[];
+  start: string;
+  end: string;
+  registers_per_day: number;
+  sessions: string[];
+  has_registers: boolean;
+  summary: {
+    pupils: number;
+    school_days: number;
+    registers_expected: number;
+    registers_taken: number;
+    registers_missed: number;
+    days_never_marked: number;
+    attendance_rate: number | null;
+  };
+  pupils: ClassAttendancePupil[];
+  days: ClassAttendanceDay[];
+}
+
 // ============================================================================
 // EXPORTS
 // ============================================================================
@@ -481,3 +559,4 @@ export const getAttendanceStats    = (p?: AttendanceFilters)           => attend
 export const getSectionDateAttendance = (
   sId: number, date: string, session?: AttendanceSession, force?: boolean
 ) => attendanceService.getSectionDateAttendance(sId, date, session, force);
+export const getClassAttendanceOverview = (p: ClassAttendanceParams) => attendanceService.getClassOverview(p);

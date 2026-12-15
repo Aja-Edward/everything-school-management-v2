@@ -43,7 +43,7 @@ from teacher.models import Teacher
 from tenants.mixins import TenantFilterMixin
 from utils.pagination import LargeResultsPagination
 from utils.section_filtering import AutoSectionFilterMixin
-from common.admin_access import section_admin_levels
+from common.admin_access import IsSchoolOrSectionAdmin, section_admin_levels
 
 from .filters import AttendanceFilter
 from .gate import ScanError, record_and_notify, settings_for
@@ -230,6 +230,58 @@ class AttendanceViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.Mode
         if student is None:
             raise NotFound("Student not found.")
         return Response(term_attendance(student))
+
+    # ── One class's register, for admins ─────────────────────────────────────
+
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="class-overview",
+        permission_classes=[IsAuthenticated, IsSchoolOrSectionAdmin],
+    )
+    def class_overview(self, request):
+        """
+        ?classroom=<id>[&term=<id>][&start=YYYY-MM-DD&end=YYYY-MM-DD]
+
+        Each pupil's register counts and each school day's registers, with
+        who marked them, so an admin can see the days a class was never
+        marked. Defaults to the current term (else the classroom's own).
+        School and section admins only; a section admin, their own section.
+        """
+        from academics.models import Term
+        from classroom.models import Classroom
+        from attendance.class_overview import class_attendance
+        from attendance.term_rate import current_term
+
+        tenant = getattr(request, "tenant", None)
+        classroom_id = request.query_params.get("classroom")
+        if not classroom_id or not str(classroom_id).isdigit():
+            return Response({"detail": "Give ?classroom=<id>."}, status=status.HTTP_400_BAD_REQUEST)
+        classroom = (
+            Classroom.objects.filter(id=classroom_id, tenant=tenant)
+            .select_related("section__class_grade__education_level", "term")
+            .first()
+        )
+        if classroom is None:
+            raise NotFound("Classroom not found.")
+        if self._outside_section(section=classroom.section):
+            raise PermissionDenied("You can only view attendance for your own section.")
+
+        term_id = request.query_params.get("term")
+        if term_id:
+            if not str(term_id).isdigit():
+                return Response({"detail": "term must be an id."}, status=status.HTTP_400_BAD_REQUEST)
+            term = Term.objects.filter(id=term_id, tenant=tenant).first()
+            if term is None:
+                raise NotFound("Term not found.")
+        else:
+            term = current_term(tenant.id) or classroom.term
+
+        return Response(class_attendance(
+            classroom, term=term,
+            start=request.query_params.get("start"),
+            end=request.query_params.get("end"),
+        ))
 
     # ── FIX #2 — Bulk upsert ──────────────────────────────────────────────────
 
