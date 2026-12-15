@@ -5,10 +5,12 @@ through their own profile, which the report card falls back to.
 """
 
 from datetime import date
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import SimpleTestCase, override_settings
 from rest_framework.test import APITestCase
 
 from academics.models import EducationLevel
@@ -145,3 +147,35 @@ class StudentPhotoTest(APITestCase):
                     format="multipart", **headers)
                 self.assertEqual(r.status_code, 403, r.content)
                 self.assertIn("Only the school's admins", r.json().get("error", ""))
+
+
+class PhotoStorageTest(SimpleTestCase):
+    """
+    Photos live on Cloudinary, never the web server's disk: Django ignores
+    DEFAULT_FILE_STORAGE since 5.1, and each deploy wipes that disk.
+    """
+
+    def test_profile_photos_go_to_cloudinary_outside_development(self):
+        from cloudinary_storage.storage import MediaCloudinaryStorage
+        from userprofile.models import profile_picture_storage
+
+        with override_settings(DEBUG=False):
+            self.assertIsInstance(profile_picture_storage(), MediaCloudinaryStorage)
+
+    def test_report_prints_the_profile_photo_as_a_full_link(self):
+        from result.report_generation import ReportGenerator
+
+        class StoredPhoto:
+            url = UPLOADED
+
+            def __bool__(self):
+                return True
+
+            def __str__(self):
+                return "profile_pics/2026/12/pupil.jpg"
+
+        user = SimpleNamespace(profile_picture=None,
+                               profile=SimpleNamespace(profile_picture=StoredPhoto()))
+        pupil = SimpleNamespace(profile_picture=None, user=user)
+
+        self.assertEqual(ReportGenerator.get_student_picture(None, pupil), UPLOADED)

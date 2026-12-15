@@ -471,7 +471,9 @@ class ReportGenerator:
             if profile:
                 pic = getattr(profile, "profile_picture", None)
                 if pic:
-                    return str(pic)
+                    # An uploaded file: str() is only its stored name
+                    # ("profile_pics/..."), which no report can load.
+                    return pic.url
         except Exception as e:
             logger.debug(f"get_student_picture: {e}")
         return None

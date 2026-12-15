@@ -196,7 +196,8 @@ class ReportCardOnTheReportTest(ranking.SectionRankingTest):
         # The fixture pupil has no photo, so render the template with one.
         ctx = {"student": {"picture": "https://example.com/p.jpg", "name": "Ade"},
                "school": {"rc": {"hide": {}}}}
-        for tpl in ("primary", "junior_secondary", "senior_secondary", "nursery_standard"):
+        # "nursery" is the Developmental Nursery report.
+        for tpl in ("primary", "junior_secondary", "senior_secondary", "nursery_standard", "nursery"):
             with self.subTest(tpl=tpl):
                 name = f"results/{tpl}_term_report.html"
                 ctx["school"]["rc"]["hide"] = {}

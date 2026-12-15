@@ -91,6 +91,17 @@
             background: white;
         }
 
+        /* Same size as the empty slot it fills, so a pupil without a
+           photo keeps the school name centred exactly as before. */
+        .student-photo {
+            width: 55px;
+            height: 70px;
+            object-fit: cover;
+            border: 2px solid #3498db;
+            border-radius: 4px;
+            display: block;
+        }
+
         .logo-placeholder {
             width: 55px;
             height: 55px;
@@ -547,7 +558,11 @@
                             <div class="school-motto">{{ school.motto }}</div>
                         {% endif %}
                     </div>
-                    <div class="logo-section"></div>
+                    <div class="logo-section">
+                        {% if student.picture and not school.rc.hide.student_photo %}
+                            <img src="{{ student.picture }}" class="student-photo" alt="Student Photo">
+                        {% endif %}
+                    </div>
                 </div>
             </div>
 

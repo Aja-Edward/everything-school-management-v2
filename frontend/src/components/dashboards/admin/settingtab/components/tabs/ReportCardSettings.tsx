@@ -377,8 +377,7 @@ const ReportCardSettings: React.FC = () => {
           <span>
             <span className="block text-sm font-medium text-gray-800">Show the pupil&apos;s photo</span>
             <span className="block text-[11px] text-gray-500">
-              Printed beside the school name when the pupil has a photo. The Developmental Nursery
-              report has no photo.
+              Printed beside the school name when the pupil has a photo, on every report style.
             </span>
           </span>
           <input

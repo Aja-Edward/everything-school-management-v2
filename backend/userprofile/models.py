@@ -6,6 +6,19 @@ from django.utils.translation import gettext_lazy as _
 import re
 
 
+def profile_picture_storage():
+    """
+    Profile photos go to Cloudinary outside development, like event pictures
+    (see events.models.event_image_storage). Django ignores the
+    DEFAULT_FILE_STORAGE setting since 5.1, so they were being written to the
+    web server's own disk, where each deploy wiped them. A pupil's profile
+    photo is also what the report card falls back to.
+    """
+    from events.models import event_image_storage
+
+    return event_image_storage()
+
+
 class UserProfile(models.Model):
     """Extended user profile with additional information and preferences"""
 
@@ -40,6 +53,7 @@ class UserProfile(models.Model):
     # Profile Information
     profile_picture = models.ImageField(
         upload_to="profile_pics/%Y/%m/",
+        storage=profile_picture_storage,
         blank=True,
         null=True,
         help_text="Profile picture (recommended size: 300x300px)",
