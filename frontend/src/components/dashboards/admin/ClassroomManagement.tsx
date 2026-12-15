@@ -1,40 +1,135 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  School, Plus, Search, Edit3, Trash2, Eye, Grid3X3, List, UserPlus
+import {
+  School, Plus, Search, Edit3, Trash2, Eye, LayoutGrid, List, UserPlus,
+  Users, UserX, CheckCircle2, X, DoorOpen, RefreshCw, Loader2, AlertCircle,
 } from 'lucide-react';
-import { useGlobalTheme } from '@/contexts/GlobalThemeContext';
-import { 
+import {
   Classroom,
-   EducationLevelType,
-   Subject, 
-   ClassroomTeacherAssignment,
-   UpdateClassroomData, 
-   CreateClassroomData } from '@/types/classroomtypes';
+  EducationLevelType,
+  Subject,
+  ClassroomTeacherAssignment,
+  UpdateClassroomData,
+  CreateClassroomData,
+} from '@/types/classroomtypes';
 import { useClassroom } from '@/contexts/ClassroomContext';
 import { toast } from 'react-toastify';
 
+// ─── Shared styles ────────────────────────────────────────────────────────────
 
+const card = 'bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm';
+const fieldLabel = 'block text-[10px] font-bold tracking-[0.14em] uppercase text-gray-400 dark:text-gray-500 mb-1.5';
+const inputBase =
+  'px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900 ' +
+  'text-sm font-medium text-gray-800 dark:text-gray-100 placeholder:text-gray-400 ' +
+  'focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 ' +
+  'disabled:bg-gray-50 disabled:text-gray-400 dark:disabled:bg-gray-800 transition';
+const input = `w-full ${inputBase}`;
+const iconBtn =
+  'p-2 rounded-lg text-gray-400 hover:text-gray-900 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-gray-100 transition-colors';
 
+const LEVEL_OPTIONS: { value: EducationLevelType | 'all'; label: string }[] = [
+  { value: 'all', label: 'All levels' },
+  { value: 'NURSERY' as EducationLevelType, label: 'Nursery' },
+  { value: 'PRIMARY' as EducationLevelType, label: 'Primary' },
+  { value: 'JUNIOR_SECONDARY' as EducationLevelType, label: 'Junior Secondary' },
+  { value: 'SENIOR_SECONDARY' as EducationLevelType, label: 'Senior Secondary' },
+];
 
-interface ClassroomManagementProps {}
+const uniqueTeacherCount = (assignments?: ClassroomTeacherAssignment[]) =>
+  assignments && assignments.length > 0 ? new Set(assignments.map(a => a.teacher)).size : 0;
 
-const ClassroomManagement: React.FC<ClassroomManagementProps> = () => {
-  const { theme } = useGlobalTheme();
-  const isDark = theme === 'dark';  
-  // Modal states
+// ─── Small pieces ─────────────────────────────────────────────────────────────
+
+const StatusPill: React.FC<{ active: boolean }> = ({ active }) => (
+  <span
+    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold ${
+      active
+        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
+        : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
+    }`}
+  >
+    <span className={`w-1.5 h-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-gray-400'}`} />
+    {active ? 'Active' : 'Inactive'}
+  </span>
+);
+
+const TeachersPill: React.FC<{ count: number }> = ({ count }) =>
+  count > 0 ? (
+    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 dark:text-gray-200">
+      <Users size={14} className="text-gray-400" />
+      {count} teacher{count !== 1 ? 's' : ''}
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
+      <UserX size={12} />
+      No teachers
+    </span>
+  );
+
+const CapacityBar: React.FC<{ enrolled: number; capacity: number }> = ({ enrolled, capacity }) => {
+  const pct = capacity > 0 ? Math.min(100, Math.round((enrolled / capacity) * 100)) : 0;
+  const color = pct >= 100 ? 'bg-red-500' : pct >= 85 ? 'bg-amber-500' : 'bg-primary-500';
+  return (
+    <div className="min-w-[110px]">
+      <div className="flex items-baseline justify-between text-xs mb-1">
+        <span className="font-semibold text-gray-800 dark:text-gray-100">
+          {enrolled}
+          <span className="font-normal text-gray-400"> / {capacity}</span>
+        </span>
+        <span className="text-gray-400">{pct}%</span>
+      </div>
+      <div className="h-1.5 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
+        <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+};
+
+const Modal: React.FC<{
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  width?: string;
+  children: React.ReactNode;
+}> = ({ title, subtitle, onClose, width = 'max-w-2xl', children }) => (
+  <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
+    <div
+      className={`${card} ${width} w-full max-h-[90vh] flex flex-col shadow-xl`}
+      onClick={e => e.stopPropagation()}
+      role="dialog"
+      aria-modal="true"
+    >
+      <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-gray-100 dark:border-gray-700">
+        <div>
+          <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">{title}</h2>
+          {subtitle && <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{subtitle}</p>}
+        </div>
+        <button type="button" onClick={onClose} className={iconBtn} aria-label="Close">
+          <X size={18} />
+        </button>
+      </div>
+      <div className="overflow-y-auto px-6 py-5">{children}</div>
+    </div>
+  </div>
+);
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+
+const ClassroomManagement: React.FC = () => {
+  const navigate = useNavigate();
+
+  // Modal state
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showAssignTeacherModal, setShowAssignTeacherModal] = useState(false);
   const [selectedClassroom, setSelectedClassroom] = useState<Classroom | null>(null);
+  const [saving, setSaving] = useState(false);
 
-
-  const navigate = useNavigate();
-  
-  // Form states - Fixed type consistency
+  // Classroom form
   const [formData, setFormData] = useState({
     name: '',
-    grade_level: '', // Keep as string for form handling
+    grade_level: '', // string for the <select>
     section: 0,
     academic_session: 0,
     term: 0,
@@ -43,212 +138,62 @@ const ClassroomManagement: React.FC<ClassroomManagementProps> = () => {
     max_capacity: 30,
   });
 
-  // Additional data for forms
-
-  
-  // Assignment form - Complete interface implementation
+  // Teacher assignment form
   const [assignmentData, setAssignmentData] = useState({
     teacher_id: '',
     subject_id: '',
     is_primary_teacher: false,
-    periods_per_week: 1
+    periods_per_week: 1,
   });
-
-  // Available subjects for selected teacher
   const [availableSubjects, setAvailableSubjects] = useState<Subject[]>([]);
-  
-  // Multiple subject selection
   const [selectedSubjects, setSelectedSubjects] = useState<number[]>([]);
-  
- const {
-  filteredClassrooms,
-  sections,   
-  terms,      
-  teachers,
-  subjects,
-  gradeLevels,
-  academicSessions,
-  loading,
-  error,
-  searchTerm,
-  levelFilter,
-  statusFilter,
-  setSearchTerm,
-  setLevelFilter,
-  setStatusFilter,
-  createClassroom,
-  updateClassroom,
-  deleteClassroom,
-  createTeacherAssignment,
-  deleteTeacherAssignment,
-  loadSections,
-  loadClassrooms, 
-  loadTeachers,
-  loadTerms,
-} = useClassroom();
-  
-  
-  // View toggle
+
   const [viewMode, setViewMode] = useState<'list' | 'card'>('list');
 
-  // Load data
-  
-  // Filter classrooms
-  
-const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formData.name.trim()) {
-      toast.error('Classroom name is required');
-      return;
-    }
-    
-    if (!formData.section || !formData.academic_session || !formData.term) {
-      toast.error('Please select all required fields');
-      return;
-    }
-    
-    try {
-      if (showEditModal && selectedClassroom) {  // ← CHANGED
-        const updateData: UpdateClassroomData = {
-          name: formData.name.trim(),
-          section: formData.section,
-          academic_session: formData.academic_session,
-          term: formData.term,
-          class_teacher: formData.class_teacher,
-          room_number: formData.room_number.trim(),
-          max_capacity: formData.max_capacity,
-        };
-        await updateClassroom(selectedClassroom.id, updateData);
-       
-      } else {
-        const createData: CreateClassroomData = {
-          name: formData.name.trim(),
-          section: formData.section,
-          academic_session: formData.academic_session,
-          term: formData.term,
-          class_teacher: formData.class_teacher,
-          room_number: formData.room_number.trim(),
-          max_capacity: formData.max_capacity,
-        };
-        await createClassroom(createData);
-      }
-      
-      resetForm();
-      setShowAddModal(false);
-      setShowEditModal(false);
-  
-    } catch {
-      // createClassroom/updateClassroom already showed the reason.
-    }
-  };
-    // Handle teacher assignment
-  const handleAssignTeacher = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedClassroom) return;
-    
-    // Validation
-    if (!assignmentData.teacher_id) {
-      toast.error('Please select a teacher');
-      return;
-    }
-    
-    if (selectedSubjects.length === 0) {
-      toast.error('Please select at least one subject');
-      return;
-    }
-    
-    try {
-      const assignmentPromises = selectedSubjects.map(subjectId =>
-        createTeacherAssignment({
-          classroom_id: selectedClassroom.id,
-          teacher_id: parseInt(assignmentData.teacher_id),
-          subject_id: subjectId,
-          is_primary_teacher: assignmentData.is_primary_teacher,
-          periods_per_week: assignmentData.periods_per_week
-        })
-      );
-      
-      await Promise.all(assignmentPromises);
-      toast.success(`Teacher assigned to ${selectedSubjects.length} subject(s) successfully`);
-      
-      resetAssignmentForm();
-      setShowAssignTeacherModal(false);
-     
-    } catch (err: any) {
-      toast.error(err.message || 'Assignment failed');
-    }
-  };
+  const {
+    classrooms,
+    filteredClassrooms,
+    sections,
+    terms,
+    teachers,
+    gradeLevels,
+    academicSessions,
+    loading,
+    error,
+    searchTerm,
+    levelFilter,
+    statusFilter,
+    setSearchTerm,
+    setLevelFilter,
+    setStatusFilter,
+    createClassroom,
+    updateClassroom,
+    deleteClassroom,
+    createTeacherAssignment,
+    loadSections,
+    loadClassrooms,
+    loadTeachers,
+    loadTerms,
+  } = useClassroom();
 
-  // Handle remove teacher assignment
-  const handleRemoveAssignment = async (assignmentId: number) => {
-    if (!selectedClassroom) return;
-    
-    if (!window.confirm('Are you sure you want to remove this teacher assignment?')) {
-      return;
-    }
-    
-    try {
-      await deleteTeacherAssignment(assignmentId);
-      toast.success('Teacher assignment removed successfully');
+  // Summary across every classroom, not just the filtered ones
+  const stats = useMemo(() => {
+    const all = classrooms;
+    const enrolled = all.reduce((sum, c) => sum + (c.current_enrollment ?? 0), 0);
+    const capacity = all.reduce((sum, c) => sum + (c.max_capacity ?? 0), 0);
+    return {
+      total: all.length,
+      active: all.filter(c => c.is_active).length,
+      enrolled,
+      capacity,
+      unstaffed: all.filter(c => uniqueTeacherCount(c.teacher_assignments) === 0).length,
+    };
+  }, [classrooms]);
 
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to remove assignment');
-    }
-  };
+  const filtersActive = searchTerm !== '' || levelFilter !== 'all' || statusFilter !== 'all';
 
-  // Handle delete classroom
-  const handleDeleteClassroom = async (classroom: Classroom) => {
-    if (!window.confirm(`Are you sure you want to delete the classroom "${classroom.name}"? This action cannot be undone.`)) {
-      return;
-    }
+  // ─── Actions ──────────────────────────────────────────────────────────────
 
-    try {
-      await deleteClassroom(classroom.id);
-
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to delete classroom');
-    }
-  };
-
-  // Load sections for a specific grade level
-  const loadSectionsForGradeLevel = async (gradeLevelId: number) => {
-  await loadSections(gradeLevelId);
-};
-
-  // Load terms for a specific academic year
-  const loadTermsForAcademicSession = async (academicSessionId: number) => {
-  await loadTerms(academicSessionId);
-};
-
-  // Get available subjects for selected teacher
-  const getAvailableSubjectsForTeacher = async (teacherId: string) => {
-    if (!teacherId) {
-      setAvailableSubjects([]);
-      setSelectedSubjects([]);
-      return;
-    }
-
-    try {
-      const teacher = teachers.find(t => t.id.toString() === teacherId);
-
-      if (teacher?.assigned_subjects && teacher.assigned_subjects.length > 0) {
-        // Use assigned_subjects directly — they already carry id/name/code
-        // from the backend and don't need cross-referencing with the local subjects list.
-        setAvailableSubjects(teacher.assigned_subjects as Subject[]);
-        setSelectedSubjects([]);
-      } else {
-        setAvailableSubjects([]);
-        setSelectedSubjects([]);
-      }
-    } catch (err: any) {
-      console.error('Error getting available subjects:', err);
-      setAvailableSubjects([]);
-      setSelectedSubjects([]);
-    }
-  };
-
-  // Helper functions
   const resetForm = () => {
     setFormData({
       name: '',
@@ -260,58 +205,211 @@ const handleSubmit = async (e: React.FormEvent) => {
       room_number: '',
       max_capacity: 30,
     });
-    
   };
 
   const resetAssignmentForm = () => {
-    setAssignmentData({ 
-      teacher_id: '', 
-      subject_id: '', 
-      is_primary_teacher: false, 
-      periods_per_week: 1 
-    });
+    setAssignmentData({ teacher_id: '', subject_id: '', is_primary_teacher: false, periods_per_week: 1 });
     setAvailableSubjects([]);
     setSelectedSubjects([]);
   };
 
-  const handleSelectAll = () => {
-    if (selectedSubjects.length === availableSubjects.length) {
-      setSelectedSubjects([]);
-    } else {
-      setSelectedSubjects(availableSubjects.map(subject => subject.id));
+  const closeClassroomModal = () => {
+    setShowAddModal(false);
+    setShowEditModal(false);
+    resetForm();
+  };
+
+  const closeAssignModal = () => {
+    setShowAssignTeacherModal(false);
+    resetAssignmentForm();
+  };
+
+  const openAdd = () => {
+    setSelectedClassroom(null);
+    resetForm();
+    setShowAddModal(true);
+  };
+
+  const openView = (classroom: Classroom) =>
+    navigate(`/admin/classroom-management/classrooms/${classroom.id}`, { state: { classroom } });
+
+  const openAssign = (classroom: Classroom) => {
+    setSelectedClassroom(classroom);
+    resetAssignmentForm();
+    loadTeachers();
+    setShowAssignTeacherModal(true);
+  };
+
+  const openEdit = async (classroom: Classroom) => {
+    setSelectedClassroom(classroom);
+    const initialFormData = {
+      name: classroom.name,
+      grade_level: '', // set once we know the section's grade level
+      section: classroom.section,
+      academic_session: classroom.academic_session,
+      term: classroom.term,
+      class_teacher: classroom.class_teacher || undefined,
+      room_number: classroom.room_number ?? '',
+      max_capacity: classroom.max_capacity,
+    };
+    setFormData(initialFormData);
+
+    if (classroom.academic_session) {
+      await loadTerms(classroom.academic_session);
+    }
+    const section = sections.find(s => s.id === classroom.section);
+    if (section?.grade_level) {
+      initialFormData.grade_level = section.grade_level.toString();
+      await loadSections(section.grade_level);
+      setFormData(initialFormData);
+    }
+    setShowEditModal(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formData.name.trim()) {
+      toast.error('Classroom name is required');
+      return;
+    }
+    if (!formData.section || !formData.academic_session || !formData.term) {
+      toast.error('Please select all required fields');
+      return;
+    }
+
+    const payload = {
+      name: formData.name.trim(),
+      section: formData.section,
+      academic_session: formData.academic_session,
+      term: formData.term,
+      class_teacher: formData.class_teacher,
+      room_number: formData.room_number.trim(),
+      max_capacity: formData.max_capacity,
+    };
+
+    setSaving(true);
+    try {
+      if (showEditModal && selectedClassroom) {
+        await updateClassroom(selectedClassroom.id, payload as UpdateClassroomData);
+      } else {
+        await createClassroom(payload as CreateClassroomData);
+      }
+      closeClassroomModal();
+    } catch {
+      // createClassroom/updateClassroom already showed the reason.
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleSubjectToggle = (subjectId: number) => {
-    setSelectedSubjects(prev => 
-      prev.includes(subjectId)
-        ? prev.filter(id => id !== subjectId)
-        : [...prev, subjectId]
+  const handleAssignTeacher = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedClassroom) return;
+
+    if (!assignmentData.teacher_id) {
+      toast.error('Please select a teacher');
+      return;
+    }
+    if (selectedSubjects.length === 0) {
+      toast.error('Please select at least one subject');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await Promise.all(
+        selectedSubjects.map(subjectId =>
+          createTeacherAssignment({
+            classroom_id: selectedClassroom.id,
+            teacher_id: parseInt(assignmentData.teacher_id),
+            subject_id: subjectId,
+            is_primary_teacher: assignmentData.is_primary_teacher,
+            periods_per_week: assignmentData.periods_per_week,
+          })
+        )
+      );
+      toast.success(`Teacher assigned to ${selectedSubjects.length} subject(s) successfully`);
+      closeAssignModal();
+    } catch (err: any) {
+      toast.error(err.message || 'Assignment failed');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteClassroom = async (classroom: Classroom) => {
+    if (!window.confirm(`Are you sure you want to delete the classroom "${classroom.name}"? This action cannot be undone.`)) {
+      return;
+    }
+    try {
+      await deleteClassroom(classroom.id);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to delete classroom');
+    }
+  };
+
+  const getAvailableSubjectsForTeacher = (teacherId: string) => {
+    setSelectedSubjects([]);
+    if (!teacherId) {
+      setAvailableSubjects([]);
+      return;
+    }
+    const teacher = teachers.find(t => t.id.toString() === teacherId);
+    // assigned_subjects already carry id/name/code from the backend.
+    setAvailableSubjects((teacher?.assigned_subjects as Subject[] | undefined) ?? []);
+  };
+
+  const handleSelectAll = () => {
+    setSelectedSubjects(
+      selectedSubjects.length === availableSubjects.length ? [] : availableSubjects.map(s => s.id)
     );
   };
 
-  const getUniqueTeacherCount = (assignments: ClassroomTeacherAssignment[]) => {
-    if (!assignments || assignments.length === 0) return 0;
-    return new Set(assignments.map(assignment => assignment.teacher)).size;
+  const handleSubjectToggle = (subjectId: number) => {
+    setSelectedSubjects(prev =>
+      prev.includes(subjectId) ? prev.filter(id => id !== subjectId) : [...prev, subjectId]
+    );
   };
 
-
-  // Theme classes
-  const themeClasses = {
-    bgPrimary: isDark ? 'bg-gray-900' : 'bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100',
-    bgCard: isDark ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100',
-    bgSecondary: isDark ? 'bg-gray-700' : 'bg-gray-50',
-    textPrimary: isDark ? 'text-gray-100' : 'text-gray-900',
-    textSecondary: isDark ? 'text-gray-300' : 'text-gray-600',
-    borderPrimary: isDark ? 'border-gray-700' : 'border-gray-200',
+  const clearFilters = () => {
+    setSearchTerm('');
+    setLevelFilter('all');
+    setStatusFilter('all');
   };
+
+  // ─── Row actions (shared by both views) ───────────────────────────────────
+
+  const renderRowActions = (classroom: Classroom) => (
+    <div className="flex items-center gap-0.5">
+      <button onClick={() => openView(classroom)} className={iconBtn} title="Open classroom" aria-label="Open classroom">
+        <Eye size={16} />
+      </button>
+      <button onClick={() => openAssign(classroom)} className={iconBtn} title="Assign teacher" aria-label="Assign teacher">
+        <UserPlus size={16} />
+      </button>
+      <button onClick={() => openEdit(classroom)} className={iconBtn} title="Edit classroom" aria-label="Edit classroom">
+        <Edit3 size={16} />
+      </button>
+      <button
+        onClick={() => handleDeleteClassroom(classroom)}
+        className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+        title="Delete classroom"
+        aria-label="Delete classroom"
+      >
+        <Trash2 size={16} />
+      </button>
+    </div>
+  );
+
+  // ─── Loading / error ──────────────────────────────────────────────────────
 
   if (loading.classrooms) {
     return (
-      <div className={`min-h-screen ${themeClasses.bgPrimary} p-6`}>
-        <div className="text-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className={themeClasses.textSecondary}>Loading classrooms...</p>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-center text-gray-400">
+          <Loader2 size={28} className="animate-spin mx-auto mb-3" />
+          <p className="text-sm">Loading classrooms…</p>
         </div>
       </div>
     );
@@ -319,392 +417,291 @@ const handleSubmit = async (e: React.FormEvent) => {
 
   if (error) {
     return (
-      <div className={`min-h-screen ${themeClasses.bgPrimary} p-6`}>
-        <div className="text-center py-12">
-          <div className="text-red-500 mb-4">
-            <School size={48} className="mx-auto mb-2" />
-            <p className="text-lg font-semibold">Failed to load classroom data</p>
-            <p className="text-sm">{error}</p>
-          </div>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6 flex items-center justify-center">
+        <div className={`${card} p-8 text-center max-w-md`}>
+          <AlertCircle size={28} className="text-red-400 mx-auto mb-3" />
+          <p className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-1">Couldn't load classrooms</p>
+          <p className="text-sm text-gray-400 mb-5">{error}</p>
           <button
             onClick={loadClassrooms}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gray-900 dark:bg-white dark:text-gray-900 text-white text-sm font-bold hover:bg-gray-700"
           >
-            Retry
+            <RefreshCw size={14} /> Try again
           </button>
         </div>
       </div>
     );
   }
 
+  // ─── Page ─────────────────────────────────────────────────────────────────
+
+  const statTiles = [
+    { label: 'Classrooms', value: stats.total, note: `${stats.active} active`, icon: School },
+    {
+      label: 'Pupils enrolled',
+      value: stats.enrolled,
+      note: stats.capacity ? `of ${stats.capacity} places` : 'No capacity set',
+      icon: Users,
+    },
+    {
+      label: 'Places left',
+      value: Math.max(0, stats.capacity - stats.enrolled),
+      note: 'across all classrooms',
+      icon: DoorOpen,
+    },
+    {
+      label: 'Without teachers',
+      value: stats.unstaffed,
+      note: stats.unstaffed ? 'need a teacher assigned' : 'every class is staffed',
+      icon: stats.unstaffed ? UserX : CheckCircle2,
+      warn: stats.unstaffed > 0,
+    },
+  ];
+
   return (
-    <div className={`min-h-screen ${themeClasses.bgPrimary} p-6`}>
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div>
-              <h1 className={`text-4xl font-bold ${themeClasses.textPrimary} mb-2`}>
-                Classroom Management
-              </h1>
-              <p className={themeClasses.textSecondary}>
-                Manage classrooms and teacher assignments
-              </p>
-            </div>
-            <div className="flex gap-3">
-              <button
-               onClick={() => {
-                      setSelectedClassroom(null); 
-                      resetForm();                  
-                      setShowAddModal(true);
-                    }}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2 shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200"
-              >
-                <Plus size={20} />
-                Add Classroom
-              </button>
-            </div>
+        <div className="flex items-end justify-between flex-wrap gap-4">
+          <div>
+            <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-gray-400 mb-1">Academics</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">Classrooms</h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+              Set up classrooms and assign teachers to the subjects they take in each one.
+            </p>
           </div>
+          <button
+            onClick={openAdd}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow-sm transition-colors"
+          >
+            <Plus size={18} />
+            Add classroom
+          </button>
         </div>
 
-        {/* Info Box */}
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 shadow-lg mb-6">
-          <div className="flex items-start gap-3">
-            <div className="flex-shrink-0">
-              <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
-                <span className="text-white text-xs font-bold">i</span>
+        {/* Stats */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {statTiles.map(tile => (
+            <div key={tile.label} className={`${card} px-4 py-4 flex items-start justify-between gap-3`}>
+              <div>
+                <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-gray-400 mb-1.5">{tile.label}</p>
+                <p className={`text-2xl font-bold leading-none ${tile.warn ? 'text-amber-600' : 'text-gray-900 dark:text-gray-100'}`}>
+                  {tile.value}
+                </p>
+                <p className="text-xs text-gray-400 mt-1.5">{tile.note}</p>
+              </div>
+              <div
+                className={`p-2 rounded-xl ${
+                  tile.warn
+                    ? 'bg-amber-50 text-amber-600 dark:bg-amber-500/10'
+                    : 'bg-primary-50 text-primary-600 dark:bg-primary-500/10 dark:text-primary-400'
+                }`}
+              >
+                <tile.icon size={18} />
               </div>
             </div>
-            <div className="flex-1">
-              <h3 className="text-sm font-semibold text-blue-900 mb-1">Teacher Assignments</h3>
-              <p className="text-sm text-blue-700">
-                Use the "Assign Teacher" button on each classroom to assign teachers to specific subjects and classrooms.
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
 
-        {/* Search and Filters */}
-        <div className={`${themeClasses.bgCard} rounded-xl p-6 shadow-lg border mb-8`}>
-          <div className="flex flex-col lg:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className={`absolute left-3 top-3 ${themeClasses.textSecondary}`} size={20} />
-              <input
-                type="text"
-                placeholder="Search classrooms..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300 ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
-              />
-            </div>
-            <div className="flex gap-4 flex-wrap">
-              <select
-                value={levelFilter}
-                onChange={(e) => setLevelFilter(e.target.value as EducationLevelType | 'all')}
-                className={`px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300 ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
-              >
-                <option value="all">All Levels</option>
-                <option value="NURSERY">Nursery</option>
-                <option value="PRIMARY">Primary</option>
-                <option value="JUNIOR_SECONDARY">Junior Secondary</option>
-                <option value="SENIOR_SECONDARY">Senior Secondary</option>
-              </select>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
-                className={`px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-300 ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
-              >
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
-            </div>
+        {/* Toolbar */}
+        <div className={`${card} p-3 flex flex-col lg:flex-row lg:items-center gap-3`}>
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+            <input
+              type="text"
+              placeholder="Search by name, level or section…"
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              className={`${input} pl-9`}
+            />
           </div>
-        </div>
-
-        {/* View Toggle */}
-        <div className={`${themeClasses.bgCard} rounded-xl p-4 shadow-lg border mb-6`}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className={`text-sm font-medium ${themeClasses.textSecondary}`}>View Mode:</span>
-              <div className={`flex ${themeClasses.bgSecondary} rounded-lg p-1`}>
+          <div className="flex items-center gap-2 flex-wrap">
+            <select
+              value={levelFilter}
+              onChange={e => setLevelFilter(e.target.value as EducationLevelType | 'all')}
+              className={inputBase}
+              aria-label="Filter by level"
+            >
+              {LEVEL_OPTIONS.map(o => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            <select
+              value={statusFilter}
+              onChange={e => setStatusFilter(e.target.value as 'all' | 'active' | 'inactive')}
+              className={inputBase}
+              aria-label="Filter by status"
+            >
+              <option value="all">Any status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            <div className="flex rounded-xl bg-gray-100 dark:bg-gray-700 p-1" role="group" aria-label="View">
+              {([
+                { mode: 'list', icon: List, label: 'List' },
+                { mode: 'card', icon: LayoutGrid, label: 'Cards' },
+              ] as const).map(v => (
                 <button
-                  onClick={() => setViewMode('card')}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                    viewMode === 'card'
-                      ? 'bg-white text-blue-600 shadow-sm'
-                      : `${themeClasses.textSecondary} hover:text-gray-800`
+                  key={v.mode}
+                  onClick={() => setViewMode(v.mode)}
+                  aria-pressed={viewMode === v.mode}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
+                    viewMode === v.mode
+                      ? 'bg-white dark:bg-gray-900 text-primary-700 dark:text-primary-300 shadow-sm'
+                      : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
                   }`}
                 >
-                  <Grid3X3 size={16} />
-                  Cards
+                  <v.icon size={15} />
+                  {v.label}
                 </button>
-                <button
-                  onClick={() => setViewMode('list')}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
-                    viewMode === 'list'
-                      ? 'bg-white text-blue-600 shadow-sm'
-                      : `${themeClasses.textSecondary} hover:text-gray-800`
-                  }`}
-                >
-                  <List size={16} />
-                  List
-                </button>
-              </div>
-            </div>
-            <div className={`text-sm ${themeClasses.textSecondary}`}>
-              {filteredClassrooms.length} classroom{filteredClassrooms.length !== 1 ? 's' : ''} found
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Classrooms Display */}
-        {viewMode === 'card' ? (
-          // Card View
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredClassrooms.map((classroom) => (
-              <div key={classroom.id} className={`${themeClasses.bgCard} rounded-xl p-6 shadow-lg border transition-all duration-300 hover:shadow-xl`}>
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className={`text-xl font-bold ${themeClasses.textPrimary}`}>
-                    {classroom.name}
-                  </h3>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    classroom.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                  }`}>
-                    {classroom.is_active ? 'Active' : 'Inactive'}
-                  </span>
-                </div>
-                
-                <div className="space-y-2 mb-4">
-                  <p className={themeClasses.textSecondary}>
-                    <strong>Level:</strong> {classroom.grade_level_name}
-                  </p>
-                  <p className={themeClasses.textSecondary}>
-                    <strong>Section:</strong> {classroom.section_name}
-                  </p>
-                  <p className={themeClasses.textSecondary}>
-                    <strong>Room:</strong> {classroom.room_number || 'Not assigned'}
-                  </p>
-                  <p className={themeClasses.textSecondary}>
-                    <strong>Capacity:</strong> {(classroom.current_enrollment ?? 0)}/{classroom.max_capacity}
-                  </p>
-                  <p className={themeClasses.textSecondary}>
-                    <strong>Assigned Teachers:</strong> 
-                    {classroom.teacher_assignments && classroom.teacher_assignments.length > 0 ? (
-                      <span className="text-green-600 font-medium">
-                        {getUniqueTeacherCount(classroom.teacher_assignments)} teacher{getUniqueTeacherCount(classroom.teacher_assignments) !== 1 ? 's' : ''} assigned
+        {/* Result count */}
+        <div className="flex items-center justify-between -mt-2 px-1 text-sm text-gray-500 dark:text-gray-400">
+          <span>
+            Showing <span className="font-semibold text-gray-800 dark:text-gray-200">{filteredClassrooms.length}</span>{' '}
+            classroom{filteredClassrooms.length !== 1 ? 's' : ''}
+          </span>
+          {filtersActive && (
+            <button onClick={clearFilters} className="font-semibold text-primary-600 hover:text-primary-700">
+              Clear filters
+            </button>
+          )}
+        </div>
+
+        {/* Empty state */}
+        {filteredClassrooms.length === 0 ? (
+          <div className={`${card} py-16 px-6 text-center`}>
+            <div className="w-12 h-12 rounded-2xl bg-gray-50 dark:bg-gray-700 flex items-center justify-center mx-auto mb-4">
+              <School size={22} className="text-gray-400" />
+            </div>
+            {filtersActive ? (
+              <>
+                <p className="font-bold text-gray-800 dark:text-gray-100">No classrooms match</p>
+                <p className="text-sm text-gray-400 mt-1 mb-5">Try a different search or clear the filters.</p>
+                <button
+                  onClick={clearFilters}
+                  className="px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-600 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+                >
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="font-bold text-gray-800 dark:text-gray-100">No classrooms yet</p>
+                <p className="text-sm text-gray-400 mt-1 mb-5">Add your first classroom, then assign its teachers.</p>
+                <button
+                  onClick={openAdd}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold"
+                >
+                  <Plus size={16} /> Add classroom
+                </button>
+              </>
+            )}
+          </div>
+        ) : viewMode === 'card' ? (
+          /* Card view */
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredClassrooms.map(classroom => {
+              const teacherCount = uniqueTeacherCount(classroom.teacher_assignments);
+              return (
+                <div key={classroom.id} className={`${card} flex flex-col hover:shadow-md transition-shadow`}>
+                  <button
+                    onClick={() => openView(classroom)}
+                    className="text-left p-5 pb-4 flex-1 rounded-t-2xl hover:bg-gray-50/60 dark:hover:bg-gray-700/30 transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-1">
+                      <h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 leading-tight">{classroom.name}</h3>
+                      <StatusPill active={classroom.is_active} />
+                    </div>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                      {[classroom.grade_level_name, classroom.section_name, classroom.stream_name].filter(Boolean).join(' · ')}
+                    </p>
+                    <CapacityBar enrolled={classroom.current_enrollment ?? 0} capacity={classroom.max_capacity} />
+                    <div className="flex items-center justify-between mt-4">
+                      <TeachersPill count={teacherCount} />
+                      <span className="inline-flex items-center gap-1.5 text-xs text-gray-400">
+                        <DoorOpen size={13} />
+                        {classroom.room_number || 'No room'}
                       </span>
-                    ) : (
-                      <span className="text-red-600 font-medium">Not assigned</span>
-                    )}
-                  </p>
+                    </div>
+                  </button>
+                  <div className="flex items-center justify-between px-3 py-2 border-t border-gray-100 dark:border-gray-700">
+                    <button
+                      onClick={() => openAssign(classroom)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-500/10"
+                    >
+                      <UserPlus size={15} /> Assign teacher
+                    </button>
+                    <div className="flex items-center gap-0.5">
+                      <button onClick={() => openEdit(classroom)} className={iconBtn} title="Edit classroom" aria-label="Edit classroom">
+                        <Edit3 size={16} />
+                      </button>
+                      <button
+                        onClick={() => handleDeleteClassroom(classroom)}
+                        className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                        title="Delete classroom"
+                        aria-label="Delete classroom"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
                 </div>
-
-                <div className="flex items-center justify-center gap-3">
-                  <button
-                    onClick={() => navigate(`/admin/classroom-management/classrooms/${classroom.id}`, { state: { classroom } })}
-                    className="p-3 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg transition-all duration-200 hover:scale-110 group relative"
-                    title="View Details"
-                  >
-                    <Eye size={18} />
-                    <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                      View
-                    </span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setSelectedClassroom(classroom);
-                      resetAssignmentForm();
-                      loadTeachers();
-                      setShowAssignTeacherModal(true);
-                    }}
-                    className="p-3 bg-green-50 hover:bg-green-100 text-green-700 rounded-lg transition-all duration-200 hover:scale-110 group relative"
-                    title="Assign Teacher"
-                  >
-                    <UserPlus size={18} />
-                    <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                      Assign
-                    </span>
-                  </button>
-                  <button
-                    onClick={async () => {
-                      setSelectedClassroom(classroom);
-                      
-                      // Set initial form data with correct types
-                      const initialFormData = {
-                        name: classroom.name,
-                        grade_level: '', // Will be set after loading sections
-                        section: classroom.section,
-                        academic_session: classroom.academic_session,
-                        term: classroom.term,
-                        class_teacher: classroom.class_teacher || undefined,
-                        room_number: classroom.room_number ?? '',
-                        max_capacity: classroom.max_capacity,
-                     
-                      };
-                      
-                      setFormData(initialFormData);
-                      
-                      // Load terms for the academic year
-                      if (classroom.academic_session) {
-                        await loadTermsForAcademicSession(classroom.academic_session);
-                      }
-                      
-                      // Find the grade level for this section and load sections
-                      const section = sections.find(s => s.id === classroom.section);
-                      if (section?.grade_level) {
-                        initialFormData.grade_level = section.grade_level.toString();
-                        await loadSectionsForGradeLevel(section.grade_level);
-                        setFormData(initialFormData);
-                      }
-                      
-                      setShowEditModal(true);
-                    }}
-                    className="p-3 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 rounded-lg transition-all duration-200 hover:scale-110 group relative"
-                    title="Edit Classroom"
-                  >
-                    <Edit3 size={18} />
-                    <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                      Edit
-                    </span>
-                  </button>
-                  <button
-                    onClick={() => handleDeleteClassroom(classroom)}
-                    className="p-3 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg transition-all duration-200 hover:scale-110 group relative"
-                    title="Delete Classroom"
-                  >
-                    <Trash2 size={18} />
-                    <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
-                      Delete
-                    </span>
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
-          // List View
-          <div className={`${themeClasses.bgCard} rounded-xl shadow-lg border overflow-hidden`}>
+          /* List view */
+          <div className={`${card} overflow-hidden`}>
             <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className={`${themeClasses.bgSecondary} border-b ${themeClasses.borderPrimary}`}>
-                  <tr>
-                    <th className={`px-6 py-4 text-left text-sm font-semibold ${themeClasses.textPrimary}`}>Classroom</th>
-                    <th className={`px-6 py-4 text-left text-sm font-semibold ${themeClasses.textPrimary}`}>Level</th>
-                    <th className={`px-6 py-4 text-left text-sm font-semibold ${themeClasses.textPrimary}`}>Section</th>
-                    <th className={`px-6 py-4 text-left text-sm font-semibold ${themeClasses.textPrimary}`}>Stream</th>
-                    <th className={`px-6 py-4 text-left text-sm font-semibold ${themeClasses.textPrimary}`}>Room</th>
-                    <th className={`px-6 py-4 text-left text-sm font-semibold ${themeClasses.textPrimary}`}>Capacity</th>
-                    <th className={`px-6 py-4 text-left text-sm font-semibold ${themeClasses.textPrimary}`}>Teachers</th>
-                    <th className={`px-6 py-4 text-left text-sm font-semibold ${themeClasses.textPrimary}`}>Status</th>
-                    <th className={`px-6 py-4 text-left text-sm font-semibold ${themeClasses.textPrimary}`}>Actions</th>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-gray-100 dark:border-gray-700 text-left">
+                    {['Classroom', 'Level', 'Enrolment', 'Teachers', 'Status', ''].map(h => (
+                      <th
+                        key={h}
+                        className="px-5 py-3 text-[10px] font-bold tracking-[0.14em] uppercase text-gray-400 whitespace-nowrap"
+                      >
+                        {h}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
-                <tbody className={`divide-y ${themeClasses.borderPrimary}`}>
-                  {filteredClassrooms.map((classroom) => (
-                    <tr key={classroom.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className={`font-medium ${themeClasses.textPrimary}`}>
-                          {classroom.name}
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                  {filteredClassrooms.map(classroom => (
+                    <tr key={classroom.id} className="hover:bg-gray-50/70 dark:hover:bg-gray-700/30 transition-colors">
+                      <td className="px-5 py-3.5">
+                        <button onClick={() => openView(classroom)} className="text-left group">
+                          <div className="font-semibold text-gray-900 dark:text-gray-100 group-hover:text-primary-600">
+                            {classroom.name}
+                          </div>
+                          <div className="text-xs text-gray-400 mt-0.5">
+                            {classroom.room_number ? `Room ${classroom.room_number}` : 'No room assigned'}
+                          </div>
+                        </button>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="text-gray-700 dark:text-gray-200">{classroom.grade_level_name}</div>
+                        <div className="text-xs text-gray-400 mt-0.5">
+                          {[classroom.section_name, classroom.stream_name].filter(Boolean).join(' · ') || '—'}
                         </div>
                       </td>
-                      <td className={`px-6 py-4 text-sm ${themeClasses.textSecondary}`}>
-                        {classroom.grade_level_name}
+                      <td className="px-5 py-3.5">
+                        <CapacityBar enrolled={classroom.current_enrollment ?? 0} capacity={classroom.max_capacity} />
                       </td>
-                      <td className={`px-6 py-4 text-sm ${themeClasses.textSecondary}`}>
-                        {classroom.section_name}
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <TeachersPill count={uniqueTeacherCount(classroom.teacher_assignments)} />
                       </td>
-                      <td className={`px-6 py-4 text-sm ${themeClasses.textSecondary}`}>
-                        {classroom.stream_name || '—'}
+                      <td className="px-5 py-3.5">
+                        <StatusPill active={classroom.is_active} />
                       </td>
-                      <td className={`px-6 py-4 text-sm ${themeClasses.textSecondary}`}>
-                        {classroom.room_number || 'Not assigned'}
-                      </td>
-                      <td className={`px-6 py-4 text-sm ${themeClasses.textSecondary}`}>
-                        {(classroom.current_enrollment ?? 0)}/{classroom.max_capacity}
-                      </td>
-                      <td className={`px-6 py-4 text-sm ${themeClasses.textSecondary}`}>
-                        {classroom.teacher_assignments && classroom.teacher_assignments.length > 0 ? (
-                          <span className="text-green-600 font-medium">
-                            {getUniqueTeacherCount(classroom.teacher_assignments)} assigned
-                          </span>
-                        ) : (
-                          <span className="text-red-600 font-medium">None</span>
-                        )}
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          classroom.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                        }`}>
-                          {classroom.is_active ? 'Active' : 'Inactive'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <button
-                           onClick={() => navigate(`/admin/classroom-management/classrooms/${classroom.id}`, { state: { classroom } })}
-                            className="p-2 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg transition-colors"
-                            title="View Details"
-                          >
-                            <Eye size={14} />
-                          </button>
-                          <button
-                            onClick={() => {
-                              setSelectedClassroom(classroom);
-                              resetAssignmentForm();
-                              loadTeachers();
-                              setShowAssignTeacherModal(true);
-                            }}
-                            className="p-2 bg-green-50 hover:bg-green-100 text-green-700 rounded-lg transition-colors"
-                            title="Assign Teacher"
-                          >
-                            <UserPlus size={14} />
-                          </button>
-                          <button
-                            onClick={async () => {
-                              setSelectedClassroom(classroom);
-                              
-                              // Set initial form data
-                              const initialFormData = {
-                                name: classroom.name,
-                                grade_level: '', // Will be set after loading sections
-                                section: classroom.section,
-                                academic_session: classroom.academic_session,
-                                term: classroom.term,
-                                class_teacher: classroom.class_teacher || undefined,
-                                room_number: classroom.room_number ?? '',
-                                max_capacity: classroom.max_capacity,
-                              };
-                              
-                              setFormData(initialFormData);
-                              
-                              // Load terms for the academic year
-                              if (classroom.academic_session) {
-                                await loadTermsForAcademicSession(classroom.academic_session);
-                              }
-                              
-                              // Find the grade level for this section and load sections
-                              const section = sections.find(s => s.id === classroom.section);
-                              if (section?.grade_level) {
-                                initialFormData.grade_level = section.grade_level.toString();
-                                await loadSectionsForGradeLevel(section.grade_level);
-                                setFormData(initialFormData);
-                              }
-                              
-                              setShowEditModal(true);
-                            }}
-                            className="p-2 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 rounded-lg transition-colors"
-                            title="Edit Classroom"
-                          >
-                            <Edit3 size={14} />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteClassroom(classroom)}
-                            className="p-2 bg-red-50 hover:bg-red-100 text-red-700 rounded-lg transition-colors"
-                            title="Delete Classroom"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                      <td className="px-3 py-3.5">
+                        <div className="flex justify-end">
+                          {renderRowActions(classroom)}
                         </div>
                       </td>
                     </tr>
@@ -714,125 +711,43 @@ const handleSubmit = async (e: React.FormEvent) => {
             </div>
           </div>
         )}
-
-        {filteredClassrooms.length === 0 && !loading.classrooms && (
-          <div className="text-center py-12">
-            <School size={48} className={`mx-auto ${themeClasses.textSecondary} mb-4`} />
-            <p className={themeClasses.textSecondary}>No classrooms found</p>
-          </div>
-        )}
       </div>
 
-      {/* Add/Edit Modal */}
+      {/* Add / edit classroom */}
       {(showAddModal || showEditModal) && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className={`${themeClasses.bgCard} rounded-xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto`}>
-            <h2 className={`text-2xl font-bold mb-4 ${themeClasses.textPrimary}`}>
-              {showAddModal ? 'Add Classroom' : 'Edit Classroom'}
-            </h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                    Name *
-                  </label>
+        <Modal
+          title={showAddModal ? 'Add classroom' : `Edit ${selectedClassroom?.name ?? 'classroom'}`}
+          subtitle="Fields marked * are required."
+          onClose={closeClassroomModal}
+        >
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <section>
+              <p className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-3">Class details</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="sm:col-span-2">
+                  <label className={fieldLabel}>Name *</label>
                   <input
                     type="text"
                     value={formData.name}
-                    onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
-                    placeholder="e.g., Primary 1A, SS1A"
+                    onChange={e => setFormData({ ...formData, name: e.target.value })}
+                    className={input}
+                    placeholder="e.g. Primary 1A, SS1A"
                     required
                   />
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                    Room Number
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.room_number}
-                    onChange={(e) => setFormData({...formData, room_number: e.target.value})}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
-                    placeholder="e.g., 101, Lab 1"
-                  />
-                </div>
-                <div>
-                  <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                    Max Capacity *
-                  </label>
-                  <input
-                    type="number"
-                    value={formData.max_capacity}
-                    onChange={(e) => setFormData({...formData, max_capacity: parseInt(e.target.value) || 30})}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
-                    min="1"
-                    max="100"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                    Academic Year *
-                  </label>
-                  <select
-                    value={formData.academic_session}
-                    onChange={(e) => {
-                      const academicYearId = parseInt(e.target.value) || 0;
-                      setFormData({...formData, academic_session: academicYearId, term: 0});
-                      // Load terms for selected academic year
-                      if (academicYearId) {
-                        loadTermsForAcademicSession(academicYearId);
-                      } 
-                    }}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
-                    required
-                  >
-                    <option value="">Select Academic Year</option>
-                    {academicSessions.map(year => (
-                      <option key={year.id} value={year.id}>
-                        {year.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                    Term *
-                  </label>
-                  <select
-                    value={formData.term}
-                    onChange={(e) => setFormData({...formData, term: parseInt(e.target.value) || 0})}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
-                    required
-                    disabled={!formData.academic_session || terms.length === 0}
-                  >
-                    <option value="">Select Term</option>
-                    {terms.map(term => (
-                      <option key={term.id} value={term.id} className='text-red-700'>
-                        {term.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                    Grade Level *
-                  </label>
+                  <label className={fieldLabel}>Grade level *</label>
                   <select
                     value={formData.grade_level || ''}
-                    onChange={(e) => {
+                    onChange={e => {
                       const gradeLevelId = e.target.value;
-                      setFormData({...formData, grade_level: gradeLevelId, section: 0});
-                      // Load sections for selected grade level
-                      if (gradeLevelId) {
-                        loadSectionsForGradeLevel(parseInt(gradeLevelId));
-                      } 
+                      setFormData({ ...formData, grade_level: gradeLevelId, section: 0 });
+                      if (gradeLevelId) loadSections(parseInt(gradeLevelId));
                     }}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
+                    className={input}
                     required
                   >
-                    <option value="">Select Grade Level</option>
+                    <option value="">Select grade level</option>
                     {gradeLevels.map(level => (
                       <option key={level.id} value={level.id}>
                         {level.name} ({level.education_level})
@@ -841,218 +756,250 @@ const handleSubmit = async (e: React.FormEvent) => {
                   </select>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                    Section *
-                  </label>
+                  <label className={fieldLabel}>Section *</label>
                   <select
                     value={formData.section}
-                    onChange={(e) => setFormData({...formData, section: parseInt(e.target.value) || 0})}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
+                    onChange={e => setFormData({ ...formData, section: parseInt(e.target.value) || 0 })}
+                    className={input}
                     required
                     disabled={!formData.grade_level || sections.length === 0}
                   >
-                    <option value="">Select Section</option>
+                    <option value="">{formData.grade_level ? 'Select section' : 'Pick a grade level first'}</option>
                     {sections.map(section => (
-                      <option key={section.id} value={section.id}>
-                        {section.name}
-                      </option>
+                      <option key={section.id} value={section.id}>{section.name}</option>
                     ))}
                   </select>
                 </div>
                 <div>
+                  <label className={fieldLabel}>Room number</label>
+                  <input
+                    type="text"
+                    value={formData.room_number}
+                    onChange={e => setFormData({ ...formData, room_number: e.target.value })}
+                    className={input}
+                    placeholder="e.g. 101, Lab 1"
+                  />
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                    Class Teacher
-                  </label>
-                  <select
-                    value={formData.class_teacher || ''}
-                    onChange={(e) => setFormData({...formData, class_teacher: e.target.value ? parseInt(e.target.value) : undefined})}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
-                  >
-                    <option value="">Select Class Teacher (Optional)</option>
-                    {teachers.map(teacher => (
-                      <option key={teacher.id} value={teacher.id}>
-                        {teacher.full_name || `${teacher.first_name} ${teacher.last_name}`} - {teacher.employee_id}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              
-              <div className="flex gap-4 pt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowAddModal(false);
-                    setShowEditModal(false);
-                    resetForm();
-                  }}
-                  className={`flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50 transition-colors ${themeClasses.borderPrimary} ${themeClasses.textPrimary}`}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  {showAddModal ? 'Create Classroom' : 'Update Classroom'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Assign Teacher Modal */}
-      {showAssignTeacherModal && selectedClassroom && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className={`${themeClasses.bgCard} rounded-xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto`}>
-            <h2 className={`text-2xl font-bold mb-4 ${themeClasses.textPrimary}`}>
-              Assign Teacher to {selectedClassroom.name}
-            </h2>
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-              <p className="text-sm text-blue-700">
-                <strong>Note:</strong> Only subjects assigned to the teacher in the teacher page will be available for selection.
-                <span className="block mt-1">
-                  <strong>Multiple Selection:</strong> You can select multiple subjects to assign to the teacher at once. Use "Select All" to assign all available subjects.
-                </span>
-              </p>
-            </div>
-            <form onSubmit={handleAssignTeacher} className="space-y-4">
-              <div>
-                <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                  Teacher *
-                </label>
-                <select
-                  value={assignmentData.teacher_id}
-                  onChange={(e) => {
-                    const teacherId = e.target.value;
-                    setAssignmentData({...assignmentData, teacher_id: teacherId, subject_id: ''});
-                    getAvailableSubjectsForTeacher(teacherId);
-                  }}
-                  className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
-                  required
-                >
-                  <option value="">Select Teacher</option>
-                  {teachers.map(teacher => (
-                    <option key={teacher.id} value={teacher.id}>
-                      {teacher.full_name || `${teacher.first_name} ${teacher.last_name}`} ({teacher.employee_id})
-                      {teacher.assigned_subjects && teacher.assigned_subjects.length > 0 && 
-                        ` - ${teacher.assigned_subjects.length} subjects`
-                      }
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                  Subjects *
-                  <span className="text-xs text-gray-500 ml-2">
-                    ({selectedSubjects.length} selected)
-                  </span>
-                </label>
-                
-                <div className="space-y-2">
-                  {availableSubjects.length > 0 && (
-                    <div className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg">
-                      <input
-                        type="checkbox"
-                        id="select-all"
-                        checked={selectedSubjects.length === availableSubjects.length && availableSubjects.length > 0}
-                        onChange={handleSelectAll}
-                        className="rounded border-gray-300"
-                      />
-                      <label htmlFor="select-all" className="text-sm font-medium cursor-pointer">
-                        Select All ({availableSubjects.length} subjects)
-                      </label>
-                    </div>
-                  )}
-                  
-                  <div className="max-h-40 overflow-y-auto border rounded-lg p-2 space-y-2">
-                    {availableSubjects.map(subject => (
-                      <div key={subject.id} className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          id={`subject-${subject.id}`}
-                          checked={selectedSubjects.includes(subject.id)}
-                          onChange={() => handleSubjectToggle(subject.id)}
-                          className="rounded border-gray-300"
-                        />
-                        <label htmlFor={`subject-${subject.id}`} className="text-sm cursor-pointer flex-1">
-                          {subject.name} ({subject.code})
-                        </label>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  {assignmentData.teacher_id && availableSubjects.length === 0 && (
-                    <p className="text-sm text-red-600 mt-1">
-                      This teacher has no subjects assigned. Please assign subjects in the teacher page first.
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Assignment configuration */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className={`block text-sm font-medium mb-1 ${themeClasses.textPrimary}`}>
-                    Periods per Week *
-                  </label>
+                  <label className={fieldLabel}>Max capacity *</label>
                   <input
                     type="number"
+                    value={formData.max_capacity}
+                    onChange={e => setFormData({ ...formData, max_capacity: parseInt(e.target.value) || 30 })}
+                    className={input}
                     min="1"
-                    max="10"
-                    value={assignmentData.periods_per_week}
-                    onChange={(e) => setAssignmentData({
-                      ...assignmentData, 
-                      periods_per_week: parseInt(e.target.value) || 1
-                    })}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none ${themeClasses.borderPrimary} ${themeClasses.textPrimary} bg-white`}
+                    max="100"
                     required
                   />
                 </div>
-                <div className="flex items-center">
-                  <input
-                    type="checkbox"
-                    id="is-primary-teacher"
-                    checked={assignmentData.is_primary_teacher}
-                    onChange={(e) => setAssignmentData({
-                      ...assignmentData, 
-                      is_primary_teacher: e.target.checked
-                    })}
-                    className="rounded border-gray-300 mr-2"
-                  />
-                  <label htmlFor="is-primary-teacher" className={`text-sm font-medium cursor-pointer ${themeClasses.textPrimary}`}>
-                    Primary Teacher
-                  </label>
+              </div>
+            </section>
+
+            <section>
+              <p className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-3">Session</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className={fieldLabel}>Academic year *</label>
+                  <select
+                    value={formData.academic_session}
+                    onChange={e => {
+                      const academicYearId = parseInt(e.target.value) || 0;
+                      setFormData({ ...formData, academic_session: academicYearId, term: 0 });
+                      if (academicYearId) loadTerms(academicYearId);
+                    }}
+                    className={input}
+                    required
+                  >
+                    <option value="">Select academic year</option>
+                    {academicSessions.map(year => (
+                      <option key={year.id} value={year.id}>{year.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className={fieldLabel}>Term *</label>
+                  <select
+                    value={formData.term}
+                    onChange={e => setFormData({ ...formData, term: parseInt(e.target.value) || 0 })}
+                    className={input}
+                    required
+                    disabled={!formData.academic_session || terms.length === 0}
+                  >
+                    <option value="">{formData.academic_session ? 'Select term' : 'Pick a year first'}</option>
+                    {terms.map(term => (
+                      <option key={term.id} value={term.id}>{term.name}</option>
+                    ))}
+                  </select>
                 </div>
               </div>
-              
-              <div className="flex gap-4 pt-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowAssignTeacherModal(false);
-                    resetAssignmentForm();
-                  }}
-                  className={`flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50 transition-colors ${themeClasses.borderPrimary} ${themeClasses.textPrimary}`}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-                  disabled={!assignmentData.teacher_id || selectedSubjects.length === 0}
-                >
-                  Assign Teacher
-                </button>
+            </section>
+
+            <section>
+              <p className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-3">Class teacher</p>
+              <select
+                value={formData.class_teacher || ''}
+                onChange={e =>
+                  setFormData({ ...formData, class_teacher: e.target.value ? parseInt(e.target.value) : undefined })
+                }
+                className={input}
+              >
+                <option value="">No class teacher yet</option>
+                {teachers.map(teacher => (
+                  <option key={teacher.id} value={teacher.id}>
+                    {teacher.full_name || `${teacher.first_name} ${teacher.last_name}`} — {teacher.employee_id}
+                  </option>
+                ))}
+              </select>
+            </section>
+
+            <div className="flex justify-end gap-3 border-t border-gray-100 dark:border-gray-700 -mx-6 px-6 pt-4">
+              <button
+                type="button"
+                onClick={closeClassroomModal}
+                className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-60 text-white text-sm font-bold"
+              >
+                {saving && <Loader2 size={15} className="animate-spin" />}
+                {showAddModal ? 'Create classroom' : 'Save changes'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* Assign teacher */}
+      {showAssignTeacherModal && selectedClassroom && (
+        <Modal
+          title="Assign teacher"
+          subtitle={`to ${selectedClassroom.name}`}
+          onClose={closeAssignModal}
+          width="max-w-lg"
+        >
+          <form onSubmit={handleAssignTeacher} className="space-y-5">
+            <div>
+              <label className={fieldLabel}>Teacher *</label>
+              <select
+                value={assignmentData.teacher_id}
+                onChange={e => {
+                  const teacherId = e.target.value;
+                  setAssignmentData({ ...assignmentData, teacher_id: teacherId, subject_id: '' });
+                  getAvailableSubjectsForTeacher(teacherId);
+                }}
+                className={input}
+                required
+              >
+                <option value="">Select teacher</option>
+                {teachers.map(teacher => (
+                  <option key={teacher.id} value={teacher.id}>
+                    {teacher.full_name || `${teacher.first_name} ${teacher.last_name}`} ({teacher.employee_id})
+                    {teacher.assigned_subjects && teacher.assigned_subjects.length > 0 &&
+                      ` — ${teacher.assigned_subjects.length} subjects`}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-400 mt-1.5">
+                Only subjects given to this teacher on the Teachers page can be picked.
+              </p>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className={`${fieldLabel} mb-0`}>Subjects *</label>
+                {availableSubjects.length > 0 && (
+                  <button type="button" onClick={handleSelectAll} className="text-xs font-semibold text-primary-600 hover:text-primary-700">
+                    {selectedSubjects.length === availableSubjects.length ? 'Clear all' : 'Select all'}
+                  </button>
+                )}
               </div>
-            </form>
-          </div>
-        </div>
+
+              {!assignmentData.teacher_id ? (
+                <div className="rounded-xl border border-dashed border-gray-200 dark:border-gray-600 px-4 py-6 text-center text-sm text-gray-400">
+                  Pick a teacher to see their subjects.
+                </div>
+              ) : availableSubjects.length === 0 ? (
+                <div className="rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+                  This teacher has no subjects yet. Give them subjects on the Teachers page first.
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
+                  {availableSubjects.map(subject => {
+                    const on = selectedSubjects.includes(subject.id);
+                    return (
+                      <button
+                        type="button"
+                        key={subject.id}
+                        onClick={() => handleSubjectToggle(subject.id)}
+                        aria-pressed={on}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-sm font-medium transition-colors ${
+                          on
+                            ? 'bg-primary-600 border-primary-600 text-white'
+                            : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        {on && <CheckCircle2 size={14} />}
+                        {subject.name}
+                        {subject.code && <span className={on ? 'text-primary-100' : 'text-gray-400'}>{subject.code}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {availableSubjects.length > 0 && (
+                <p className="text-xs text-gray-400 mt-2">{selectedSubjects.length} of {availableSubjects.length} selected</p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 items-end">
+              <div>
+                <label className={fieldLabel}>Periods per week *</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="10"
+                  value={assignmentData.periods_per_week}
+                  onChange={e =>
+                    setAssignmentData({ ...assignmentData, periods_per_week: parseInt(e.target.value) || 1 })
+                  }
+                  className={input}
+                  required
+                />
+              </div>
+              <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+                <input
+                  type="checkbox"
+                  checked={assignmentData.is_primary_teacher}
+                  onChange={e => setAssignmentData({ ...assignmentData, is_primary_teacher: e.target.checked })}
+                  className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
+                />
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-200">Primary teacher</span>
+              </label>
+            </div>
+
+            <div className="flex justify-end gap-3 border-t border-gray-100 dark:border-gray-700 -mx-6 px-6 pt-4">
+              <button
+                type="button"
+                onClick={closeAssignModal}
+                className="px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-600 text-sm font-bold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving || !assignmentData.teacher_id || selectedSubjects.length === 0}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white text-sm font-bold"
+              >
+                {saving && <Loader2 size={15} className="animate-spin" />}
+                Assign{selectedSubjects.length > 0 ? ` ${selectedSubjects.length} subject${selectedSubjects.length !== 1 ? 's' : ''}` : ''}
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </div>
   );
