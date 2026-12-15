@@ -130,7 +130,7 @@ const ClassAttendancePanel: React.FC<Props> = ({ classroomId }) => {
         <p className="text-sm text-gray-400 mb-4">{error}</p>
         <button
           onClick={load}
-          className="px-5 py-2 rounded-xl bg-gray-900 text-white text-sm font-bold hover:bg-gray-700"
+          className="px-5 py-2 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-700"
         >
           Try again
         </button>

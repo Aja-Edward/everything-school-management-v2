@@ -126,7 +126,7 @@ const TransferTeacherPanel: React.FC<Props> = ({
           onClick={() => selectTeacher(id, name)}
           className="w-full flex items-center gap-4 p-4 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-100 hover:border-gray-300 transition-all text-left group"
         >
-          <div className="w-10 h-10 rounded-xl bg-gray-900 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
             {name.charAt(0)}
           </div>
           <div className="flex-1 min-w-0">
@@ -150,14 +150,14 @@ const TransferTeacherPanel: React.FC<Props> = ({
         </p>
         <button
           onClick={selectAll}
-          className="text-xs font-bold text-blue-500 hover:text-blue-700 transition-colors"
+          className="text-xs font-bold text-primary-500 hover:text-primary-700 transition-colors"
         >
           Select all
         </button>
       </div>
 
       {/* Teacher badge */}
-      <div className="flex items-center gap-3 px-4 py-3 bg-gray-900 rounded-xl">
+      <div className="flex items-center gap-3 px-4 py-3 bg-primary-800 rounded-xl">
         <User size={14} className="text-white/60 flex-shrink-0" />
         <span className="text-sm font-bold text-white">{state.teacherName}</span>
         <span className="ml-auto text-xs text-white/40">{classroom.name}</span>
@@ -172,12 +172,12 @@ const TransferTeacherPanel: React.FC<Props> = ({
               onClick={() => toggleSubject(a.subject)}
               className={`w-full flex items-center gap-3 p-3.5 rounded-xl border transition-all text-left ${
                 selected
-                  ? 'bg-blue-50 border-blue-200 text-blue-900'
+                  ? 'bg-primary-50 border-primary-200 text-primary-900'
                   : 'bg-gray-50 border-gray-100 text-gray-700 hover:border-gray-300'
               }`}
             >
               <div className={`w-5 h-5 rounded-md flex items-center justify-center border-2 flex-shrink-0 transition-all ${
-                selected ? 'bg-blue-600 border-blue-600' : 'border-gray-300'
+                selected ? 'bg-primary-600 border-primary-600' : 'border-gray-300'
               }`}>
                 {selected && <Check size={11} className="text-white" />}
               </div>
@@ -207,7 +207,7 @@ const TransferTeacherPanel: React.FC<Props> = ({
           className={`flex-1 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
             state.subjectIds.length === 0
               ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
-              : 'bg-gray-900 text-white hover:bg-gray-700 shadow-sm'
+              : 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm'
           }`}
         >
           Continue with {state.subjectIds.length} subject{state.subjectIds.length !== 1 ? 's' : ''}
@@ -231,7 +231,7 @@ const TransferTeacherPanel: React.FC<Props> = ({
               targetClassroomId: e.target.value === '' ? '' : Number(e.target.value),
             }))
           }
-          className="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/5 transition-all"
+          className="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all"
         >
           <option value="">Select destination classroom…</option>
           <TransferTargetOptions source={classroom} targets={targetOptions} />
@@ -291,7 +291,7 @@ const TransferTeacherPanel: React.FC<Props> = ({
           className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
             state.targetClassroomId === '' || transferring
               ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
-              : 'bg-gray-900 text-white hover:bg-gray-700 shadow-sm'
+              : 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm'
           }`}
         >
           {transferring ? (
@@ -349,7 +349,7 @@ const TransferTeacherPanel: React.FC<Props> = ({
 
       <button
         onClick={() => { setState(EMPTY); setStep('select-teacher'); setResult(null); onComplete(); }}
-        className="w-full px-4 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-bold hover:bg-gray-700 transition-all"
+        className="w-full px-4 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-700 transition-all"
       >
         Done
       </button>
@@ -385,12 +385,12 @@ const TransferTeacherPanel: React.FC<Props> = ({
           {STEPS.map((s, i) => (
             <React.Fragment key={s}>
               <div className={`w-2 h-2 rounded-full transition-all ${
-                i < stepIdx ? 'bg-gray-900' :
-                i === stepIdx ? 'bg-blue-600 ring-4 ring-blue-100' :
+                i < stepIdx ? 'bg-primary-600' :
+                i === stepIdx ? 'bg-primary-600 ring-4 ring-primary-100' :
                 'bg-gray-200'
               }`} />
               {i < STEPS.length - 1 && (
-                <div className={`flex-1 h-px transition-all ${i < stepIdx ? 'bg-gray-900' : 'bg-gray-100'}`} />
+                <div className={`flex-1 h-px transition-all ${i < stepIdx ? 'bg-primary-600' : 'bg-gray-100'}`} />
               )}
             </React.Fragment>
           ))}

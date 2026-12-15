@@ -424,7 +424,7 @@ const TimetableSection: React.FC<TimetableSectionProps> = ({ classroom, canEdit 
                           disabled={!canEdit}
                           className={`w-full h-full min-h-[56px] sm:min-h-[72px] text-left px-3 py-3 rounded-xl border transition-all duration-150 group ${
                             isActive
-                              ? 'border-gray-900 bg-gray-900 text-white shadow-lg'
+                              ? 'border-primary-600 bg-primary-600 text-white shadow-lg'
                               : `${DAY_COLORS[day.key]} hover:shadow-md`
                           } ${canEdit ? 'cursor-pointer' : 'cursor-default'}`}
                         >
@@ -531,7 +531,7 @@ const TimetableSection: React.FC<TimetableSectionProps> = ({ classroom, canEdit 
                         subject_id: '',
                       })
                     }
-                    className="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/5 cursor-pointer transition-all"
+                    className="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 cursor-pointer transition-all"
                   >
                     <option value="">Select teacher…</option>
                     {classroomTeachers.map((t) => (
@@ -567,7 +567,7 @@ const TimetableSection: React.FC<TimetableSectionProps> = ({ classroom, canEdit 
                       }))
                     }
                     disabled={!slotForm.teacher_id}
-                    className="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/5 cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <option value="">Select subject…</option>
                     {subjectsForTeacher.map((s) => (
@@ -618,7 +618,7 @@ const TimetableSection: React.FC<TimetableSectionProps> = ({ classroom, canEdit 
                 className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${
                   !slotForm.teacher_id || !slotForm.subject_id || savingSlot
                     ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
-                    : 'bg-gray-900 text-white hover:bg-gray-700 shadow-sm'
+                    : 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm'
                 }`}
               >
                 {savingSlot ? (
@@ -685,7 +685,7 @@ const TimetableSection: React.FC<TimetableSectionProps> = ({ classroom, canEdit 
                       type="text"
                       value={period.label}
                       onChange={(e) => updatePeriodField(period.id, 'label', e.target.value)}
-                      className="flex-1 min-w-[8rem] px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 bg-white outline-none focus:border-gray-900 transition-all"
+                      className="flex-1 min-w-[8rem] px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 bg-white outline-none focus:border-primary-500 transition-all"
                       placeholder="Label"
                     />
                     {/* On a phone the times and buttons wrap onto a second line. */}
@@ -694,14 +694,14 @@ const TimetableSection: React.FC<TimetableSectionProps> = ({ classroom, canEdit 
                       type="time"
                       value={period.start_time}
                       onChange={(e) => updatePeriodField(period.id, 'start_time', e.target.value)}
-                      className="px-2 py-1.5 rounded-lg border border-gray-200 text-xs font-mono text-gray-600 bg-white outline-none focus:border-gray-900 transition-all w-[5.5rem] sm:w-24"
+                      className="px-2 py-1.5 rounded-lg border border-gray-200 text-xs font-mono text-gray-600 bg-white outline-none focus:border-primary-500 transition-all w-[5.5rem] sm:w-24"
                     />
                     <span className="text-gray-300 text-xs">–</span>
                     <input
                       type="time"
                       value={period.end_time}
                       onChange={(e) => updatePeriodField(period.id, 'end_time', e.target.value)}
-                      className="px-2 py-1.5 rounded-lg border border-gray-200 text-xs font-mono text-gray-600 bg-white outline-none focus:border-gray-900 transition-all w-[5.5rem] sm:w-24"
+                      className="px-2 py-1.5 rounded-lg border border-gray-200 text-xs font-mono text-gray-600 bg-white outline-none focus:border-primary-500 transition-all w-[5.5rem] sm:w-24"
                     />
                     <button
                       onClick={() => updatePeriodField(period.id, 'is_break', !period.is_break)}
@@ -748,7 +748,7 @@ const TimetableSection: React.FC<TimetableSectionProps> = ({ classroom, canEdit 
                 </button>
                 <button
                   onClick={savePeriods}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-bold hover:bg-gray-700 shadow-sm transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-700 shadow-sm transition-all"
                 >
                   <Save size={14} /> Save Periods
                 </button>
@@ -994,7 +994,7 @@ useEffect(() => {
           <p className="text-sm text-gray-400 mb-6">{classroomError}</p>
           <button
             onClick={() => navigate(-1)}
-            className="px-6 py-2.5 rounded-xl bg-gray-900 text-white text-sm font-bold hover:bg-gray-700 transition-all"
+            className="px-6 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-bold hover:bg-primary-700 transition-all"
           >
             Go back
           </button>
@@ -1018,7 +1018,8 @@ useEffect(() => {
         <div
           className="relative overflow-hidden rounded-2xl"
           style={{
-            background: 'linear-gradient(160deg, #1e2a3a 0%, #2d3f55 60%, #1a3048 100%)',
+            background:
+              'linear-gradient(160deg, rgb(var(--color-primary-900, 30 42 58)) 0%, rgb(var(--color-primary-800, 45 63 85)) 60%, rgb(var(--color-primary-950, 26 48 72)) 100%)',
           }}
         >
           {/* Dot-grid texture */}
@@ -1047,7 +1048,7 @@ useEffect(() => {
               {/* Identity */}
               <div className="flex items-start gap-4 sm:gap-6 min-w-0">
                 <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-white flex items-center justify-center flex-shrink-0 shadow-xl">
-                  <GraduationCap className="w-6 h-6 sm:w-8 sm:h-8 text-gray-900" />
+                  <GraduationCap className="w-6 h-6 sm:w-8 sm:h-8 text-primary-700" />
                 </div>
                 <div className="pt-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -1096,7 +1097,7 @@ useEffect(() => {
                     </span>
                     <button
                       onClick={() => setActiveTab('attendance')}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-gray-900 text-[11px] font-bold tracking-wide hover:bg-white/90 transition-all"
+                      className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-primary-800 text-[11px] font-bold tracking-wide hover:bg-white/90 transition-all"
                     >
                       <ClipboardCheck size={12} /> Attendance
                     </button>
@@ -1157,7 +1158,7 @@ useEffect(() => {
                     <span
                       className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold transition-all ${
                         activeTab === tab.key
-                          ? 'bg-white text-gray-900'
+                          ? 'bg-white text-primary-800'
                           : 'bg-white/10 text-white/40'
                       }`}
                     >
@@ -1221,7 +1222,7 @@ useEffect(() => {
                     </div>
                     <button
                       onClick={() => setActiveTab('form-teacher')}
-                      className="text-[10px] font-bold tracking-wider uppercase text-blue-500 hover:text-blue-700 transition-colors"
+                      className="text-[10px] font-bold tracking-wider uppercase text-primary-500 hover:text-primary-700 transition-colors"
                     >
                       Manage →
                     </button>
@@ -1230,7 +1231,7 @@ useEffect(() => {
                     {classroom.class_teacher_name ? (
                       <div className="flex items-center gap-4 sm:gap-5">
                         <div
-                          className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gray-900 flex items-center justify-center text-white text-xl font-bold flex-shrink-0"
+                          className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-primary-600 flex items-center justify-center text-white text-xl font-bold flex-shrink-0"
                           style={{ fontFamily: "'Cormorant Garamond', serif" }}
                         >
                           {getInitials(classroom.class_teacher_name)}
@@ -1260,7 +1261,7 @@ useEffect(() => {
                         </p>
                         <button
                           onClick={() => setActiveTab('form-teacher')}
-                          className="text-sm font-bold text-blue-500 hover:text-blue-700 transition-colors"
+                          className="text-sm font-bold text-primary-500 hover:text-primary-700 transition-colors"
                         >
                           Assign now →
                         </button>
@@ -1287,7 +1288,7 @@ useEffect(() => {
                       </div>
                       <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gray-900 rounded-full transition-all duration-700"
+                          className="h-full bg-primary-600 rounded-full transition-all duration-700"
                           style={{ width: `${Math.min(enrollmentPct, 100)}%` }}
                         />
                       </div>
@@ -1304,7 +1305,7 @@ useEffect(() => {
                           key={s.label}
                           className={`flex items-center justify-between px-5 py-4 rounded-xl border ${
                             s.dark
-                              ? 'bg-gray-600 border-gray-900 text-white'
+                              ? 'bg-primary-600 border-primary-600 text-white'
                               : 'bg-gray-50 border-gray-100 text-gray-800'
                           }`}
                         >
@@ -1375,7 +1376,7 @@ useEffect(() => {
                     placeholder="Search by name or registration number…"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-11 pr-4 py-3 rounded-xl text-sm text-gray-700 placeholder-gray-300 bg-white border border-gray-200 outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/5 transition-all shadow-sm"
+                    className="w-full pl-11 pr-4 py-3 rounded-xl text-sm text-gray-700 placeholder-gray-300 bg-white border border-gray-200 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all shadow-sm"
                   />
                 </div>
                 <button
@@ -1460,7 +1461,7 @@ useEffect(() => {
                             </td>
                             <td className="px-3 sm:px-6 py-4">
                               <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gray-900 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                                   {student.full_name?.charAt(0) ?? '?'}
                                 </div>
                                 <div className="min-w-0">
@@ -1508,8 +1509,8 @@ useEffect(() => {
                                 }}
                                 className={`inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all duration-150 ${
                                   transferringStudent?.id === student.id
-                                    ? 'bg-gray-900 text-white'
-                                    : 'bg-gray-100 text-gray-500 hover:bg-gray-900 hover:text-white'
+                                    ? 'bg-primary-600 text-white'
+                                    : 'bg-gray-100 text-gray-500 hover:bg-primary-600 hover:text-white'
                                 }`}
                               >
                                 <ArrowRightLeft size={12} />
@@ -1539,7 +1540,7 @@ useEffect(() => {
                                               : Number(e.target.value),
                                           )
                                         }
-                                        className="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/5 cursor-pointer transition-all"
+                                        className="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 cursor-pointer transition-all"
                                       >
                                         <option value="">Select class or section…</option>
                                         <TransferTargetOptions source={classroom} targets={targetOptions} />
@@ -1555,7 +1556,7 @@ useEffect(() => {
                                       className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-all duration-150 ${
                                         !targetClassroomId || transferring
                                           ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
-                                          : 'bg-gray-900 text-white hover:bg-gray-700 shadow-sm cursor-pointer'
+                                          : 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm cursor-pointer'
                                       }`}
                                     >
                                       {transferring ? (
@@ -1632,7 +1633,7 @@ useEffect(() => {
                 (classroom.education_level ?? '').toUpperCase(),
               ) &&
                 classroom.class_teacher_name) && (
-                <div className="flex items-center gap-4 sm:gap-5 p-4 sm:p-6 rounded-2xl bg-gray-900 shadow-xl">
+                <div className="flex items-center gap-4 sm:gap-5 p-4 sm:p-6 rounded-2xl bg-primary-800 shadow-xl">
                   <div
                     className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/15 flex items-center justify-center text-white text-2xl font-bold flex-shrink-0"
                     style={{ fontFamily: "'Cormorant Garamond', serif" }}
@@ -1663,7 +1664,7 @@ useEffect(() => {
                       className="group flex items-start justify-between gap-4 p-4 sm:p-5 bg-white rounded-2xl border border-gray-100 shadow-sm hover:border-gray-300 hover:shadow-md transition-all duration-200"
                     >
                       <div className="flex items-start gap-4 min-w-0">
-                        <div className="w-12 h-12 rounded-2xl bg-gray-900 flex items-center justify-center text-white text-lg font-bold flex-shrink-0">
+                        <div className="w-12 h-12 rounded-2xl bg-primary-600 flex items-center justify-center text-white text-lg font-bold flex-shrink-0">
                           {(assignment.teacher_first_name ?? '?').charAt(0)}
                         </div>
                         <div className="min-w-0 break-words">
@@ -1683,7 +1684,7 @@ useEffect(() => {
                               {assignment.periods_per_week}×/wk
                             </span>
                             {assignment.is_primary_teacher && (
-                              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-gray-900 text-white">
+                              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider uppercase bg-primary-600 text-white">
                                 Primary
                               </span>
                             )}
@@ -1707,11 +1708,11 @@ useEffect(() => {
           {/* ── FORM TEACHER ── */}
           {activeTab === 'form-teacher' && (
             <div className="max-w-2xl space-y-5">
-              <div className="flex items-start gap-3 px-4 sm:px-5 py-4 rounded-2xl bg-blue-50 border border-blue-100">
-                <UserCog size={17} className="text-blue-400 flex-shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 px-4 sm:px-5 py-4 rounded-2xl bg-primary-50 border border-primary-100">
+                <UserCog size={17} className="text-primary-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-bold text-blue-700 mb-1">{formTeacherLabel} Role</p>
-                  <p className="text-sm text-blue-500 leading-relaxed">
+                  <p className="text-sm font-bold text-primary-700 mb-1">{formTeacherLabel} Role</p>
+                  <p className="text-sm text-primary-500 leading-relaxed">
                     {['JUNIOR_SECONDARY', 'SENIOR_SECONDARY'].includes(
                       (classroom.education_level ?? '').toUpperCase(),
                     )
@@ -1765,7 +1766,7 @@ useEffect(() => {
                   {classroom.class_teacher_name ? (
                     <div className="flex items-start gap-4 sm:gap-6">
                       <div
-                        className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gray-900 flex items-center justify-center text-white text-2xl sm:text-3xl font-bold flex-shrink-0"
+                        className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-primary-600 flex items-center justify-center text-white text-2xl sm:text-3xl font-bold flex-shrink-0"
                         style={{ fontFamily: "'Cormorant Garamond', serif" }}
                       >
                         {getInitials(classroom.class_teacher_name)}
@@ -1868,7 +1869,7 @@ useEffect(() => {
                               e.target.value === '' ? '' : Number(e.target.value),
                             )
                           }
-                          className="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/5 cursor-pointer transition-all"
+                          className="w-full appearance-none px-4 py-3 pr-10 rounded-xl border border-gray-200 text-sm text-gray-700 bg-white outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 cursor-pointer transition-all"
                         >
                           <option value="">— Remove / Unassign —</option>
                           {teachers
@@ -1894,7 +1895,7 @@ useEffect(() => {
 
                     {previewTeacher && (
                       <div className="flex items-center gap-4 px-4 py-3.5 rounded-xl bg-gray-50 border border-gray-100">
-                        <div className="w-10 h-10 rounded-xl bg-gray-900 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-primary-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                           {getInitials(
                             previewTeacher.full_name ||
                               `${previewTeacher.first_name} ${previewTeacher.last_name}`,
@@ -1929,7 +1930,7 @@ useEffect(() => {
                         className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold transition-all ${
                           savingFormTeacher
                             ? 'bg-gray-100 text-gray-300 cursor-not-allowed'
-                            : 'bg-gray-900 text-white hover:bg-gray-700 shadow-sm'
+                            : 'bg-primary-600 text-white hover:bg-primary-700 shadow-sm'
                         }`}
                       >
                         {savingFormTeacher ? (
