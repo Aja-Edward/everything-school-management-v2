@@ -310,7 +310,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
           <div className="flex items-center space-x-3">
             <button
               onClick={printResultSheet}
-              className="flex items-center space-x-2 bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+              className="flex items-center space-x-2 bg-primary-600 text-white px-3 py-2 rounded-lg hover:bg-primary-700 transition-colors"
             >
               <Printer className="w-4 h-4" />
               <span>Print</span>
@@ -340,7 +340,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
                 <input
                   type="text"
                   placeholder="Search students..."
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -349,7 +349,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
                 onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors ${
                   showFilters || classFilter
-                    ? 'bg-blue-600 text-white hover:bg-blue-700'
+                    ? 'bg-primary-600 text-white hover:bg-primary-700'
                     : 'text-gray-600 bg-gray-100 hover:bg-gray-200'
                 }`}
               >
@@ -362,7 +362,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
               <button
                 onClick={() => handleSort('position')}
                 className={`flex items-center space-x-1 px-3 py-2 rounded-lg transition-colors ${
-                  sortBy === 'position' ? 'bg-blue-600 text-white' : 'text-gray-600 bg-gray-100 hover:bg-gray-200'
+                  sortBy === 'position' ? 'bg-primary-600 text-white' : 'text-gray-600 bg-gray-100 hover:bg-gray-200'
                 }`}
               >
                 <span>Position</span>
@@ -373,7 +373,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
               <button
                 onClick={() => handleSort('average')}
                 className={`flex items-center space-x-1 px-3 py-2 rounded-lg transition-colors ${
-                  sortBy === 'average' ? 'bg-blue-600 text-white' : 'text-gray-600 bg-gray-100 hover:bg-gray-200'
+                  sortBy === 'average' ? 'bg-primary-600 text-white' : 'text-gray-600 bg-gray-100 hover:bg-gray-200'
                 }`}
               >
                 <span>Average</span>
@@ -384,7 +384,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
               <button
                 onClick={() => handleSort('name')}
                 className={`flex items-center space-x-1 px-3 py-2 rounded-lg transition-colors ${
-                  sortBy === 'name' ? 'bg-blue-600 text-white' : 'text-gray-600 bg-gray-100 hover:bg-gray-200'
+                  sortBy === 'name' ? 'bg-primary-600 text-white' : 'text-gray-600 bg-gray-100 hover:bg-gray-200'
                 }`}
               >
                 <span>Name</span>
@@ -404,7 +404,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
                   <select
                     value={educationLevelFilter}
                     onChange={(e) => setEducationLevelFilter(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                   >
                     <option value="">Select Level</option>
                     <option value="NURSERY">Nursery</option>
@@ -421,7 +421,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
                     placeholder="e.g., PRIMARY_1, JSS_1"
                     value={classFilter}
                     onChange={(e) => setClassFilter(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                   />
                 </div>
                 
@@ -430,7 +430,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
                   <select
                     value={termFilter}
                     onChange={(e) => setTermFilter(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                   >
                     <option value="">All Terms</option>
                     <option value="FIRST">First Term</option>
@@ -446,7 +446,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
                     placeholder="e.g., 2024/2025"
                     value={academicSessionFilter}
                     onChange={(e) => setAcademicSessionFilter(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                   />
                 </div>
               </div>
@@ -471,7 +471,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
         <div className="overflow-y-auto max-h-[calc(95vh-300px)]">
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+              <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
               <span className="ml-2 text-gray-600">Loading results...</span>
             </div>
           ) : error ? (
@@ -481,7 +481,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
               <p className="mt-1 text-sm text-gray-500">{error}</p>
               <button 
                 onClick={fetchResultData}
-                className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
               >
                 Retry
               </button>
@@ -509,11 +509,11 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-4">
                         <div className="flex items-center space-x-2">
-                          <span className="text-lg font-bold text-blue-600">
+                          <span className="text-lg font-bold text-primary-600">
                             #{studentResult.position}
                           </span>
-                          <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                            <Users className="w-6 h-6 text-blue-600" />
+                          <div className="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center">
+                            <Users className="w-6 h-6 text-primary-600" />
                           </div>
                         </div>
                         <div>
@@ -528,7 +528,7 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
                       
                       <div className="flex items-center space-x-6">
                         <div className="text-right">
-                          <div className="text-2xl font-bold text-blue-600">
+                          <div className="text-2xl font-bold text-primary-600">
                             {studentResult.average_score && typeof studentResult.average_score === 'number' ? studentResult.average_score.toFixed(1) + '%' : 'N/A'}
                           </div>
                           <div className="text-sm text-gray-600">
@@ -674,8 +674,8 @@ const ResultSheetView: React.FC<ResultSheetViewProps> = ({
 
                       {/* Summary and Remarks */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="bg-blue-50 p-4 rounded-lg">
-                          <h5 className="font-semibold text-blue-900 mb-2">Performance Summary</h5>
+                        <div className="bg-primary-50 p-4 rounded-lg">
+                          <h5 className="font-semibold text-primary-900 mb-2">Performance Summary</h5>
                           <div className="space-y-2 text-sm">
                             <div className="flex justify-between">
                               <span className="text-gray-600">Total Score:</span>

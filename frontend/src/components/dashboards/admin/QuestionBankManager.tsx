@@ -33,6 +33,7 @@ import QuestionFormModal from './QuestionFormModal';
 import ImportToExamModal from './ImportToExamModal';
 import QuestionBankStatisticsModal from './QuestionBankStatisticsModal';
 
+import { ui, PageHeader } from '@/components/ui/page';
 interface QuestionBankManagerProps {
   initialFilters?: QuestionBankFilters;
 }
@@ -224,26 +225,24 @@ const QuestionBankManager: React.FC<QuestionBankManagerProps> = ({ initialFilter
   }
 
   return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Question Bank</h1>
-          <p className="text-gray-600 mt-1">
-            Manage reusable questions for your exams
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button onClick={loadStatistics} variant="outline">
-            <BarChart3 className="w-4 h-4 mr-2" />
-            Statistics
-          </Button>
-          <Button onClick={handleCreateQuestion}>
-            <Plus className="w-4 h-4 mr-2" />
-            Add Question
-          </Button>
-        </div>
-      </div>
+    <div className="max-w-7xl mx-auto space-y-6">
+      <PageHeader
+        eyebrow="Exams"
+        title="Question bank"
+        description="Reusable questions you can draw into any exam."
+        actions={
+          <>
+            <button onClick={loadStatistics} className={ui.btnSecondary}>
+              <BarChart3 className="w-4 h-4" />
+              Statistics
+            </button>
+            <button onClick={handleCreateQuestion} className={ui.btnPrimary}>
+              <Plus className="w-4 h-4" />
+              Add question
+            </button>
+          </>
+        }
+      />
 
       {/* Filters */}
       <Card>
@@ -326,7 +325,7 @@ const QuestionBankManager: React.FC<QuestionBankManagerProps> = ({ initialFilter
 
       {/* Bulk Actions */}
       {selectedQuestions.length > 0 && (
-        <Card className="bg-blue-50 border-blue-200">
+        <Card className="bg-primary-50 border-primary-200">
           <CardContent className="py-3">
             <div className="flex justify-between items-center">
               <span className="text-sm font-medium">
@@ -488,7 +487,7 @@ const QuestionCard: React.FC<QuestionCardProps> = ({
   const questionIcon = QuestionBankService.getQuestionTypeIcon(question.question_type);
 
   return (
-    <Card className={isSelected ? 'border-blue-500 bg-blue-50' : ''}>
+    <Card className={isSelected ? 'border-primary-500 bg-primary-50' : ''}>
       <CardContent className="p-4">
         <div className="flex gap-4">
           <input

@@ -201,7 +201,7 @@ const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
                       role="radio"
                       aria-checked={answerType === type.value}
                       onClick={() => setAnswerType(type.value)}
-                      className={`rounded-full border px-3 py-1 text-sm ${answerType === type.value ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-100'}`}
+                      className={`rounded-full border px-3 py-1 text-sm ${answerType === type.value ? 'border-primary-600 bg-primary-600 text-white' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-100'}`}
                     >
                       {type.label}
                     </button>
@@ -222,7 +222,7 @@ const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
                           onChange={(value) => updateOption(index, value)}
                           placeholder={`Option ${String.fromCharCode(65 + index)}`}
                           required
-                          className="h-9 rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="h-9 rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
                         />
                         {formData.options!.length > 2 && (
                           <Button
@@ -496,10 +496,10 @@ const QuestionFormModal: React.FC<QuestionFormModalProps> = ({
               {formData.tags?.map((tag) => (
                 <span
                   key={tag}
-                  className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm flex items-center gap-2"
+                  className="px-3 py-1 bg-primary-100 text-primary-800 rounded-full text-sm flex items-center gap-2"
                 >
                   {tag}
-                  <button type="button" onClick={() => removeTag(tag)} className="hover:text-blue-900">
+                  <button type="button" onClick={() => removeTag(tag)} className="hover:text-primary-900">
                     <X className="w-3 h-3" />
                   </button>
                 </span>

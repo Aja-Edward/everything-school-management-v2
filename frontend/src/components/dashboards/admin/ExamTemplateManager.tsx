@@ -25,6 +25,7 @@ import { Badge } from '@/components/ui/badge';
 import TemplateFormModal from './TemplateFormModal';
 import TemplateApplyModal from './TemplateApplyModal';
 
+import { ui, PageHeader } from '@/components/ui/page';
 interface ExamTemplateManagerProps {
   initialFilters?: ExamTemplateFilters;
 }
@@ -184,20 +185,18 @@ const ExamTemplateManager: React.FC<ExamTemplateManagerProps> = ({ initialFilter
   }
 
   return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Exam Templates</h1>
-          <p className="text-gray-600 mt-1">
-            Create and manage reusable exam structures
-          </p>
-        </div>
-        <Button onClick={handleCreateTemplate}>
-          <Plus className="w-4 h-4 mr-2" />
-          Create Template
-        </Button>
-      </div>
+    <div className="max-w-7xl mx-auto space-y-6">
+      <PageHeader
+        eyebrow="Exams"
+        title="Exam templates"
+        description="Reusable exam structures: sections, marks and instructions."
+        actions={
+          <button onClick={handleCreateTemplate} className={ui.btnPrimary}>
+            <Plus className="w-4 h-4" />
+            Create template
+          </button>
+        }
+      />
 
       {/* Filters */}
       <Card>

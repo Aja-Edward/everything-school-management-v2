@@ -15,6 +15,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import ReviewDetailsModal from './ReviewDetailsModal';
 
+import { PageHeader } from '@/components/ui/page';
 interface ExamReviewManagerProps {
   examId?: number; // If provided, show review for specific exam
   mode?: 'queue' | 'my-submissions' | 'all'; // Default to 'queue'
@@ -116,22 +117,18 @@ const ExamReviewManager: React.FC<ExamReviewManagerProps> = ({
   }
 
   return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">
-            {mode === 'queue' ? 'Review Queue' : mode === 'my-submissions' ? 'My Submissions' : 'All Reviews'}
-          </h1>
-          <p className="text-gray-600 mt-1">
-            {mode === 'queue'
-              ? 'Exams waiting for your review'
-              : mode === 'my-submissions'
-                ? 'Exams you submitted for review'
-                : 'All exam reviews'}
-          </p>
-        </div>
-      </div>
+    <div className="max-w-7xl mx-auto space-y-6">
+      <PageHeader
+        eyebrow="Exams"
+        title={mode === 'queue' ? 'Review queue' : mode === 'my-submissions' ? 'My submissions' : 'All reviews'}
+        description={
+          mode === 'queue'
+            ? 'Exams waiting for your review.'
+            : mode === 'my-submissions'
+              ? 'Exams you submitted for review.'
+              : 'Every exam review in the school.'
+        }
+      />
 
       {/* Reviews List */}
       <div className="space-y-4">

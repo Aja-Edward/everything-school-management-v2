@@ -95,7 +95,7 @@ const PrintSettingsPanel: React.FC<{
               onClick={() => set('line_height', v)}
               className={`flex-1 py-2 rounded-lg border text-sm font-medium transition-colors ${
                 value.line_height === v
-                  ? 'bg-blue-600 text-white border-blue-600'
+                  ? 'bg-primary-600 text-white border-primary-600'
                   : 'border-gray-300 text-gray-600 hover:bg-gray-50'
               }`}
             >
@@ -114,7 +114,7 @@ const PrintSettingsPanel: React.FC<{
               onClick={() => set('option_layout', v)}
               className={`flex-1 py-2 rounded-lg border text-sm font-medium capitalize transition-colors ${
                 value.option_layout === v
-                  ? 'bg-blue-600 text-white border-blue-600'
+                  ? 'bg-primary-600 text-white border-primary-600'
                   : 'border-gray-300 text-gray-600 hover:bg-gray-50'
               }`}
             >
@@ -136,7 +136,7 @@ const PrintSettingsPanel: React.FC<{
               onClick={() => set('column_layout', v)}
               className={`flex-1 py-2 rounded-lg border text-sm font-medium transition-colors ${
                 value.column_layout === v
-                  ? 'bg-blue-600 text-white border-blue-600'
+                  ? 'bg-primary-600 text-white border-primary-600'
                   : 'border-gray-300 text-gray-600 hover:bg-gray-50'
               }`}
             >
@@ -155,7 +155,7 @@ const PrintSettingsPanel: React.FC<{
               onClick={() => set('margin', v)}
               className={`flex-1 py-2 rounded-lg border text-sm font-medium capitalize transition-colors ${
                 value.margin === v
-                  ? 'bg-blue-600 text-white border-blue-600'
+                  ? 'bg-primary-600 text-white border-primary-600'
                   : 'border-gray-300 text-gray-600 hover:bg-gray-50'
               }`}
             >
@@ -172,7 +172,7 @@ const PrintSettingsPanel: React.FC<{
           type="button"
           onClick={() => set('show_marks', !value.show_marks)}
           className={`relative w-11 h-6 rounded-full transition-colors ${
-            value.show_marks ? 'bg-blue-600' : 'bg-gray-300'
+            value.show_marks ? 'bg-primary-600' : 'bg-gray-300'
           }`}
         >
           <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
@@ -187,7 +187,7 @@ const PrintSettingsPanel: React.FC<{
           type="button"
           onClick={() => set('show_instructions', !value.show_instructions)}
           className={`relative w-11 h-6 rounded-full transition-colors ${
-            value.show_instructions ? 'bg-blue-600' : 'bg-gray-300'
+            value.show_instructions ? 'bg-primary-600' : 'bg-gray-300'
           }`}
         >
           <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
@@ -615,14 +615,14 @@ const ExamFormModal: React.FC<ExamFormModalProps> = ({ open, exam, onClose, onSu
               onClick={() => setActiveTab(tab.key)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors relative ${
                 activeTab === tab.key
-                  ? 'border-blue-600 text-blue-600 bg-white dark:bg-gray-900'
+                  ? 'border-primary-600 text-primary-600 bg-white dark:bg-gray-900'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
             >
               {tab.icon}
               {tab.label}
               {tabBadge(tab.key) !== null && (
-                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-bold">
                   {tabBadge(tab.key)}
                 </span>
               )}
@@ -813,7 +813,7 @@ const ExamFormModal: React.FC<ExamFormModalProps> = ({ open, exam, onClose, onSu
                     <label key={label} className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox" checked={value} onChange={e => set(e.target.checked)}
-                        className="rounded border-gray-300 text-blue-600"
+                        className="rounded border-gray-300 text-primary-600"
                       />
                       <span className="text-sm text-gray-700">{label}</span>
                     </label>
@@ -851,11 +851,11 @@ const ExamFormModal: React.FC<ExamFormModalProps> = ({ open, exam, onClose, onSu
             {/* ─── MCQ TAB ─── */}
             {activeTab === 'mcq' && (
               <div>
-                <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="mb-4 p-3 bg-primary-50 border border-primary-200 rounded-lg">
                   <Field label="Section A Instructions">
                     <textarea
                       value={objInstructions} onChange={e => setObjInstructions(e.target.value)}
-                      rows={passageRows(objInstructions)} className="w-full border border-blue-200 rounded-lg px-3 py-2 text-sm resize-y bg-white"
+                      rows={passageRows(objInstructions)} className="w-full border border-primary-200 rounded-lg px-3 py-2 text-sm resize-y bg-white"
                     />
                   </Field>
                   {showPassages && (
@@ -940,12 +940,12 @@ const ExamFormModal: React.FC<ExamFormModalProps> = ({ open, exam, onClose, onSu
             {/* ─── PRINT SETTINGS TAB ─── */}
             {activeTab === 'print' && (
               <div>
-                <div className="mb-4 p-3 bg-purple-50 border border-purple-200 rounded-lg text-sm text-purple-700 flex items-center justify-between gap-3 flex-wrap">
+                <div className="mb-4 p-3 bg-primary-50 border border-primary-200 rounded-lg text-sm text-primary-700 flex items-center justify-between gap-3 flex-wrap">
                   <span>These settings control how the exam looks when printed. They're saved with this exam when you save or create it.</span>
                   <button
                     type="button"
                     onClick={handleSaveAsDefault}
-                    className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-purple-300 bg-white text-xs font-medium text-purple-700 hover:bg-purple-100 transition-colors"
+                    className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary-300 bg-white text-xs font-medium text-primary-700 hover:bg-primary-100 transition-colors"
                   >
                     {savedAsDefault ? '✓ Saved as default' : '⭐ Also use as default for future exams'}
                   </button>
@@ -1001,7 +1001,7 @@ const ExamFormModal: React.FC<ExamFormModalProps> = ({ open, exam, onClose, onSu
               <button
                 type="submit"
                 disabled={submitting}
-                className="px-6 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 text-sm font-medium transition-colors"
+                className="px-6 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 disabled:opacity-50 text-sm font-medium transition-colors"
               >
                 {submitting ? 'Saving…' : isEdit ? 'Save Changes' : 'Create Exam'}
               </button>

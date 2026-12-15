@@ -275,7 +275,7 @@ const CBTPaperModal: React.FC<Props> = ({ open, exam, onClose, onChanged }) => {
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-700">
           <div className="min-w-0">
             <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 dark:text-white">
-              <Monitor className="h-5 w-5 text-indigo-600" />
+              <Monitor className="h-5 w-5 text-primary-600" />
               Computer-based test
             </h2>
             <p className="truncate text-sm text-slate-500 dark:text-slate-400">{exam.title}</p>
@@ -299,7 +299,7 @@ const CBTPaperModal: React.FC<Props> = ({ open, exam, onClose, onChanged }) => {
                 key={name}
                 onClick={() => (name === 'preview' && !preview ? loadPreview() : setTab(name))}
                 className={`-mb-px border-b-2 px-4 py-2 text-sm font-medium ${
-                  tab === name ? 'border-indigo-600 text-indigo-700 dark:text-indigo-300' : 'border-transparent text-slate-500'
+                  tab === name ? 'border-primary-600 text-primary-700 dark:text-primary-300' : 'border-transparent text-slate-500'
                 }`}
               >
                 {TAB_LABELS[name]}
@@ -326,7 +326,7 @@ const CBTPaperModal: React.FC<Props> = ({ open, exam, onClose, onChanged }) => {
               <button
                 onClick={setUp}
                 disabled={busy}
-                className="mt-5 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="mt-5 rounded-lg bg-primary-600 px-5 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-60"
               >
                 Set up CBT
               </button>
@@ -424,7 +424,7 @@ const CBTPaperModal: React.FC<Props> = ({ open, exam, onClose, onChanged }) => {
                   <Problems title="Fix these before publishing" problems={check.problems} />
                   {check.objective_count + check.text_count === 0 && (
                     <button onClick={() => setTab('bank')}
-                      className="text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-300">
+                      className="text-sm font-medium text-primary-700 hover:underline dark:text-primary-300">
                       Add questions from the question bank
                     </button>
                   )}
@@ -549,7 +549,7 @@ const CBTPaperModal: React.FC<Props> = ({ open, exam, onClose, onChanged }) => {
               )}
               {!started && (
                 <button onClick={publish} disabled={busy}
-                  className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60">
+                  className="flex items-center gap-1.5 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-60">
                   <Rocket className="h-4 w-4" />
                   {paper.status === 'draft' ? 'Publish' : 'Publish again'}
                 </button>

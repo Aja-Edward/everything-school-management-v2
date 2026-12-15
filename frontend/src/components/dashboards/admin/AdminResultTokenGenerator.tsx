@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import api from '@/services/api';
 
+import { PageHeader } from '@/components/ui/page';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface Tenant {
@@ -89,7 +90,7 @@ const canAccessTokens = isPlatformAdmin || isTenantAdmin;
 
 const inputCls =
   'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 ' +
-  'focus:outline-none focus:ring-2 focus:ring-black focus:border-black bg-white ' +
+  'focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 bg-white ' +
   'disabled:opacity-50 disabled:cursor-not-allowed';
 
 const labelCls = 'block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5';
@@ -317,15 +318,12 @@ const AdminResultTokenGenerator: React.FC = () => {
   // ─── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6">
-
-      {/* Header */}
-      <div>
-        <h1 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <Key className="w-5 h-5" /> Result Token Management
-        </h1>
-        <p className="text-xs text-gray-500 mt-0.5">Platform admin only — generate per-school, per-term result access tokens</p>
-      </div>
+    <div className="max-w-5xl mx-auto space-y-6">
+      <PageHeader
+        eyebrow="Results"
+        title="Result tokens"
+        description="Generate the access tokens pupils and parents use to check a term's results."
+      />
 
       {/* Error */}
       {error && (
@@ -339,7 +337,7 @@ const AdminResultTokenGenerator: React.FC = () => {
       {isPlatformAdmin && (
         <div className="bg-white rounded-xl border border-gray-200 p-5">
           <div className="flex items-center gap-2 mb-4">
-            <span className="w-6 h-6 bg-black text-white text-xs font-bold rounded-full flex items-center justify-center shrink-0">1</span>
+            <span className="w-6 h-6 bg-primary-600 text-white text-xs font-bold rounded-full flex items-center justify-center shrink-0">1</span>
             <h2 className="text-sm font-bold text-gray-900">Select School</h2>
           </div>
 
@@ -374,7 +372,7 @@ const AdminResultTokenGenerator: React.FC = () => {
       {(isTenantAdmin || selectedTenantId) && (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-2">
-            <span className="w-6 h-6 bg-black text-white text-xs font-bold rounded-full flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 bg-primary-600 text-white text-xs font-bold rounded-full flex items-center justify-center shrink-0">
               {isPlatformAdmin ? '2' : '1'}
             </span>
             <h2 className="text-sm font-bold text-gray-900">Academic Terms</h2>
@@ -410,7 +408,7 @@ const AdminResultTokenGenerator: React.FC = () => {
                         <td className="px-5 py-3 font-medium text-gray-900">
                           {t.name}
                           {t.is_current && (
-                            <span className="ml-2 px-1.5 py-0.5 text-[10px] font-semibold bg-gray-900 text-white rounded-full">current</span>
+                            <span className="ml-2 px-1.5 py-0.5 text-[10px] font-semibold bg-primary-600 text-white rounded-full">current</span>
                           )}
                         </td>
                         <td className="px-5 py-3 text-gray-600">{sessionName(t) || '—'}</td>
@@ -434,7 +432,7 @@ const AdminResultTokenGenerator: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-sm text-gray-900">
                         {t.name}
-                        {t.is_current && <span className="ml-2 px-1.5 py-0.5 text-[10px] font-semibold bg-gray-900 text-white rounded-full">current</span>}
+                        {t.is_current && <span className="ml-2 px-1.5 py-0.5 text-[10px] font-semibold bg-primary-600 text-white rounded-full">current</span>}
                       </span>
                       <span className="font-mono font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded text-xs">ID: {t.id}</span>
                     </div>
@@ -464,7 +462,7 @@ const AdminResultTokenGenerator: React.FC = () => {
           {/* Generate card */}
           <div className="bg-white rounded-xl border border-gray-200 p-5">
             <div className="flex items-center gap-2 mb-4">
-              <span className="w-6 h-6 bg-black text-white text-xs font-bold rounded-full flex items-center justify-center shrink-0">
+              <span className="w-6 h-6 bg-primary-600 text-white text-xs font-bold rounded-full flex items-center justify-center shrink-0">
                 {isPlatformAdmin ? '3' : '2'}
               </span>
               <h2 className="text-sm font-bold text-gray-900">Generate Tokens</h2>
@@ -533,7 +531,7 @@ const AdminResultTokenGenerator: React.FC = () => {
                 <button
                   onClick={generateTokens}
                   disabled={generating || !generateTermId}
-                  className="w-full py-2.5 text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors bg-black hover:bg-gray-800 text-white disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed"
+                  className="w-full py-2.5 text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors bg-primary-600 hover:bg-primary-700 text-white disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed"
                 >
                   {generating ? (
                     <><Loader size={14} className="animate-spin" />Generating…</>
@@ -570,7 +568,7 @@ const AdminResultTokenGenerator: React.FC = () => {
               <button
                 onClick={() => fetchTokens()}
                 disabled={loadingTokens || !viewTermId}
-                className="w-full py-2.5 text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors bg-black hover:bg-gray-800 text-white disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed"
+                className="w-full py-2.5 text-sm font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors bg-primary-600 hover:bg-primary-700 text-white disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed"
               >
                 {loadingTokens ? (
                   <><Loader size={14} className="animate-spin" />Loading…</>
@@ -638,7 +636,7 @@ const AdminResultTokenGenerator: React.FC = () => {
                 <Download size={12} />CSV
               </button>
               <button onClick={printTokens}
-                className="px-3 py-1.5 text-xs font-medium bg-black text-white rounded-lg hover:bg-gray-800 flex items-center gap-1 transition-colors">
+                className="px-3 py-1.5 text-xs font-medium bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center gap-1 transition-colors">
                 <Printer size={12} />Print
               </button>
             </div>
@@ -651,7 +649,7 @@ const AdminResultTokenGenerator: React.FC = () => {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Search by name, class or token…"
-                className="w-full pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/40"
               />
             </div>
           </div>
@@ -684,7 +682,7 @@ const AdminResultTokenGenerator: React.FC = () => {
                         </td>
                         <td className="px-4 py-2.5">
                           <span className={`text-xs font-medium px-1.5 py-0.5 rounded-full ${
-                            expired ? 'bg-gray-100 text-gray-500' : 'bg-gray-900 text-white'
+                            expired ? 'bg-gray-100 text-gray-500' : 'bg-primary-600 text-white'
                           }`}>
                             {expired ? 'Expired' : token.status || 'Active'}
                           </span>

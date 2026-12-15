@@ -97,7 +97,7 @@ const BankDrawPanel: React.FC<Props> = ({ paperId, onDrawn }) => {
   const chip = (selected: boolean) =>
     `rounded-full border px-3 py-1 text-sm transition-colors disabled:opacity-50 ${
       selected
-        ? 'border-indigo-600 bg-indigo-600 text-white'
+        ? 'border-primary-600 bg-primary-600 text-white'
         : 'border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700'
     }`;
 
@@ -186,7 +186,7 @@ const BankDrawPanel: React.FC<Props> = ({ paperId, onDrawn }) => {
             </div>
             <p className="pb-2 text-sm text-slate-500 dark:text-slate-400">{matching} match</p>
             <button onClick={drawQuestions} disabled={busy || !!refusal || matching === 0}
-              className="ml-auto flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
+              className="ml-auto flex items-center gap-1.5 rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-50">
               <Shuffle className="h-4 w-4" />
               Add {wanted} {questionType} question{wanted === 1 ? '' : 's'}
             </button>

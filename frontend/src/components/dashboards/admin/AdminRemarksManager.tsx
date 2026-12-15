@@ -632,7 +632,7 @@
 //                 disabled={loading}
 //                 className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
 //                   pageNum === currentPage
-//                     ? 'bg-blue-600 text-white'
+//                     ? 'bg-primary-600 text-white'
 //                     : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
 //                 }`}
 //               >
@@ -677,7 +677,7 @@
 //               <p className="text-sm text-slate-600 dark:text-slate-400">Total Reports</p>
 //               <p className="text-2xl font-bold text-slate-900 dark:text-white">{pagination.count}</p>
 //             </div>
-//             <FileText className="w-8 h-8 text-blue-500" />
+//             <FileText className="w-8 h-8 text-primary-500" />
 //           </div>
 //         </div>
         
@@ -723,7 +723,7 @@
 //             <select
 //               value={selectedSession}
 //               onChange={(e) => setSelectedSession(e.target.value)}
-//               className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+//               className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
 //             >
 //               <option value="">Select Session</option>
 //               {examSessions.map(session => (
@@ -746,7 +746,7 @@
 //                 value={filters.search}
 //                 onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
 //                 placeholder="Search by name, number, or class..."
-//                 className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+//                 className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
 //               />
 //             </div>
 //           </div>
@@ -774,7 +774,7 @@
 //               <select
 //                 value={filters.education_level}
 //                 onChange={(e) => setFilters(prev => ({ ...prev, education_level: e.target.value }))}
-//                 className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+//                 className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
 //               >
 //                 <option value="">All Levels</option>
 //                 <option value="NURSERY">Nursery</option>
@@ -791,7 +791,7 @@
 //               <select
 //                 value={filters.status}
 //                 onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-//                 className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+//                 className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
 //               >
 //                 <option value="">All Status</option>
 //                 <option value="DRAFT">Draft</option>
@@ -808,7 +808,7 @@
 //               <select
 //                 value={filters.has_head_remark}
 //                 onChange={(e) => setFilters(prev => ({ ...prev, has_head_remark: e.target.value }))}
-//                 className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+//                 className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
 //               >
 //                 <option value="">All</option>
 //                 <option value="yes">With Remark</option>
@@ -823,7 +823,7 @@
 //           <button
 //             onClick={() => setShowSignatureUpload(true)}
 //             disabled={selectedReports.length === 0}
-//             className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+//             className="px-4 py-2 rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
 //           >
 //             <PenTool className="w-4 h-4" />
 //             Apply Head Signature ({selectedReports.length})
@@ -852,7 +852,7 @@
 //       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
 //         {loading ? (
 //           <div className="flex items-center justify-center h-64">
-//             <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+//             <Loader2 className="w-8 h-8 animate-spin text-primary-500" />
 //           </div>
 //         ) : filteredReports.length === 0 ? (
 //           <div className="flex flex-col items-center justify-center h-64 text-slate-500 dark:text-slate-400">
@@ -871,7 +871,7 @@
 //                         type="checkbox"
 //                         checked={selectedReports.length === filteredReports.length && filteredReports.length > 0}
 //                         onChange={toggleSelectAll}
-//                         className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+//                         className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
 //                       />
 //                     </th>
 //                     <th className="px-4 py-3 text-left text-sm font-medium text-slate-700 dark:text-slate-300">Student</th>
@@ -892,7 +892,7 @@
 //                           type="checkbox"
 //                           checked={selectedReports.includes(report.id)}
 //                           onChange={() => toggleReportSelection(report.id)}
-//                           className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+//                           className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
 //                         />
 //                       </td>
 //                       <td className="px-4 py-3">
@@ -945,7 +945,7 @@
 //                             setHeadTeacherRemark(report.head_teacher_remark || '');
 //                             setShowRemarkModal(true);
 //                           }}
-//                           className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-blue-600 dark:text-blue-400 transition-colors"
+//                           className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-primary-600 dark:text-primary-400 transition-colors"
 //                           title="Edit Remark"
 //                         >
 //                           <Edit className="w-4 h-4" />
@@ -1015,7 +1015,7 @@
 //                   value={headTeacherRemark}
 //                   onChange={(e) => setHeadTeacherRemark(e.target.value)}
 //                   rows={6}
-//                   className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 resize-none"
+//                   className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 resize-none"
 //                   placeholder="Enter head teacher's remark..."
 //                 />
 //                 <p className="text-sm text-slate-500 mt-1">
@@ -1027,7 +1027,7 @@
 //                 <button
 //                   onClick={handleUpdateHeadRemark}
 //                   disabled={uploading || headTeacherRemark.length < 50}
-//                   className="flex-1 px-6 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+//                   className="flex-1 px-6 py-3 rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
 //                 >
 //                   {uploading ? (
 //                     <>
@@ -1089,7 +1089,7 @@
 //                     onClick={() => setHeadSignatureMode('existing')}
 //                     className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
 //                       headSignatureMode === 'existing'
-//                         ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm'
+//                         ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-sm'
 //                         : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
 //                     }`}
 //                   >
@@ -1099,7 +1099,7 @@
 //                     onClick={() => setHeadSignatureMode('new')}
 //                     className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
 //                       headSignatureMode === 'new'
-//                         ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm'
+//                         ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-sm'
 //                         : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
 //                     }`}
 //                   >
@@ -1152,7 +1152,7 @@
 //                       className="hidden"
 //                       id="head-signature-upload"
 //                     />
-//                     <label htmlFor="head-signature-upload" className="cursor-pointer text-blue-600 dark:text-blue-400 hover:underline font-medium">
+//                     <label htmlFor="head-signature-upload" className="cursor-pointer text-primary-600 dark:text-primary-400 hover:underline font-medium">
 //                       Choose signature image
 //                     </label>
 //                     <p className="text-xs text-slate-500 mt-1.5">PNG or JPEG · max 2MB</p>
@@ -1173,7 +1173,7 @@
 //                   <button
 //                     onClick={handleUploadHeadSignature}
 //                     disabled={!headSignatureFile || uploading}
-//                     className="w-full px-6 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 font-semibold"
+//                     className="w-full px-6 py-3 rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 font-semibold"
 //                   >
 //                     {uploading
 //                       ? <><Loader2 className="w-5 h-5 animate-spin" /> Uploading…</>
@@ -1326,6 +1326,7 @@ import api, {API_BASE_URL} from '@/services/api'
 // Types
 type EducationLevel = 'NURSERY' | 'PRIMARY' | 'JUNIOR_SECONDARY' | 'SENIOR_SECONDARY';
 
+import { PageHeader } from '@/components/ui/page';
 interface ExamSession {
   id: string;
   name: string;
@@ -2072,7 +2073,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                 disabled={loading}
                 className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
                   pageNum === currentPage
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-primary-600 text-white'
                     : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
@@ -2094,24 +2095,18 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-6">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
-              Remarks & Signatures Management
-            </h1>
-            <p className="text-slate-600 dark:text-slate-400">
-              Manage head teacher remarks, signatures, and school stamps for term reports
-            </p>
-          </div>
-        </div>
+    <div className="max-w-7xl mx-auto">
+      <div className="mb-6">
+        <PageHeader
+          eyebrow="Results"
+          title="Remarks & signatures"
+          description="Head teacher remarks, signatures and the school stamp on term reports."
+        />
       </div>
 
       {/* Background auto-fill progress banner (non-blocking) */}
       {autoFillRunning && (
-        <div className="mb-4 flex items-center gap-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded-xl px-4 py-3 text-sm text-blue-800 dark:text-blue-300">
+        <div className="mb-4 flex items-center gap-3 bg-primary-50 dark:bg-primary-950/40 border border-primary-200 dark:border-primary-900 rounded-xl px-4 py-3 text-sm text-primary-800 dark:text-primary-300">
           <Loader2 className="w-4 h-4 animate-spin" />
           Auto-filling remarks in the background: {autoFillProgress.done} / {autoFillProgress.total} done. You can keep working — this won't block you.
         </div>
@@ -2125,7 +2120,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
               <p className="text-sm text-slate-600 dark:text-slate-400">Total Reports</p>
               <p className="text-2xl font-bold text-slate-900 dark:text-white">{pagination.count}</p>
             </div>
-            <FileText className="w-8 h-8 text-blue-500" />
+            <FileText className="w-8 h-8 text-primary-500" />
           </div>
         </div>
 
@@ -2171,7 +2166,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
             <select
               value={selectedSession}
               onChange={(e) => setSelectedSession(e.target.value)}
-              className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
             >
               <option value="">Select Session</option>
               {examSessions.map(session => (
@@ -2194,7 +2189,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search by name, number, or class..."
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
               />
             </div>
           </div>
@@ -2230,7 +2225,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                     return { ...prev, education_level: level, class_id: keep ? prev.class_id : '' };
                   });
                 }}
-                className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">All Levels</option>
                 <option value="NURSERY">Nursery</option>
@@ -2256,7 +2251,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                     education_level: cls?.education_level_type ?? prev.education_level,
                   }));
                 }}
-                className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">All Classes</option>
                 {classOptions.map(c => (
@@ -2272,7 +2267,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
               <select
                 value={filters.status}
                 onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-                className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">All Status</option>
                 <option value="DRAFT">Draft</option>
@@ -2289,7 +2284,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
               <select
                 value={filters.has_head_remark}
                 onChange={(e) => setFilters(prev => ({ ...prev, has_head_remark: e.target.value }))}
-                className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">All</option>
                 <option value="yes">With Remark</option>
@@ -2304,7 +2299,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
           <button
             onClick={() => setShowSignatureUpload(true)}
             disabled={selectedReports.length === 0}
-            className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+            className="px-4 py-2 rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
           >
             <PenTool className="w-4 h-4" />
             Apply Head Signature ({selectedReports.length})
@@ -2313,7 +2308,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
           <button
             onClick={() => setShowStampUpload(true)}
             disabled={selectedReports.length === 0}
-            className="px-4 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+            className="px-4 py-2 rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
           >
             <Stamp className="w-4 h-4" />
             Apply School Stamp ({selectedReports.length})
@@ -2343,7 +2338,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
       <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+            <Loader2 className="w-8 h-8 animate-spin text-primary-500" />
           </div>
         ) : filteredReports.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 text-slate-500 dark:text-slate-400">
@@ -2362,7 +2357,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                         type="checkbox"
                         checked={selectedReports.length === filteredReports.length && filteredReports.length > 0}
                         onChange={toggleSelectAll}
-                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                       />
                     </th>
                     <th className="px-4 py-3 text-left text-sm font-medium text-slate-700 dark:text-slate-300">Student</th>
@@ -2383,7 +2378,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                           type="checkbox"
                           checked={selectedReports.includes(report.id)}
                           onChange={() => toggleReportSelection(report.id)}
-                          className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                          className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500"
                         />
                       </td>
                       <td className="px-4 py-3">
@@ -2436,7 +2431,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                             setHeadTeacherRemark(report.head_teacher_remark || '');
                             setShowRemarkModal(true);
                           }}
-                          className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-blue-600 dark:text-blue-400 transition-colors"
+                          className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-primary-600 dark:text-primary-400 transition-colors"
                           title="Edit Remark"
                         >
                           <Edit className="w-4 h-4" />
@@ -2517,7 +2512,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                   value={headTeacherRemark}
                   onChange={(e) => setHeadTeacherRemark(e.target.value)}
                   rows={6}
-                  className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="w-full px-4 py-3 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary-500 resize-none"
                   placeholder="Enter head teacher's remark, or click 'Use Suggested Remark' above..."
                 />
                 <p className="text-sm text-slate-500 mt-1">
@@ -2529,7 +2524,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                 <button
                   onClick={handleUpdateHeadRemark}
                   disabled={uploading || headTeacherRemark.length < 50}
-                  className="flex-1 px-6 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
                 >
                   {uploading ? (
                     <>
@@ -2591,7 +2586,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                     onClick={() => setHeadSignatureMode('existing')}
                     className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
                       headSignatureMode === 'existing'
-                        ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm'
+                        ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-sm'
                         : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                     }`}
                   >
@@ -2601,7 +2596,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                     onClick={() => setHeadSignatureMode('new')}
                     className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all ${
                       headSignatureMode === 'new'
-                        ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm'
+                        ? 'bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400 shadow-sm'
                         : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
                     }`}
                   >
@@ -2654,7 +2649,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                       className="hidden"
                       id="head-signature-upload"
                     />
-                    <label htmlFor="head-signature-upload" className="cursor-pointer text-blue-600 dark:text-blue-400 hover:underline font-medium">
+                    <label htmlFor="head-signature-upload" className="cursor-pointer text-primary-600 dark:text-primary-400 hover:underline font-medium">
                       Choose signature image
                     </label>
                     <p className="text-xs text-slate-500 mt-1.5">PNG or JPEG · max 2MB</p>
@@ -2675,7 +2670,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                   <button
                     onClick={handleUploadHeadSignature}
                     disabled={!headSignatureFile || uploading}
-                    className="w-full px-6 py-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 font-semibold"
+                    className="w-full px-6 py-3 rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 font-semibold"
                   >
                     {uploading
                       ? <><Loader2 className="w-5 h-5 animate-spin" /> Uploading…</>
@@ -2755,7 +2750,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                       className="hidden"
                       id="stamp-upload"
                     />
-                    <label htmlFor="stamp-upload" className="cursor-pointer text-purple-600 dark:text-purple-400 hover:underline">
+                    <label htmlFor="stamp-upload" className="cursor-pointer text-primary-600 dark:text-primary-400 hover:underline">
                       Choose stamp image
                     </label>
                     <p className="text-xs text-slate-500 mt-2">PNG or JPEG (max 2MB)</p>
@@ -2770,7 +2765,7 @@ const AdminRemarksManager: React.FC<AdminRemarksManagerProps> = () => {
                   <button
                     onClick={handleUploadSchoolStamp}
                     disabled={!schoolStampFile || uploading}
-                    className="w-full mt-4 px-6 py-3 rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                    className="w-full mt-4 px-6 py-3 rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
                   >
                     {uploading ? (
                       <>

@@ -182,9 +182,9 @@
 //     textTertiary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
 //     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
 //     borderHover: isDarkMode ? 'border-gray-600' : 'border-gray-300',
-//     iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
+//     iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
 //     iconSecondary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
-//     buttonPrimary: isDarkMode ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white',
+//     buttonPrimary: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
 //     buttonSecondary: isDarkMode ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
 //     buttonSuccess: isDarkMode ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white',
 //     buttonWarning: isDarkMode ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-600 hover:bg-orange-700 text-white',
@@ -487,7 +487,7 @@
 //     if (loadingFilters) {
 //       return (
 //         <div className="text-center py-8">
-//           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+//           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
 //           <p className={themeClasses.textSecondary}>Loading options...</p>
 //         </div>
 //       );
@@ -515,7 +515,7 @@
 //                   onClick={() => handleSessionSelection(session)}
 //                   className={`p-6 rounded-xl border-2 transition-all duration-200 ${
 //                     selections.academicSession?.name === session
-//                       ? `border-blue-500 ${isDarkMode ? 'bg-blue-900/30 text-blue-300' : 'bg-blue-50 text-blue-700'}`
+//                       ? `border-primary-500 ${isDarkMode ? 'bg-primary-900/30 text-primary-300' : 'bg-primary-50 text-primary-700'}`
 //                       : `${themeClasses.border} hover:${themeClasses.borderHover} hover:${themeClasses.bgSecondary} ${themeClasses.textPrimary}`
 //                   }`}
 //                 >
@@ -546,7 +546,7 @@
 //                   onClick={() => handleTermSelection(term)}
 //                   className={`p-6 rounded-xl border-2 transition-all duration-200 ${
 //                     selections.term?.name === term
-//                       ? `border-blue-500 ${isDarkMode ? 'bg-blue-900/30 text-blue-300' : 'bg-blue-50 text-blue-700'}`
+//                       ? `border-primary-500 ${isDarkMode ? 'bg-primary-900/30 text-primary-300' : 'bg-primary-50 text-primary-700'}`
 //                       : `${themeClasses.border} hover:${themeClasses.borderHover} hover:${themeClasses.bgSecondary} ${themeClasses.textPrimary}`
 //                   }`}
 //                 >
@@ -577,7 +577,7 @@
 //                   onClick={() => handleClassSelection(className)}
 //                   className={`p-4 rounded-xl border-2 transition-all duration-200 ${
 //                     selections.class?.name === className
-//                       ? `border-blue-500 ${isDarkMode ? 'bg-blue-900/30 text-blue-300' : 'bg-blue-50 text-blue-700'}`
+//                       ? `border-primary-500 ${isDarkMode ? 'bg-primary-900/30 text-primary-300' : 'bg-primary-50 text-primary-700'}`
 //                       : `${themeClasses.border} hover:${themeClasses.borderHover} hover:${themeClasses.bgSecondary} ${themeClasses.textPrimary}`
 //                   }`}
 //                 >
@@ -602,7 +602,7 @@
 //                 onClick={() => handleResultTypeSelection('termly')}
 //                 className={`p-6 rounded-xl border-2 transition-all duration-200 ${
 //                   selections.resultType === 'termly'
-//                     ? `border-blue-500 ${isDarkMode ? 'bg-blue-900/30 text-blue-300' : 'bg-blue-50 text-blue-700'}`
+//                     ? `border-primary-500 ${isDarkMode ? 'bg-primary-900/30 text-primary-300' : 'bg-primary-50 text-primary-700'}`
 //                     : `${themeClasses.border} hover:${themeClasses.borderHover} hover:${themeClasses.bgSecondary} ${themeClasses.textPrimary}`
 //                 }`}
 //               >
@@ -613,7 +613,7 @@
 //                 onClick={() => handleResultTypeSelection('session')}
 //                 className={`p-6 rounded-xl border-2 transition-all duration-200 ${
 //                   selections.resultType === 'session'
-//                     ? `border-blue-500 ${isDarkMode ? 'bg-blue-900/30 text-blue-300' : 'bg-blue-50 text-blue-700'}`
+//                     ? `border-primary-500 ${isDarkMode ? 'bg-primary-900/30 text-primary-300' : 'bg-primary-50 text-primary-700'}`
 //                     : `${themeClasses.border} hover:${themeClasses.borderHover} hover:${themeClasses.bgSecondary} ${themeClasses.textPrimary}`
 //                 }`}
 //               >
@@ -745,7 +745,7 @@
 //                       value={username}
 //                       onChange={(e) => setUsername(e.target.value)}
 //                       placeholder="Enter student username or admission number"
-//                       className={`w-full px-4 py-3 border ${themeClasses.border} rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${themeClasses.bgCard} ${themeClasses.textPrimary}`}
+//                       className={`w-full px-4 py-3 border ${themeClasses.border} rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${themeClasses.bgCard} ${themeClasses.textPrimary}`}
 //                       onKeyPress={(e) => e.key === 'Enter' && handleSearchStudent()}
 //                     />
 //                   </div>
@@ -774,9 +774,9 @@
 //             // Step 2: Result selection
 //             <div className="space-y-6">
 //               {/* Student Info */}
-//               <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 mb-6">
+//               <div className="bg-primary-50 dark:bg-primary-900/20 rounded-lg p-4 mb-6">
 //                 <div className="flex items-center space-x-4">
-//                   <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
+//                   <div className="w-12 h-12 bg-primary-600 rounded-full flex items-center justify-center">
 //                     <User className="text-white" size={24} />
 //                   </div>
 //                   <div className="flex-1">
@@ -789,7 +789,7 @@
 //                   </div>
 //                   <button
 //                     onClick={resetForm}
-//                     className="text-sm text-blue-600 hover:text-blue-700 px-3 py-1 rounded hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors"
+//                     className="text-sm text-primary-600 hover:text-primary-700 px-3 py-1 rounded hover:bg-primary-100 dark:hover:bg-primary-900/30 transition-colors"
 //                   >
 //                     Change Student
 //                   </button>
@@ -820,7 +820,7 @@
 //                     <div
 //                       key={step}
 //                       className={`w-3 h-3 rounded-full transition-colors ${
-//                         step <= currentStep ? 'bg-blue-600' : 'bg-gray-300'
+//                         step <= currentStep ? 'bg-primary-600' : 'bg-gray-300'
 //                       }`}
 //                     />
 //                   ))}

@@ -74,7 +74,7 @@ const ChoiceOptions: React.FC<{
   return (
     <div className="mt-5">
       {multiple && (
-        <p className="mb-2.5 text-[0.85em] font-semibold text-indigo-700 dark:text-indigo-300">Choose all that apply.</p>
+        <p className="mb-2.5 text-[0.85em] font-semibold text-primary-700 dark:text-primary-300">Choose all that apply.</p>
       )}
       <div
         className={question.kind === 'true_false' ? 'grid grid-cols-1 gap-2.5 sm:grid-cols-2' : 'space-y-2.5'}
@@ -93,18 +93,18 @@ const ChoiceOptions: React.FC<{
               onClick={() => onChoose(multiple ? toggleKey(selected, option.key) : chosen ? '' : option.key)}
               className={`flex w-full items-start gap-3 rounded-xl border-2 px-4 py-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                 chosen
-                  ? 'border-indigo-600 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-900/40'
+                  ? 'border-primary-600 bg-primary-50 dark:border-primary-400 dark:bg-primary-900/40'
                   : 'border-slate-200 bg-white hover:border-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-slate-500'
               }`}
             >
               <span className={`flex h-8 w-8 flex-shrink-0 items-center justify-center border-2 text-[0.85em] font-bold ${
                 multiple ? 'rounded-md' : 'rounded-full'
-              } ${chosen ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-400 text-slate-600 dark:text-slate-300'}`}>
+              } ${chosen ? 'border-primary-600 bg-primary-600 text-white' : 'border-slate-400 text-slate-600 dark:text-slate-300'}`}>
                 {OPTION_LETTERS[index]}
               </span>
               <SafeHtml html={option.text} className="cbt-content min-w-0 flex-1 pt-1" />
               {multiple && chosen && (
-                <Check className="mt-1.5 h-5 w-5 flex-shrink-0 text-indigo-600 dark:text-indigo-300" aria-hidden="true" />
+                <Check className="mt-1.5 h-5 w-5 flex-shrink-0 text-primary-600 dark:text-primary-300" aria-hidden="true" />
               )}
             </button>
           );
@@ -137,7 +137,7 @@ const NumberAnswer: React.FC<{
           aria-describedby={`${id}-help`}
           aria-invalid={unreadable}
           className={`w-full max-w-xs rounded-xl border-2 bg-white px-4 py-3 text-[1.1em] focus:outline-none dark:bg-slate-800 ${
-            unreadable ? 'border-amber-500 focus:border-amber-600' : 'border-slate-200 focus:border-indigo-500 dark:border-slate-700'
+            unreadable ? 'border-amber-500 focus:border-amber-600' : 'border-slate-200 focus:border-primary-500 dark:border-slate-700'
           }`}
         />
         {question.unit && <span className="text-[1em] font-medium text-slate-700 dark:text-slate-200">{question.unit}</span>}
@@ -164,12 +164,12 @@ const QuestionView: React.FC<Props> = ({
 }) => (
   <div style={{ fontSize }} className="text-slate-900 dark:text-slate-100">
     {sectionTitle && (
-      <div className="mb-4 rounded-lg bg-indigo-50 px-4 py-2 dark:bg-indigo-900/30">
-        <p className="text-[0.8em] font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300">{sectionTitle}</p>
+      <div className="mb-4 rounded-lg bg-primary-50 px-4 py-2 dark:bg-primary-900/30">
+        <p className="text-[0.8em] font-semibold uppercase tracking-wide text-primary-700 dark:text-primary-300">{sectionTitle}</p>
         {/* pre-line: a comprehension passage keeps its paragraphs. */}
-        {sectionInstructions && <p className="mt-0.5 whitespace-pre-line text-[0.85em] text-indigo-900 dark:text-indigo-200">{sectionInstructions}</p>}
+        {sectionInstructions && <p className="mt-0.5 whitespace-pre-line text-[0.85em] text-primary-900 dark:text-primary-200">{sectionInstructions}</p>}
         {sectionPassage && (
-          <div className="mt-3 max-h-[60vh] overflow-y-auto rounded-md border border-indigo-200 bg-white px-4 py-3 text-[0.95em] leading-relaxed whitespace-pre-line text-slate-900 dark:border-indigo-800 dark:bg-slate-800 dark:text-slate-100">
+          <div className="mt-3 max-h-[60vh] overflow-y-auto rounded-md border border-primary-200 bg-white px-4 py-3 text-[0.95em] leading-relaxed whitespace-pre-line text-slate-900 dark:border-primary-800 dark:bg-slate-800 dark:text-slate-100">
             {sectionPassage}
           </div>
         )}
@@ -178,11 +178,11 @@ const QuestionView: React.FC<Props> = ({
     {/* Further into the section the passage is one tap away, for questions
         that send the student back to it. */}
     {!sectionTitle && sectionRecap && (
-      <details className="mb-4 rounded-lg bg-indigo-50 px-4 py-2 dark:bg-indigo-900/30">
-        <summary className="cursor-pointer text-[0.8em] font-semibold text-indigo-700 dark:text-indigo-300">
+      <details className="mb-4 rounded-lg bg-primary-50 px-4 py-2 dark:bg-primary-900/30">
+        <summary className="cursor-pointer text-[0.8em] font-semibold text-primary-700 dark:text-primary-300">
           Read the passage / instructions again
         </summary>
-        <p className="mt-2 whitespace-pre-line text-[0.85em] text-indigo-900 dark:text-indigo-200">{sectionRecap}</p>
+        <p className="mt-2 whitespace-pre-line text-[0.85em] text-primary-900 dark:text-primary-200">{sectionRecap}</p>
       </details>
     )}
     {sectionClip}
@@ -220,7 +220,7 @@ const QuestionView: React.FC<Props> = ({
           rows={10}
           maxLength={20000}
           spellCheck={false}
-          className="mt-1 w-full rounded-xl border-2 border-slate-200 bg-white p-3 leading-relaxed focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
+          className="mt-1 w-full rounded-xl border-2 border-slate-200 bg-white p-3 leading-relaxed focus:border-primary-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
         />
         <p className="text-right text-[0.75em] text-slate-500">{(answer?.text_answer ?? '').length.toLocaleString()} / 20,000</p>
       </div>

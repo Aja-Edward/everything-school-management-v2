@@ -81,12 +81,12 @@ const TemplateApplyModal: React.FC<TemplateApplyModalProps> = ({
 
         <form onSubmit={handleApply} className="p-6 space-y-6">
           {/* Template Preview */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <FileText className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <FileText className="w-5 h-5 text-primary-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <h3 className="font-semibold text-blue-900 mb-2">Template Structure</h3>
-                <div className="space-y-2 text-sm text-blue-900">
+                <h3 className="font-semibold text-primary-900 mb-2">Template Structure</h3>
+                <div className="space-y-2 text-sm text-primary-900">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <span className="font-medium">Education Level:</span>{' '}
@@ -102,7 +102,7 @@ const TemplateApplyModal: React.FC<TemplateApplyModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-blue-300">
+                  <div className="pt-2 border-t border-primary-300">
                     <div className="font-medium mb-1">Sections:</div>
                     <ul className="space-y-1">
                       {template.structure?.sections?.map((section: any, index: number) => (

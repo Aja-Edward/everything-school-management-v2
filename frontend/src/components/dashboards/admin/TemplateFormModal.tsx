@@ -315,7 +315,7 @@ const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
 
                     <div className="col-span-2">
                       <label className="block text-xs font-medium mb-1">
-                        Total Marks: <span className="text-blue-600 font-bold">{section.totalMarks}</span>
+                        Total Marks: <span className="text-primary-600 font-bold">{section.totalMarks}</span>
                       </label>
                     </div>
 
@@ -334,9 +334,9 @@ const TemplateFormModal: React.FC<TemplateFormModalProps> = ({
               ))}
             </div>
 
-            <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+            <div className="mt-4 p-4 bg-primary-50 rounded-lg">
               <div className="text-sm font-semibold">
-                Total Exam Marks: <span className="text-2xl text-blue-600">{calculateTotalMarks()}</span>
+                Total Exam Marks: <span className="text-2xl text-primary-600">{calculateTotalMarks()}</span>
               </div>
             </div>
           </div>

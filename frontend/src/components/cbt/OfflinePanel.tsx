@@ -14,7 +14,7 @@ interface Props {
 
 const card = 'rounded-xl border border-slate-200 p-4 dark:border-slate-700';
 const button = 'flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800';
-const primary = 'flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50';
+const primary = 'flex items-center gap-1.5 rounded-lg bg-primary-600 px-3 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50';
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -117,7 +117,7 @@ const OfflinePanel: React.FC<Props> = ({ paper, onImported }) => {
     <div className="space-y-4">
       <div className={`${card} bg-slate-50 dark:bg-slate-900/40`}>
         <h3 className="flex items-center gap-2 font-semibold text-slate-900 dark:text-white">
-          <WifiOff className="h-4 w-4 text-indigo-600" /> Sit this paper on the school's exam station
+          <WifiOff className="h-4 w-4 text-primary-600" /> Sit this paper on the school's exam station
         </h3>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
           For a computer lab without reliable internet. The station is a computer on the school's own network that
@@ -147,11 +147,11 @@ const OfflinePanel: React.FC<Props> = ({ paper, onImported }) => {
       {progress && <p className="text-sm text-slate-600 dark:text-slate-300">{progress}</p>}
 
       {made && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-900/30">
-          <p className="font-semibold text-indigo-900 dark:text-indigo-100">
+        <div className="rounded-xl border border-primary-200 bg-primary-50 p-4 dark:border-primary-800 dark:bg-primary-900/30">
+          <p className="font-semibold text-primary-900 dark:text-primary-100">
             Package made for {plural(made.slips.length, 'student')}, and its file downloaded.
           </p>
-          <p className="mt-1 text-sm text-indigo-900 dark:text-indigo-200">
+          <p className="mt-1 text-sm text-primary-900 dark:text-primary-200">
             The PINs are shown only now. Print the slips before you leave this page. If they are lost, make a new
             package and load that onto the station instead.
           </p>

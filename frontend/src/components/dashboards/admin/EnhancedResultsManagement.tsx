@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { ui, PageHeader } from '@/components/ui/page';
 import {
   Eye, Edit, Trash2, CheckCircle, Award, FileText,
   Search, User, AlertCircle, Plus, ChevronLeft,
@@ -279,7 +280,7 @@ function DetailModal({ report, level, onClose, onApprove, onPublish, onUnpublish
             {report.status === 'APPROVED' && (
               <button
                 onClick={onPublish}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 transition-colors"
               >
                 <Award className="w-4 h-4" /> Publish
               </button>
@@ -428,15 +429,15 @@ function DetailModal({ report, level, onClose, onApprove, onPublish, onUnpublish
           {(report.class_teacher_remark || report.head_teacher_remark) && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {report.class_teacher_remark && (
-                <div className="bg-blue-50 rounded-xl p-4">
-                  <p className="text-xs font-semibold text-blue-700 mb-1">Class Teacher Remark</p>
-                  <p className="text-sm text-blue-900">{report.class_teacher_remark}</p>
+                <div className="bg-primary-50 rounded-xl p-4">
+                  <p className="text-xs font-semibold text-primary-700 mb-1">Class Teacher Remark</p>
+                  <p className="text-sm text-primary-900">{report.class_teacher_remark}</p>
                 </div>
               )}
               {report.head_teacher_remark && (
-                <div className="bg-violet-50 rounded-xl p-4">
-                  <p className="text-xs font-semibold text-violet-700 mb-1">Head Teacher Remark</p>
-                  <p className="text-sm text-violet-900">{report.head_teacher_remark}</p>
+                <div className="bg-primary-50 rounded-xl p-4">
+                  <p className="text-xs font-semibold text-primary-700 mb-1">Head Teacher Remark</p>
+                  <p className="text-sm text-primary-900">{report.head_teacher_remark}</p>
                 </div>
               )}
             </div>
@@ -1179,9 +1180,9 @@ const EnhancedResultsManagement: React.FC = () => {
   // would swap the page (and the search box being typed in) for a spinner.
   if (trLoading && activeTab === 'term-reports' && !trLoadedOnce.current) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="py-24 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin mx-auto mb-4" />
+          <div className="w-12 h-12 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin mx-auto mb-4" />
           <p className="text-slate-600 font-medium">Loading results…</p>
         </div>
       </div>
@@ -1190,13 +1191,13 @@ const EnhancedResultsManagement: React.FC = () => {
 
   if (trError && activeTab === 'term-reports') {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="py-24 flex items-center justify-center">
         <div className="bg-white rounded-2xl border border-red-200 p-8 text-center max-w-sm">
           <AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-3" />
           <p className="text-slate-700 font-medium mb-4">{trError}</p>
           <button
             onClick={() => loadTermReports()}
-            className="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800"
+            className={ui.btnPrimary}
           >
             Retry
           </button>
@@ -1217,7 +1218,7 @@ const EnhancedResultsManagement: React.FC = () => {
               setTermId(null); // wait for the new session's terms
               setSessionId(Number(e.target.value));
             }}
-            className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+            className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-400 outline-none"
           >
             {sessions.map((s) => (
               <option key={s.id} value={s.id}>
@@ -1233,12 +1234,12 @@ const EnhancedResultsManagement: React.FC = () => {
             key={t.id}
             onClick={() => setTermId(t.id)}
             className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-1.5 ${
-              termId === t.id ? 'bg-violet-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+              termId === t.id ? 'bg-primary-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
             }`}
           >
             {t.name}
             {t.is_current && (
-              <span className={`text-[10px] font-semibold uppercase ${termId === t.id ? 'text-violet-100' : 'text-violet-500'}`}>
+              <span className={`text-[10px] font-semibold uppercase ${termId === t.id ? 'text-primary-100' : 'text-primary-500'}`}>
                 current
               </span>
             )}
@@ -1248,7 +1249,7 @@ const EnhancedResultsManagement: React.FC = () => {
           onClick={() => setTermId('ALL')}
           className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
             termId === 'ALL'
-              ? 'bg-violet-600 text-white shadow-sm'
+              ? 'bg-primary-600 text-white shadow-sm'
               : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
           }`}
         >
@@ -1261,42 +1262,39 @@ const EnhancedResultsManagement: React.FC = () => {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="max-w-screen-xl mx-auto px-4 py-8 space-y-6">
+    <div>
+      <div className="max-w-7xl mx-auto space-y-6">
 
-        {/* ── Page header ──────────────────────────────────────────────────── */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">Results Management</h1>
-            <p className="text-slate-500 text-sm mt-1">Approve and publish subject results to generate term reports</p>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={() => setShowAddForm(true)}
-              className="flex items-center gap-1.5 px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-medium hover:bg-slate-800 transition-colors"
-            >
-              <Plus className="w-4 h-4" /> Record Result
-            </button>
-            <button
-              onClick={handleRefresh}
-              disabled={trRefreshing || trLoading || srLoading}
-              className="flex items-center gap-1.5 px-3 py-2 border border-slate-300 rounded-xl text-slate-600 text-sm hover:bg-white transition-colors disabled:opacity-50"
-            >
-              <RefreshCw className={`w-4 h-4 ${(trRefreshing || trLoading || srLoading) ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
-            {activeTab === 'term-reports' && (
+        <PageHeader
+          eyebrow="Results"
+          title="Results"
+          description="Approve and publish subject results, then generate and publish term reports."
+          actions={
+            <>
               <button
-                onClick={handleRecalculatePositions}
-                disabled={trActionLoading === 'positions' || reports.length === 0}
-                className="flex items-center gap-1.5 px-3 py-2 bg-amber-500 text-white rounded-xl text-sm font-medium hover:bg-amber-600 disabled:opacity-50 transition-colors"
+                onClick={handleRefresh}
+                disabled={trRefreshing || trLoading || srLoading}
+                className={ui.btnSecondary}
               >
-                <RefreshCw className={`w-4 h-4 ${trActionLoading === 'positions' ? 'animate-spin' : ''}`} />
-                Recalculate Positions
+                <RefreshCw className={`w-4 h-4 ${(trRefreshing || trLoading || srLoading) ? 'animate-spin' : ''}`} />
+                Refresh
               </button>
-            )}
-          </div>
-        </div>
+              {activeTab === 'term-reports' && (
+                <button
+                  onClick={handleRecalculatePositions}
+                  disabled={trActionLoading === 'positions' || reports.length === 0}
+                  className={ui.btnSecondary}
+                >
+                  <RefreshCw className={`w-4 h-4 ${trActionLoading === 'positions' ? 'animate-spin' : ''}`} />
+                  Recalculate positions
+                </button>
+              )}
+              <button onClick={() => setShowAddForm(true)} className={ui.btnPrimary}>
+                <Plus className="w-4 h-4" /> Record result
+              </button>
+            </>
+          }
+        />
 
         {/* ── Tab switcher ─────────────────────────────────────────────────── */}
         <div className="flex gap-1 bg-slate-100 p-1 rounded-xl w-fit">
@@ -1351,7 +1349,7 @@ const EnhancedResultsManagement: React.FC = () => {
                     placeholder="Search student name, admission no. or subject…"
                     value={srSearch}
                     onChange={(e) => setSrSearch(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                    className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-400 outline-none"
                   />
                 </div>
                 <select
@@ -1363,7 +1361,7 @@ const EnhancedResultsManagement: React.FC = () => {
                     const cls = classes.find((c) => String(c.id) === srFilterClass);
                     if (cls && level !== 'all' && cls.education_level_type !== level) setSrFilterClass('');
                   }}
-                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-400 outline-none"
                 >
                   <option value="all">All Levels</option>
                   {EDUCATION_LEVELS.map((l) => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
@@ -1375,7 +1373,7 @@ const EnhancedResultsManagement: React.FC = () => {
                     setSrFilterClass(e.target.value);
                     if (cls?.education_level_type) setSrFilterLevel(cls.education_level_type);
                   }}
-                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-400 outline-none"
                 >
                   <option value="">All Classes</option>
                   {classesFor(srFilterLevel).map((c) => (
@@ -1385,7 +1383,7 @@ const EnhancedResultsManagement: React.FC = () => {
                 <select
                   value={srFilterStatus}
                   onChange={(e) => setSrFilterStatus(e.target.value)}
-                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-400 outline-none"
                 >
                   <option value="all">All Statuses</option>
                   <option value="DRAFT">Draft</option>
@@ -1407,7 +1405,7 @@ const EnhancedResultsManagement: React.FC = () => {
                   <button
                     onClick={handleSrBulkPublish}
                     disabled={srActionLoading === 'bulk'}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 disabled:opacity-50"
                   >
                     <Award className="w-3.5 h-3.5" /> Publish All
                   </button>
@@ -1436,7 +1434,7 @@ const EnhancedResultsManagement: React.FC = () => {
             <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
               {srLoading ? (
                 <div className="flex items-center justify-center py-16">
-                  <div className="w-8 h-8 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin" />
+                  <div className="w-8 h-8 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin" />
                 </div>
               ) : subjectResults.length === 0 ? (
                 <div className="py-16 text-center">
@@ -1463,7 +1461,7 @@ const EnhancedResultsManagement: React.FC = () => {
                                 : Array.from(new Set([...srSelectedIds, ...pageIds]))
                               );
                             }}
-                            className="rounded border-slate-300 text-violet-600"
+                            className="rounded border-slate-300 text-primary-600"
                           />
                         </th>
                         {['Student', 'Level', 'Subject', 'Session', 'CA', 'Exam', 'Total', 'Grade', 'Remark', 'Status', 'Actions'].map((h) => (
@@ -1503,13 +1501,13 @@ const EnhancedResultsManagement: React.FC = () => {
                                     ? prev.filter((x) => x !== String(r.id))
                                     : [...prev, String(r.id)]
                                 )}
-                                className="rounded border-slate-300 text-violet-600"
+                                className="rounded border-slate-300 text-primary-600"
                               />
                             </td>
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-2">
-                                <div className="w-7 h-7 rounded-full bg-violet-100 flex items-center justify-center shrink-0">
-                                  <User className="w-3.5 h-3.5 text-violet-600" />
+                                <div className="w-7 h-7 rounded-full bg-primary-100 flex items-center justify-center shrink-0">
+                                  <User className="w-3.5 h-3.5 text-primary-600" />
                                 </div>
                                 <div>
                                   <p className="font-medium text-slate-900 text-xs leading-tight">{r.student?.full_name || '—'}</p>
@@ -1563,7 +1561,7 @@ const EnhancedResultsManagement: React.FC = () => {
                                   <button
                                     onClick={() => handleSrPublish(r)}
                                     disabled={isActing}
-                                    className="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 disabled:opacity-40"
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 disabled:opacity-40"
                                     title="Publish"
                                   >
                                     <Award className="w-4 h-4" />
@@ -1588,7 +1586,7 @@ const EnhancedResultsManagement: React.FC = () => {
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                                 {isActing && (
-                                  <div className="w-4 h-4 border-2 border-violet-400 border-t-transparent rounded-full animate-spin ml-1" />
+                                  <div className="w-4 h-4 border-2 border-primary-400 border-t-transparent rounded-full animate-spin ml-1" />
                                 )}
                               </div>
                             </td>
@@ -1608,7 +1606,7 @@ const EnhancedResultsManagement: React.FC = () => {
                     <select
                       value={srPageSize}
                       onChange={(e) => setSrPageSize(Number(e.target.value))}
-                      className="px-2 py-1 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-violet-400 outline-none"
+                      className="px-2 py-1 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-primary-400 outline-none"
                     >
                       {SR_PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
                     </select>
@@ -1644,7 +1642,7 @@ const EnhancedResultsManagement: React.FC = () => {
             </div>
 
             {/* Info banner */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-sm text-blue-700 flex items-start gap-2">
+            <div className="bg-primary-50 border border-primary-200 rounded-xl px-4 py-3 text-sm text-primary-700 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
               <span>
                 <strong>How it works:</strong> Approving a subject result locks the score. Publishing makes it
@@ -1681,13 +1679,13 @@ const EnhancedResultsManagement: React.FC = () => {
                     placeholder="Search student name or admission no.…"
                     value={trFilters.search}
                     onChange={(e) => setTrFilters((f) => ({ ...f, search: e.target.value }))}
-                    className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                    className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-400 outline-none"
                   />
                 </div>
                 <select
                   value={trFilters.status}
                   onChange={(e) => setTrFilters((f) => ({ ...f, status: e.target.value as any }))}
-                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-400 outline-none"
                 >
                   <option value="all">All Statuses</option>
                   <option value="DRAFT">Draft</option>
@@ -1704,7 +1702,7 @@ const EnhancedResultsManagement: React.FC = () => {
                       return { ...f, level, classId: keepClass ? f.classId : '' };
                     });
                   }}
-                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-400 outline-none"
                 >
                   <option value="all">All Levels</option>
                   {EDUCATION_LEVELS.map((l) => <option key={l} value={l}>{LEVEL_LABELS[l]}</option>)}
@@ -1722,7 +1720,7 @@ const EnhancedResultsManagement: React.FC = () => {
                       level: cls?.education_level_type ?? f.level,
                     }));
                   }}
-                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                  className="px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-primary-400 outline-none"
                 >
                   <option value="">All Classes</option>
                   {classesFor(trFilters.level).map((c) => (
@@ -1733,7 +1731,7 @@ const EnhancedResultsManagement: React.FC = () => {
               {(trFilters.status !== 'all' || trFilters.level !== 'all' || trFilters.classId || trFilters.search) && (
                 <button
                   onClick={() => setTrFilters({ search: '', status: 'all', level: 'all', classId: '' })}
-                  className="mt-3 text-xs text-violet-600 hover:underline"
+                  className="mt-3 text-xs text-primary-600 hover:underline"
                 >
                   Clear filters
                 </button>
@@ -1759,7 +1757,7 @@ const EnhancedResultsManagement: React.FC = () => {
                     <button
                       onClick={handleTrBulkPublish}
                       disabled={trActionLoading === 'bulk'}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-violet-600 text-white text-sm font-medium rounded-lg hover:bg-violet-700 disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 disabled:opacity-50"
                     >
                       <Award className="w-3.5 h-3.5" /> Publish
                     </button>
@@ -1786,7 +1784,7 @@ const EnhancedResultsManagement: React.FC = () => {
                           type="checkbox"
                           checked={reports.length > 0 && reports.every((r) => trSelectedIds.includes(r.id))}
                           onChange={handleTrSelectAllPage}
-                          className="rounded border-slate-300 text-violet-600 focus:ring-violet-400"
+                          className="rounded border-slate-300 text-primary-600 focus:ring-primary-400"
                         />
                       </th>
                       {['Student', 'Level', 'Term / Session', 'Subjects', 'Average', 'Grade', 'Position', 'Status', 'Updated', 'Actions'].map((h) => (
@@ -1820,13 +1818,13 @@ const EnhancedResultsManagement: React.FC = () => {
                                     ? prev.filter((x) => x !== report.id)
                                     : [...prev, report.id]
                                 )}
-                                className="rounded border-slate-300 text-violet-600 focus:ring-violet-400"
+                                className="rounded border-slate-300 text-primary-600 focus:ring-primary-400"
                               />
                             </td>
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-full bg-violet-100 flex items-center justify-center flex-shrink-0">
-                                  <User className="w-4 h-4 text-violet-600" />
+                                <div className="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                                  <User className="w-4 h-4 text-primary-600" />
                                 </div>
                                 <div>
                                   <p className="font-medium text-slate-900 leading-tight">{report.student?.full_name || 'N/A'}</p>
@@ -1853,7 +1851,7 @@ const EnhancedResultsManagement: React.FC = () => {
                               <div className="flex items-center justify-center gap-1">
                                 <button
                                   onClick={() => openReport(report, (full) => setDetailReport(full))}
-                                  className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors"
                                   title="View"
                                 >
                                   <Eye className="w-4 h-4" />
@@ -1883,7 +1881,7 @@ const EnhancedResultsManagement: React.FC = () => {
                                   <button
                                     onClick={() => handleTrPublish(report)}
                                     disabled={isActing}
-                                    className="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 transition-colors disabled:opacity-40"
+                                    className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-primary-50 transition-colors disabled:opacity-40"
                                     title="Publish"
                                   >
                                     <Award className="w-4 h-4" />
@@ -1932,7 +1930,7 @@ const EnhancedResultsManagement: React.FC = () => {
                     <select
                       value={trPageSize}
                       onChange={(e) => setTrPageSize(Number(e.target.value))}
-                      className="px-2 py-1 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-violet-400 outline-none"
+                      className="px-2 py-1 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-primary-400 outline-none"
                     >
                       {[10, 20, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
                     </select>
@@ -1968,7 +1966,7 @@ const EnhancedResultsManagement: React.FC = () => {
                               onClick={() => setTrCurrentPage(p as number)}
                               className={`min-w-[2.25rem] h-9 rounded-lg border text-sm font-medium transition-colors ${
                                 trCurrentPage === p
-                                  ? 'bg-violet-600 border-violet-600 text-white'
+                                  ? 'bg-primary-600 border-primary-600 text-white'
                                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                               }`}
                             >

@@ -312,7 +312,7 @@
 //   if (loading) {
 //     return (
 //       <div className="flex items-center justify-center min-h-screen">
-//         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+//         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
 //       </div>
 //     );
 //   }
@@ -326,7 +326,7 @@
 //             resetForm();
 //             setShowForm(true);
 //           }}
-//           className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700"
+//           className="bg-primary-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-primary-700"
 //         >
 //           <Plus className="w-4 h-4" />
 //           Add Schedule
@@ -366,7 +366,7 @@
 //                         {schedule.is_active ? 'Active' : 'Inactive'}
 //                       </span>
 //                       {schedule.is_default && (
-//                         <span className="text-blue-600 font-semibold">Default</span>
+//                         <span className="text-primary-600 font-semibold">Default</span>
 //                       )}
 //                     </div>
 //                   </div>
@@ -374,7 +374,7 @@
 //                     {!schedule.is_default && (
 //                       <button
 //                         onClick={() => handleSetDefault(schedule.id!)}
-//                         className="text-blue-600 hover:text-blue-800 text-sm"
+//                         className="text-primary-600 hover:text-primary-800 text-sm"
 //                       >
 //                         Set Default
 //                       </button>
@@ -427,7 +427,7 @@
 //                   type="text"
 //                   value={formData.name}
 //                   onChange={(e) => setFormData({...formData, name: e.target.value})}
-//                   className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+//                   className="w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
 //                   placeholder="e.g., First Term 2024"
 //                   required
 //                 />
@@ -440,7 +440,7 @@
 //                 <textarea
 //                   value={formData.description}
 //                   onChange={(e) => setFormData({...formData, description: e.target.value})}
-//                   className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+//                   className="w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
 //                   rows={3}
 //                   placeholder="Brief description of the exam schedule"
 //                 />
@@ -454,7 +454,7 @@
 //                   <select
 //                     value={formData.academic_session || ''}
 //                     onChange={(e) => setFormData({...formData, academic_session: parseInt(e.target.value) || null})}
-//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
 //                     required
 //                   >
 //                     <option value="">Select Academic Session</option>
@@ -473,7 +473,7 @@
 //                   <select
 //                     value={formData.term || ''}
 //                     onChange={(e) => setFormData({...formData, term: parseInt(e.target.value) || null})}
-//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
 //                     required
 //                   >
 //                     <option value="">Select Term</option>
@@ -495,7 +495,7 @@
 //                     type="date"
 //                     value={formData.start_date}
 //                     onChange={(e) => setFormData({...formData, start_date: e.target.value})}
-//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
 //                     required
 //                   />
 //                 </div>
@@ -508,7 +508,7 @@
 //                     type="date"
 //                     value={formData.end_date}
 //                     onChange={(e) => setFormData({...formData, end_date: e.target.value})}
-//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
 //                     required
 //                   />
 //                 </div>
@@ -523,7 +523,7 @@
 //                     type="datetime-local"
 //                     value={formData.registration_start || ''}
 //                     onChange={(e) => setFormData({...formData, registration_start: e.target.value})}
-//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
 //                   />
 //                 </div>
 
@@ -535,7 +535,7 @@
 //                     type="datetime-local"
 //                     value={formData.registration_end || ''}
 //                     onChange={(e) => setFormData({...formData, registration_end: e.target.value})}
-//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+//                     className="w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
 //                   />
 //                 </div>
 //               </div>
@@ -548,7 +548,7 @@
 //                   type="date"
 //                   value={formData.results_publication_date || ''}
 //                   onChange={(e) => setFormData({...formData, results_publication_date: e.target.value})}
-//                   className="w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+//                   className="w-full p-2 border border-gray-300 rounded-md focus:ring-primary-500 focus:border-primary-500"
 //                 />
 //               </div>
 
@@ -597,7 +597,7 @@
 //                 </button>
 //                 <button
 //                   type="submit"
-//                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2"
+//                   className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 flex items-center gap-2"
 //                 >
 //                   <Save className="w-4 h-4" />
 //                   {editingSchedule ? 'Update' : 'Create'}
@@ -618,6 +618,7 @@ import { Plus, Edit, Trash2, X, AlertCircle, Save, Loader2, RefreshCw } from 'lu
 import { toast } from 'react-hot-toast';
 import api from '@/services/api';
 
+import { ui, PageHeader } from '@/components/ui/page';
 interface ExamSchedule {
   id: number;
   name: string;
@@ -992,7 +993,7 @@ const ExamScheduleManagement: React.FC = () => {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 animate-spin text-blue-600 mx-auto" />
+          <Loader2 className="w-12 h-12 animate-spin text-primary-600 mx-auto" />
           <p className="mt-4 text-gray-600">Loading exam schedules...</p>
         </div>
       </div>
@@ -1000,33 +1001,27 @@ const ExamScheduleManagement: React.FC = () => {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Exam Schedule Management</h1>
-          <p className="text-gray-600 mt-1">Manage exam schedules, sessions, and terms</p>
-        </div>
-        <div className="flex gap-3">
-          <button
-            onClick={loadAllData}
-            className="px-4 py-2 border border-gray-300 rounded-lg flex items-center gap-2 hover:bg-gray-50"
-          >
-            <RefreshCw className="w-4 h-4" />
-            Refresh
-          </button>
-          <button
-            onClick={handleCreate}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-blue-700"
-          >
-            <Plus className="w-4 h-4" />
-            Add Schedule
-          </button>
-        </div>
-      </div>
+    <div className="max-w-7xl mx-auto space-y-6">
+      <PageHeader
+        eyebrow="Exams"
+        title="Exam schedules"
+        description="Set the exam periods for each session and term."
+        actions={
+          <>
+            <button onClick={loadAllData} className={ui.btnSecondary}>
+              <RefreshCw className="w-4 h-4" />
+              Refresh
+            </button>
+            <button onClick={handleCreate} className={ui.btnPrimary}>
+              <Plus className="w-4 h-4" />
+              Add schedule
+            </button>
+          </>
+        }
+      />
 
       {/* Schedule List */}
-      <div className="bg-white rounded-lg shadow">
+      <div className={ui.card}>
         <div className="p-6">
           <h2 className="text-lg font-semibold mb-4">
             Exam Schedules ({schedules.length})
@@ -1039,7 +1034,7 @@ const ExamScheduleManagement: React.FC = () => {
               <p className="text-gray-600 mb-4">Get started by creating your first exam schedule</p>
               <button
                 onClick={handleCreate}
-                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700"
+                className="bg-primary-600 text-white px-6 py-2 rounded-lg hover:bg-primary-700"
               >
                 Create Schedule
               </button>
@@ -1063,7 +1058,7 @@ const ExamScheduleManagement: React.FC = () => {
                           </span>
                         )}
                         {schedule.is_default && (
-                          <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full">
+                          <span className="px-3 py-1 bg-primary-100 text-primary-700 text-xs font-semibold rounded-full">
                             Default
                           </span>
                         )}
@@ -1099,7 +1094,7 @@ const ExamScheduleManagement: React.FC = () => {
                       {!schedule.is_default && (
                         <button
                           onClick={() => handleSetDefault(schedule.id)}
-                          className="px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded"
+                          className="px-3 py-1 text-sm text-primary-600 hover:bg-primary-50 rounded"
                         >
                           Set Default
                         </button>
@@ -1157,7 +1152,7 @@ const ExamScheduleManagement: React.FC = () => {
                     type="text"
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     placeholder="e.g., First Term Exam 2025/2026"
                   />
                 </div>
@@ -1170,7 +1165,7 @@ const ExamScheduleManagement: React.FC = () => {
                   <textarea
                     value={formData.description}
                     onChange={(e) => setFormData({...formData, description: e.target.value})}
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     rows={3}
                     placeholder="Brief description of the exam schedule"
                   />
@@ -1188,7 +1183,7 @@ const ExamScheduleManagement: React.FC = () => {
                         ...formData, 
                         academic_session_id: e.target.value ? parseInt(e.target.value) : null
                       })}
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     >
                       <option value="">Select Session</option>
                       {academicSessions.map((session) => (
@@ -1209,7 +1204,7 @@ const ExamScheduleManagement: React.FC = () => {
                         ...formData, 
                         term_id: e.target.value ? parseInt(e.target.value) : null
                       })}
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     >
                       <option value="">Select Term</option>
                       {terms.map((term) => (
@@ -1231,7 +1226,7 @@ const ExamScheduleManagement: React.FC = () => {
                       type="date"
                       value={formData.start_date}
                       onChange={(e) => setFormData({...formData, start_date: e.target.value})}
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     />
                   </div>
 
@@ -1243,7 +1238,7 @@ const ExamScheduleManagement: React.FC = () => {
                       type="date"
                       value={formData.end_date}
                       onChange={(e) => setFormData({...formData, end_date: e.target.value})}
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     />
                   </div>
                 </div>
@@ -1258,7 +1253,7 @@ const ExamScheduleManagement: React.FC = () => {
                       type="datetime-local"
                       value={formData.registration_start}
                       onChange={(e) => setFormData({...formData, registration_start: e.target.value})}
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     />
                   </div>
 
@@ -1270,7 +1265,7 @@ const ExamScheduleManagement: React.FC = () => {
                       type="datetime-local"
                       value={formData.registration_end}
                       onChange={(e) => setFormData({...formData, registration_end: e.target.value})}
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                     />
                   </div>
                 </div>
@@ -1284,7 +1279,7 @@ const ExamScheduleManagement: React.FC = () => {
                     type="date"
                     value={formData.results_publication_date}
                     onChange={(e) => setFormData({...formData, results_publication_date: e.target.value})}
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                   />
                 </div>
 
@@ -1295,7 +1290,7 @@ const ExamScheduleManagement: React.FC = () => {
                       type="checkbox"
                       checked={formData.is_active}
                       onChange={(e) => setFormData({...formData, is_active: e.target.checked})}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mr-2"
+                      className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500 mr-2"
                     />
                     <span className="text-sm text-gray-700">Active</span>
                   </label>
@@ -1305,7 +1300,7 @@ const ExamScheduleManagement: React.FC = () => {
                       type="checkbox"
                       checked={formData.allow_late_registration}
                       onChange={(e) => setFormData({...formData, allow_late_registration: e.target.checked})}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mr-2"
+                      className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500 mr-2"
                     />
                     <span className="text-sm text-gray-700">Allow Late Registration</span>
                   </label>
@@ -1315,7 +1310,7 @@ const ExamScheduleManagement: React.FC = () => {
                       type="checkbox"
                       checked={formData.is_default}
                       onChange={(e) => setFormData({...formData, is_default: e.target.checked})}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mr-2"
+                      className="w-4 h-4 text-primary-600 border-gray-300 rounded focus:ring-primary-500 mr-2"
                     />
                     <span className="text-sm text-gray-700">Set as Default</span>
                   </label>
@@ -1338,7 +1333,7 @@ const ExamScheduleManagement: React.FC = () => {
                     type="button"
                     onClick={handleSubmit}
                     disabled={saving}
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
+                    className="px-6 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center gap-2 disabled:opacity-50"
                   >
                     {saving ? (
                       <>

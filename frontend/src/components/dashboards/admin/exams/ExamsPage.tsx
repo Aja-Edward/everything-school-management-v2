@@ -13,6 +13,7 @@ import { ExamDocumentUploader } from "@/components/shared/ExamDocumentUploader";
 import CBTPaperModal from "@/components/cbt/CBTPaperModal";
 import CBTService, { CBTPaper } from "@/services/CBTService";
 
+import { ui, PageHeader } from '@/components/ui/page';
 /**
  * A list row with its paper filled in. The exam list leaves out each exam's
  * questions, passages and plain page (they are most of its size), so editing
@@ -52,7 +53,7 @@ const OptionSelect: React.FC<{
     aria-label={label}
     value={value || ""}
     onChange={(e) => onChange(e.target.value ? Number(e.target.value) : 0)}
-    className={`px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${className}`}
+    className={`px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all ${className}`}
   >
     <option value="">{label}</option>
     {options.map((option) => (
@@ -522,63 +523,51 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
   const lastShown = Math.min(page * PAGE_SIZE, totalCount);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      {/* Header */}
-      <div className="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
-                <GraduationCap className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Exam Management</h1>
-                <p className="text-sm text-slate-600 mt-0.5">Create, manage, and track assessments</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              {/* Template download — Word or CSV */}
-              <div className="flex items-stretch">
-                <button
-                  onClick={() => generateExamWordTemplate('Examination').catch(console.error)}
-                  className="flex items-center gap-1.5 px-3 py-2 border border-green-500 text-green-700 bg-green-50 hover:bg-green-100 rounded-l-xl transition-colors text-sm font-medium"
-                  title="Download Word template (.docx) — Google Docs compatible"
-                >
-                  <FileDown className="w-4 h-4" />
-                  <span>Word</span>
+    <div>
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-6">
+          <PageHeader
+            eyebrow="Exams"
+            title="Exams"
+            description="Create, upload and track exam papers, and send them for approval."
+            actions={
+              <>
+                {/* Template download — Word or CSV */}
+                <div className="flex items-stretch">
+                  <button
+                    onClick={() => generateExamWordTemplate('Examination').catch(console.error)}
+                    className={`${ui.btnSecondary} rounded-r-none`}
+                    title="Download Word template (.docx) — Google Docs compatible"
+                  >
+                    <FileDown className="w-4 h-4" />
+                    Word template
+                  </button>
+                  <button
+                    onClick={() => generateExamCsvTemplate('Examination')}
+                    className={`${ui.btnSecondary} rounded-l-none border-l-0`}
+                    title="Download CSV template — Google Sheets / Excel"
+                  >
+                    CSV
+                  </button>
+                </div>
+                <button onClick={() => setShowUploadModal(true)} className={ui.btnSecondary}>
+                  <Upload className="w-4 h-4" />
+                  Upload exam
                 </button>
                 <button
-                  onClick={() => generateExamCsvTemplate('Examination')}
-                  className="flex items-center gap-1.5 px-3 py-2 border border-green-500 border-l-0 text-green-700 bg-green-50 hover:bg-green-100 rounded-r-xl transition-colors text-sm font-medium"
-                  title="Download CSV template — Google Sheets / Excel"
+                  onClick={() => {
+                    setEditingExam(null);
+                    setShowExamModal(true);
+                  }}
+                  className={ui.btnPrimary}
                 >
-                  <span>CSV</span>
+                  <Plus className="w-4 h-4" />
+                  New exam
                 </button>
-              </div>
-
-              <button
-                onClick={() => setShowUploadModal(true)}
-                className="flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl font-medium"
-              >
-                <Upload className="w-5 h-5" />
-                <span>Upload Exam</span>
-              </button>
-              <button
-                onClick={() => {
-                  setEditingExam(null);
-                  setShowExamModal(true);
-                }}
-                className="flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg hover:shadow-xl font-medium"
-              >
-                <Plus className="w-5 h-5" />
-                <span>New Exam</span>
-              </button>
-            </div>
-          </div>
+              </>
+            }
+          />
         </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {/* Error Alert */}
         {error && (
           <div className="mb-6 p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl flex justify-between items-center shadow-sm">
@@ -603,7 +592,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
                 placeholder="Search exams by title or code..."
                 value={localSearchTerm}
                 onChange={(e) => setLocalSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
               />
             </div>
 
@@ -622,7 +611,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
               <select
                 value={localExamType}
                 onChange={(e) => onFilter(setLocalExamType)(e.target.value)}
-                className="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all min-w-[140px]"
+                className="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all min-w-[140px]"
               >
                 <option value="">All Types</option>
                 {ExamService.getExamTypes().map((type) => (
@@ -635,7 +624,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
               <select
                 value={localStatus}
                 onChange={(e) => onFilter(setLocalStatus)(e.target.value)}
-                className="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all min-w-[140px]"
+                className="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all min-w-[140px]"
               >
                 <option value="">All Status</option>
                 {ExamService.getExamStatuses().map((status) => (
@@ -660,7 +649,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
               <select
                 value={localExamType}
                 onChange={(e) => onFilter(setLocalExamType)(e.target.value)}
-                className="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">All Types</option>
                 {ExamService.getExamTypes().map((type) => (
@@ -673,7 +662,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
               <select
                 value={localStatus}
                 onChange={(e) => onFilter(setLocalStatus)(e.target.value)}
-                className="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 <option value="">All Status</option>
                 {ExamService.getExamStatuses().map((status) => (
@@ -701,8 +690,8 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
                 <p className="text-sm text-slate-600 font-medium">Total Exams</p>
                 <p className="text-3xl font-bold text-slate-900 mt-1">{statusCounts.total || totalCount}</p>
               </div>
-              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                <FileText className="w-6 h-6 text-blue-600" />
+              <div className="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                <FileText className="w-6 h-6 text-primary-600" />
               </div>
             </div>
           </div>
@@ -747,7 +736,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
         {/* Loading State */}
         {loading && (
           <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-12 text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-slate-200 border-t-blue-600 mb-4"></div>
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-slate-200 border-t-primary-600 mb-4"></div>
             <p className="text-slate-600 font-medium">Loading exams...</p>
           </div>
         )}
@@ -791,7 +780,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => handleEditExam(exam)}
-                    className="flex-1 min-w-[80px] px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center justify-center gap-1.5"
+                    className="flex-1 min-w-[80px] px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm font-medium flex items-center justify-center gap-1.5"
                   >
                     <Edit2 className="w-4 h-4" />
                     Edit
@@ -805,7 +794,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
                   </button>
                   <button
                     onClick={() => setCbtExam(exam)}
-                    className="flex-1 min-w-[80px] px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium flex items-center justify-center gap-1.5"
+                    className="flex-1 min-w-[80px] px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm font-medium flex items-center justify-center gap-1.5"
                   >
                     <Monitor className="w-4 h-4" />
                     CBT
@@ -882,7 +871,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleEditExam(exam)}
-                            className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                             title="Edit"
                           >
                             <Edit2 className="w-4 h-4" />
@@ -896,7 +885,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
                           </button>
                           <button
                             onClick={() => setCbtExam(exam)}
-                            className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                            className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
                             title="Computer-based test"
                           >
                             <Monitor className="w-4 h-4" />
@@ -952,7 +941,7 @@ const handleEditExam = useCallback(async (listRow: Exam) => {
                 setEditingExam(null);
                 setShowExamModal(true);
               }}
-              className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 shadow-lg font-medium"
+              className="px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-xl hover:from-primary-700 hover:to-primary-800 transition-all duration-200 shadow-lg font-medium"
             >
               Create Your First Exam
             </button>

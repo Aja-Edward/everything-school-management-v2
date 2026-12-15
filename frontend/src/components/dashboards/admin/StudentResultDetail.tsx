@@ -8,7 +8,6 @@ import {
   Clock,
   FileText,
   Edit,
-  Download,
   Printer,
   RefreshCw,
   AlertCircle,
@@ -127,9 +126,9 @@ const StudentResultDetail: React.FC<StudentResultDetailProps> = () => {
     textTertiary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
     borderHover: isDarkMode ? 'border-gray-600' : 'border-gray-300',
-    iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
+    iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
     iconSecondary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
-    buttonPrimary: isDarkMode ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white',
+    buttonPrimary: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonSecondary: isDarkMode ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
     buttonSuccess: isDarkMode ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white',
     buttonWarning: isDarkMode ? 'bg-yellow-600 hover:bg-yellow-700 text-white' : 'bg-yellow-600 hover:bg-yellow-700 text-white',
@@ -311,21 +310,21 @@ const safeNumber = (value: string | number | undefined | null, defaultValue: num
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
               <div className="flex items-center mb-2">
-                <Target className="w-4 h-4 mr-2 text-blue-500" />
+                <Target className="w-4 h-4 mr-2 text-primary-500" />
                 <span className="text-sm font-medium">Test 1</span>
               </div>
               <div className="text-2xl font-bold">{safeNumber(result.first_test_score).toFixed(2)}</div>
             </div>
             <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
               <div className="flex items-center mb-2">
-                <Target className="w-4 h-4 mr-2 text-blue-500" />
+                <Target className="w-4 h-4 mr-2 text-primary-500" />
                 <span className="text-sm font-medium">Test 2</span>
               </div>
               <div className="text-2xl font-bold">{safeNumber(result.second_test_score).toFixed(2)}</div>
             </div>
             <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
               <div className="flex items-center mb-2">
-                <Target className="w-4 h-4 mr-2 text-blue-500" />
+                <Target className="w-4 h-4 mr-2 text-primary-500" />
                 <span className="text-sm font-medium">Test 3</span>
               </div>
               <div className="text-2xl font-bold">{safeNumber(result.third_test_score).toFixed(2)}</div>
@@ -350,7 +349,7 @@ const safeNumber = (value: string | number | undefined | null, defaultValue: num
             </div>
             <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
               <div className="flex items-center mb-2">
-                <Target className="w-4 h-4 mr-2 text-blue-500" />
+                <Target className="w-4 h-4 mr-2 text-primary-500" />
                 <span className="text-sm font-medium">Overall Total</span>
               </div>
               <div className="text-2xl font-bold">
@@ -364,7 +363,7 @@ const safeNumber = (value: string | number | undefined | null, defaultValue: num
             </div>
             <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
               <div className="flex items-center mb-2">
-                <TrendingUp className="w-4 h-4 mr-2 text-purple-500" />
+                <TrendingUp className="w-4 h-4 mr-2 text-primary-500" />
                 <span className="text-sm font-medium">Class Average</span>
               </div>
               <div className="text-2xl font-bold">
@@ -410,7 +409,7 @@ case 'JUNIOR_SECONDARY':
     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
       <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
         <div className="flex items-center mb-2">
-          <BookOpen className="w-4 h-4 mr-2 text-blue-500" />
+          <BookOpen className="w-4 h-4 mr-2 text-primary-500" />
           <span className="text-sm font-medium">CA Score</span>
         </div>
         <div className="text-2xl font-bold">{safeNumber(result.continuous_assessment_score).toFixed(2)}</div>
@@ -434,7 +433,7 @@ case 'JUNIOR_SECONDARY':
       
       <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
         <div className="flex items-center mb-2">
-          <BookOpen className="w-4 h-4 mr-2 text-purple-500" />
+          <BookOpen className="w-4 h-4 mr-2 text-primary-500" />
           <span className="text-sm font-medium">Take Home Test</span>
         </div>
         <div className="text-2xl font-bold">{safeNumber(result.take_home_test_score).toFixed(2)}</div>
@@ -450,7 +449,7 @@ case 'JUNIOR_SECONDARY':
       
       <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
         <div className="flex items-center mb-2">
-          <FileText className="w-4 h-4 mr-2 text-indigo-500" />
+          <FileText className="w-4 h-4 mr-2 text-primary-500" />
           <span className="text-sm font-medium">Note Copying</span>
         </div>
         <div className="text-2xl font-bold">{safeNumber(result.note_copying_score).toFixed(2)}</div>
@@ -483,7 +482,7 @@ case 'JUNIOR_SECONDARY':
       
       <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
         <div className="flex items-center mb-2">
-          <Target className="w-4 h-4 mr-2 text-blue-500" />
+          <Target className="w-4 h-4 mr-2 text-primary-500" />
           <span className="text-sm font-medium">Overall Total</span>
         </div>
         <div className="text-2xl font-bold">
@@ -501,7 +500,7 @@ case 'JUNIOR_SECONDARY':
       
       <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
         <div className="flex items-center mb-2">
-          <TrendingUp className="w-4 h-4 mr-2 text-purple-500" />
+          <TrendingUp className="w-4 h-4 mr-2 text-primary-500" />
           <span className="text-sm font-medium">Class Average</span>
         </div>
         <div className="text-2xl font-bold">
@@ -554,7 +553,7 @@ case 'JUNIOR_SECONDARY':
       </div>
       <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
         <div className="flex items-center mb-2">
-          <Star className="w-4 h-4 mr-2 text-blue-500" />
+          <Star className="w-4 h-4 mr-2 text-primary-500" />
           <span className="text-sm font-medium">Total Score</span>
         </div>
         <div className="text-2xl font-bold">{safeNumber(result.total_score).toFixed(2)}</div>
@@ -568,14 +567,14 @@ case 'JUNIOR_SECONDARY':
       </div>
       <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
         <div className="flex items-center mb-2">
-          <TrendingUp className="w-4 h-4 mr-2 text-purple-500" />
+          <TrendingUp className="w-4 h-4 mr-2 text-primary-500" />
           <span className="text-sm font-medium">Position</span>
         </div>
         <div className="text-2xl font-bold">{result.position || 'N/A'}</div>
       </div>
       <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
         <div className="flex items-center mb-2">
-          <TrendingUp className="w-4 h-4 mr-2 text-purple-500" />
+          <TrendingUp className="w-4 h-4 mr-2 text-primary-500" />
           <span className="text-sm font-medium">Class Average</span>
         </div>
         <div className="text-2xl font-bold">
@@ -640,7 +639,7 @@ case 'JUNIOR_SECONDARY':
             {result.cleanliness && (
               <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
                 <div className="flex items-center mb-2">
-                  <Star className="w-4 h-4 mr-2 text-blue-500" />
+                  <Star className="w-4 h-4 mr-2 text-primary-500" />
                   <span className="text-sm font-medium">Cleanliness</span>
                 </div>
                 <div className="text-lg font-bold">{result.cleanliness}</div>
@@ -650,7 +649,7 @@ case 'JUNIOR_SECONDARY':
             {result.general_conduct && (
               <div className={`p-4 rounded-lg ${themeClasses.bgSecondary} border ${themeClasses.border}`}>
                 <div className="flex items-center mb-2">
-                  <Trophy className="w-4 h-4 mr-2 text-purple-500" />
+                  <Trophy className="w-4 h-4 mr-2 text-primary-500" />
                   <span className="text-sm font-medium">General Conduct</span>
                 </div>
                 <div className="text-lg font-bold">{result.general_conduct}</div>
@@ -705,10 +704,10 @@ case 'JUNIOR_SECONDARY':
 
   if (loading) {
     return (
-      <div className={`min-h-screen ${themeClasses.bgPrimary} ${themeClasses.textPrimary}`}>
+      <div className={`py-16 ${themeClasses.textPrimary}`}>
         <div className="flex items-center justify-center h-64">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary-500 mx-auto mb-4"></div>
             <p className="text-lg">Loading student data...</p>
           </div>
         </div>
@@ -718,7 +717,7 @@ case 'JUNIOR_SECONDARY':
 
   if (error || !student) {
     return (
-      <div className={`min-h-screen ${themeClasses.bgPrimary} ${themeClasses.textPrimary}`}>
+      <div className={`py-16 ${themeClasses.textPrimary}`}>
         <div className="flex items-center justify-center h-64">
           <div className="text-center">
             <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
@@ -747,10 +746,10 @@ case 'JUNIOR_SECONDARY':
   }
 
   return (
-    <div className={`min-h-screen bg-gradient-to-b from-slate-50 to-white dark:from-gray-950 dark:to-gray-900 ${themeClasses.textPrimary}`}>
+    <div className={`max-w-7xl mx-auto ${themeClasses.textPrimary}`}>
       {/* Header */}
-      <div className={`sticky top-0 z-10 backdrop-blur supports-[backdrop-filter]:bg-white/70 dark:supports-[backdrop-filter]:bg-gray-800/60 border-b ${themeClasses.border}`}>
-        <div className="max-w-7xl mx-auto px-6 py-6">
+      <div className="mb-6">
+        <div>
           <div className="flex items-center justify-between gap-4 mb-2">
             <div className="flex items-center">
               <button
@@ -776,12 +775,7 @@ case 'JUNIOR_SECONDARY':
                 Refresh
               </button>
               <button
-                className={`px-4 py-2 rounded-lg flex items-center ${themeClasses.buttonSecondary} transition-all duration-200 active:scale-[.98] ring-1 ring-inset ${isDarkMode ? 'ring-gray-700' : 'ring-gray-200'}`}
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Export
-              </button>
-              <button
+                onClick={() => window.print()}
                 className={`px-4 py-2 rounded-lg flex items-center ${themeClasses.buttonSecondary} transition-all duration-200 active:scale-[.98] ring-1 ring-inset ${isDarkMode ? 'ring-gray-700' : 'ring-gray-200'}`}
               >
                 <Printer className="w-4 h-4 mr-2" />
@@ -804,7 +798,7 @@ case 'JUNIOR_SECONDARY':
               </div>
               
               <div className="flex items-center">
-                <BookOpen className="w-5 h-5 mr-3 text-blue-500" />
+                <BookOpen className="w-5 h-5 mr-3 text-primary-500" />
                 <div>
                   <p className={`text-sm ${themeClasses.textSecondary}`}>Class</p>
                   <p className="font-semibold">{student.student_class}</p>

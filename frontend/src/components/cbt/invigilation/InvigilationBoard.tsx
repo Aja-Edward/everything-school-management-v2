@@ -208,7 +208,7 @@ const InvigilationBoard: React.FC<Props> = ({ paperId }) => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-indigo-700 dark:text-indigo-300">Live board</p>
+          <p className="text-sm font-medium text-primary-700 dark:text-primary-300">Live board</p>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">{paper.exam_title}</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {[paper.subject, paper.grade_level].filter(Boolean).join(' · ')} · Open {when(paper.opens_at)}–{when(paper.closes_at)} · {paper.duration_minutes} min
@@ -279,7 +279,7 @@ const InvigilationBoard: React.FC<Props> = ({ paperId }) => {
                       <p className="font-medium text-slate-900 dark:text-white">{row.student.name}</p>
                       <p className="text-xs text-slate-500">
                         {[row.student.registration_number, [row.student.class, row.student.section].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}
-                        {row.extra_time_minutes > 0 && <span className="ml-1 text-indigo-700">· +{row.extra_time_minutes} min allowed</span>}
+                        {row.extra_time_minutes > 0 && <span className="ml-1 text-primary-700">· +{row.extra_time_minutes} min allowed</span>}
                       </p>
                     </td>
                     <td className="px-4 py-3">
@@ -290,7 +290,7 @@ const InvigilationBoard: React.FC<Props> = ({ paperId }) => {
                       {row.attempt ? (
                         <div className="w-28">
                           <div className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
-                            <div className="h-full bg-indigo-600" style={{ width: `${row.attempt.question_count ? (100 * row.attempt.answered) / row.attempt.question_count : 0}%` }} />
+                            <div className="h-full bg-primary-600" style={{ width: `${row.attempt.question_count ? (100 * row.attempt.answered) / row.attempt.question_count : 0}%` }} />
                           </div>
                           <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{row.attempt.answered} of {row.attempt.question_count}</p>
                         </div>
@@ -401,7 +401,7 @@ const InvigilationBoard: React.FC<Props> = ({ paperId }) => {
               <button type="button" onClick={() => setDialog(null)} disabled={acting}
                 className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-600 dark:text-slate-200">Cancel</button>
               <button type="button" onClick={() => void runAction()} disabled={acting}
-                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${ACTIONS[dialog.action].danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-600 hover:bg-indigo-700'}`}>
+                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 ${ACTIONS[dialog.action].danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-primary-600 hover:bg-primary-700'}`}>
                 {acting && <Loader2 className="h-4 w-4 animate-spin" />}{ACTIONS[dialog.action].confirm}
               </button>
             </div>

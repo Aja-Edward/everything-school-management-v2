@@ -208,7 +208,7 @@ const ApprovalModal: React.FC<Props> = ({ open, exam, onApprove, onReject, onClo
               disabled={!isActionable || isProcessing}
               className={`w-full px-4 py-2 border rounded-lg resize-none transition-colors ${
                 isActionable && !isProcessing
-                  ? 'border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent'
+                  ? 'border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-transparent'
                   : 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
               }`}
               rows={3}

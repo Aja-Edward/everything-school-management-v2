@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Loader2, Monitor, Radio } from 'lucide-react';
+import { ArrowLeft, Loader2, Radio } from 'lucide-react';
 import InvigilationBoard from '@/components/cbt/invigilation/InvigilationBoard';
 import InvigilationService, { InvigilationPaperSummary } from '@/services/InvigilationService';
 import TeacherDashboardLayout from '@/components/layouts/TeacherDashboardLayout';
 
+import { PageHeader } from '@/components/ui/page';
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 /** CBT papers the signed-in staff member can invigilate; open ones first. */
@@ -21,14 +22,11 @@ const PaperList: React.FC<{ basePath: string }> = ({ basePath }) => {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-          <Monitor className="h-6 w-6" /> CBT invigilation
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Computer-based tests you set or are named to invigilate. Open one to watch it live.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Exams"
+        title="CBT invigilation"
+        description="Computer-based tests you set or are named to invigilate. Open one to watch it live."
+      />
       {error && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
       {!papers && !error && <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-slate-400" />}
       {papers && papers.length === 0 && (
@@ -39,7 +37,7 @@ const PaperList: React.FC<{ basePath: string }> = ({ basePath }) => {
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {papers?.map((paper) => (
           <button key={paper.id} type="button" onClick={() => navigate(`${basePath}/${paper.id}`)}
-            className="rounded-xl border border-slate-200 bg-white p-4 text-left hover:border-indigo-400 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            className="rounded-xl border border-slate-200 bg-white p-4 text-left hover:border-primary-400 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-start justify-between gap-2">
               <p className="font-semibold text-slate-900 dark:text-white">{paper.exam_title}</p>
               {paper.is_open && (

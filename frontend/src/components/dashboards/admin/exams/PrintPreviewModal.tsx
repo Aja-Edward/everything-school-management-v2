@@ -170,7 +170,7 @@ const PrintPreviewModal: React.FC<Props> = ({ open, exam, onClose, onSaveSetting
               onClick={() => setShowPanel(p => !p)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
                 showPanel
-                  ? 'bg-blue-600 text-white border-blue-600'
+                  ? 'bg-primary-600 text-white border-primary-600'
                   : 'border-gray-300 text-gray-600 hover:bg-gray-50'
               }`}
             >
@@ -227,7 +227,7 @@ const PrintPreviewModal: React.FC<Props> = ({ open, exam, onClose, onSaveSetting
             <button
               onClick={handleDownloadPdf}
               disabled={downloading || !html}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 text-white rounded-lg text-xs font-medium hover:bg-primary-700 disabled:opacity-50 transition-colors"
             >
               <FileDown size={13} /> {downloading ? 'Building PDF…' : 'Download PDF'}
             </button>
@@ -299,7 +299,7 @@ const PrintPreviewModal: React.FC<Props> = ({ open, exam, onClose, onSaveSetting
                       onClick={() => setPrintSettings(p => ({ ...p, line_height: v }))}
                       className={`py-1.5 rounded border text-xs font-medium transition-colors ${
                         printSettings.line_height === v
-                          ? 'bg-blue-600 text-white border-blue-600'
+                          ? 'bg-primary-600 text-white border-primary-600'
                           : 'border-gray-300 text-gray-600 hover:bg-gray-100'
                       }`}
                     >
@@ -325,7 +325,7 @@ const PrintPreviewModal: React.FC<Props> = ({ open, exam, onClose, onSaveSetting
                       onClick={() => setPrintSettings(p => ({ ...p, question_spacing: v }))}
                       className={`py-1 rounded border text-xs font-medium capitalize transition-colors ${
                         (printSettings.question_spacing ?? 'normal') === v
-                          ? 'bg-blue-600 text-white border-blue-600'
+                          ? 'bg-primary-600 text-white border-primary-600'
                           : 'border-gray-300 text-gray-600 hover:bg-gray-100'
                       }`}
                     >
@@ -353,7 +353,7 @@ const PrintPreviewModal: React.FC<Props> = ({ open, exam, onClose, onSaveSetting
                       onClick={() => setPrintSettings(p => ({ ...p, option_layout: v }))}
                       className={`w-full py-1.5 px-2 rounded border text-xs font-medium text-left transition-colors ${
                         printSettings.option_layout === v
-                          ? 'bg-blue-600 text-white border-blue-600'
+                          ? 'bg-primary-600 text-white border-primary-600'
                           : 'border-gray-300 text-gray-600 hover:bg-gray-100'
                       }`}
                     >
@@ -378,7 +378,7 @@ const PrintPreviewModal: React.FC<Props> = ({ open, exam, onClose, onSaveSetting
                       onClick={() => setPrintSettings(p => ({ ...p, column_layout: v }))}
                       className={`py-1.5 rounded border text-xs font-medium transition-colors ${
                         printSettings.column_layout === v
-                          ? 'bg-blue-600 text-white border-blue-600'
+                          ? 'bg-primary-600 text-white border-primary-600'
                           : 'border-gray-300 text-gray-600 hover:bg-gray-100'
                       }`}
                     >
@@ -403,7 +403,7 @@ const PrintPreviewModal: React.FC<Props> = ({ open, exam, onClose, onSaveSetting
                       onClick={() => setPrintSettings(p => ({ ...p, margin: v }))}
                       className={`py-1 rounded border text-xs font-medium capitalize transition-colors ${
                         printSettings.margin === v
-                          ? 'bg-blue-600 text-white border-blue-600'
+                          ? 'bg-primary-600 text-white border-primary-600'
                           : 'border-gray-300 text-gray-600 hover:bg-gray-100'
                       }`}
                       title={`${v} — ${hint} on every side`}
@@ -424,7 +424,7 @@ const PrintPreviewModal: React.FC<Props> = ({ open, exam, onClose, onSaveSetting
                   }
                   className={`w-full mt-1 py-1.5 rounded border text-xs font-medium transition-colors ${
                     printSettings.margin === 'custom'
-                      ? 'bg-blue-600 text-white border-blue-600'
+                      ? 'bg-primary-600 text-white border-primary-600'
                       : 'border-gray-300 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
@@ -475,7 +475,7 @@ const PrintPreviewModal: React.FC<Props> = ({ open, exam, onClose, onSaveSetting
                   <button
                     onClick={() => setPrintSettings(p => ({ ...p, [key]: !p[key] }))}
                     className={`relative w-9 h-5 rounded-full transition-colors flex-shrink-0 ${
-                      printSettings[key] ? 'bg-blue-600' : 'bg-gray-300'
+                      printSettings[key] ? 'bg-primary-600' : 'bg-gray-300'
                     }`}
                   >
                     <span className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${

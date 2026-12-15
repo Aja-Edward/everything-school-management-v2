@@ -348,7 +348,7 @@ const AnalysisPanel: React.FC<{ paperId: number }> = ({ paperId }) => {
               {suggestable.length} question-bank question{suggestable.length === 1 ? '' : 's'} performed differently from their difficulty rating.
             </p>
             <button type="button" onClick={() => void apply()} disabled={!chosen.length || applying}
-              className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+              className="flex items-center gap-1.5 rounded-lg bg-primary-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
               {applying && <Loader2 className="h-4 w-4 animate-spin" />} Update {chosen.length || ''} rating{chosen.length === 1 ? '' : 's'} in the bank
             </button>
           </div>

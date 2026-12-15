@@ -104,9 +104,9 @@
 //     textTertiary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
 //     border: isDarkMode ? 'border-gray-700' : 'border-gray-200',
 //     borderHover: isDarkMode ? 'border-gray-600' : 'border-gray-300',
-//     iconPrimary: isDarkMode ? 'text-blue-400' : 'text-blue-600',
+//     iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
 //     iconSecondary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
-//     buttonPrimary: isDarkMode ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white',
+//     buttonPrimary: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
 //     buttonSecondary: isDarkMode ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
 //     buttonSuccess: isDarkMode ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white',
 //     buttonWarning: isDarkMode ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-600 hover:bg-orange-700 text-white',
@@ -795,7 +795,7 @@
 //       {enhancedResult && (
 //         <div className={`${themeClasses.bgCard} rounded-lg p-6 border ${themeClasses.border} print:bg-white print:border-gray-300`}>
 //           <h3 className={`text-lg font-semibold ${themeClasses.textPrimary} mb-4 flex items-center print:text-black`}>
-//             <Trophy className="w-5 h-5 text-blue-600 mr-2" />
+//             <Trophy className="w-5 h-5 text-primary-600 mr-2" />
 //             Result Summary
 //           </h3>
 //           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -841,9 +841,9 @@
 //             </div>
 //           </div>
 //           {enhancedResult.remarks && (
-//             <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg print:bg-gray-50 print:border-gray-300">
-//               <h4 className="font-semibold text-blue-900 mb-2 print:text-black">Remarks</h4>
-//               <p className="text-blue-800 print:text-black">{enhancedResult.remarks}</p>
+//             <div className="mt-4 p-4 bg-primary-50 border border-primary-200 rounded-lg print:bg-gray-50 print:border-gray-300">
+//               <h4 className="font-semibold text-primary-900 mb-2 print:text-black">Remarks</h4>
+//               <p className="text-primary-800 print:text-black">{enhancedResult.remarks}</p>
 //             </div>
 //           )}
 //         </div>
@@ -928,7 +928,7 @@
 //     return (
 //       <div className="flex items-center justify-center py-12">
 //         <div className="text-center">
-//           <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-4" />
+//           <Loader2 className="w-8 h-8 animate-spin text-primary-600 mx-auto mb-4" />
 //           <p className={themeClasses.textSecondary}>
 //             {settingsLoading ? 'Loading school settings...' : 'Loading results...'}
 //           </p>

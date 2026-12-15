@@ -23,7 +23,7 @@ const QuestionBankStatisticsModal: React.FC<QuestionBankStatisticsModalProps> = 
       <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <BarChart3 className="w-6 h-6 text-blue-600" />
+            <BarChart3 className="w-6 h-6 text-primary-600" />
             <div>
               <h2 className="text-2xl font-bold">Question Bank Statistics</h2>
               <p className="text-sm text-gray-600">Overview of your question bank</p>
@@ -66,7 +66,7 @@ const QuestionBankStatisticsModal: React.FC<QuestionBankStatisticsModalProps> = 
                 <CardTitle className="text-sm font-medium text-gray-600">Private Questions</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-blue-600">
+                <div className="text-3xl font-bold text-primary-600">
                   {statistics.private_questions_count}
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
@@ -149,7 +149,7 @@ const QuestionBankStatisticsModal: React.FC<QuestionBankStatisticsModalProps> = 
                       <div className="font-medium">{subject}</div>
                       <div className="flex-1 bg-gray-200 rounded-full h-2">
                         <div
-                          className="bg-blue-500 h-2 rounded-full"
+                          className="bg-primary-500 h-2 rounded-full"
                           style={{
                             width: `${(count / statistics.total_questions) * 100}%`,
                           }}
@@ -181,7 +181,7 @@ const QuestionBankStatisticsModal: React.FC<QuestionBankStatisticsModalProps> = 
                         key={question.id}
                         className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg"
                       >
-                        <div className="flex-shrink-0 w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-sm">
+                        <div className="flex-shrink-0 w-8 h-8 bg-primary-100 text-primary-600 rounded-full flex items-center justify-center font-bold text-sm">
                           {index + 1}
                         </div>
                         <div className="flex-1 min-w-0">
