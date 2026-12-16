@@ -238,14 +238,19 @@ class SeasonalDecoration(models.Model):
     A seasonal touch the platform admin sets once for every school's public
     pages: a small image (a Santa hat, a moon and star) hung on the corner of
     the "Portal Login" button, and an optional message in the hero. Singleton,
-    pk=1. Not per school, and schools cannot opt out: it is decoration only,
-    and switching it off removes it everywhere at once.
+    pk=1. One setting, not one per school: switching it off removes it
+    everywhere at once. Schools do not opt out themselves; the platform admin
+    exempts them (below).
 
     Every public page reads it, so the shown part is kept in the cache and
     sent inside the landing page payload rather than as its own request.
+
+    The platform admin can exempt schools that do not keep the occasion (a
+    Muslim school at Christmas, a Christian school at Eid). The list belongs
+    to the decoration, so check it when changing the season.
     """
 
-    CACHE_KEY = 'seasonal_decoration:v1'
+    CACHE_KEY = 'seasonal_decoration:v2'
     CACHE_SECONDS = 60 * 60
 
     image_url = models.URLField(max_length=500, blank=True, default='')
@@ -255,6 +260,10 @@ class SeasonalDecoration(models.Model):
     # Christmas hat goes away by itself on the day set.
     starts_on = models.DateField(null=True, blank=True)
     ends_on = models.DateField(null=True, blank=True)
+    exempt_schools = models.ManyToManyField(
+        'tenants.Tenant', blank=True, related_name='+',
+        help_text='Schools whose public pages never show the decoration.',
+    )
 
     updated_at = models.DateTimeField(auto_now=True)
     updated_by = models.ForeignKey(
@@ -294,9 +303,15 @@ class SeasonalDecoration(models.Model):
         return True
 
     @classmethod
-    def public_payload(cls, today=None):
+    def clear_cache(cls):
+        from django.core.cache import cache
+        cache.delete(cls.CACHE_KEY)
+
+    @classmethod
+    def public_payload(cls, today=None, tenant=None):
         """What a public page shows, or None. Read from the cache; the dates
-        are checked on every call, so the window holds to the day."""
+        are checked on every call, so the window holds to the day. Nothing
+        for a school on the exempt list."""
         from django.core.cache import cache
         row = cache.get(cls.CACHE_KEY)
         if row is None:
@@ -307,8 +322,13 @@ class SeasonalDecoration(models.Model):
                 'message': obj.message,
                 'starts_on': obj.starts_on,
                 'ends_on': obj.ends_on,
+                'exempt': {str(pk) for pk in obj.exempt_schools.values_list('pk', flat=True)} if obj.pk else set(),
             }
             cache.set(cls.CACHE_KEY, row, cls.CACHE_SECONDS)
+        row = dict(row)
+        exempt = row.pop('exempt', set())
+        if tenant is not None and str(tenant.pk) in exempt:
+            return None
         obj = cls(**row)
         if not obj.is_showing(today):
             return None

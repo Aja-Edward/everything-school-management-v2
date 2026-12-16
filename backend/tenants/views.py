@@ -607,15 +607,26 @@ class SeasonalDecorationView(APIView):
     """
     permission_classes = [IsAuthenticated, IsPlatformAdmin]
 
+    def _response(self, obj):
+        data = dict(SeasonalDecorationSerializer(obj).data)
+        # Every school, for picking which are exempt. Names only: small.
+        data['schools'] = [
+            {'id': str(pk), 'name': name}
+            for pk, name in Tenant.objects.order_by('name').values_list('pk', 'name')
+        ]
+        return Response(data)
+
     def get(self, request):
-        return Response(SeasonalDecorationSerializer(SeasonalDecoration.load()).data)
+        return self._response(SeasonalDecoration.load())
 
     def patch(self, request):
         obj = SeasonalDecoration.load()
         serializer = SeasonalDecorationSerializer(obj, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save(updated_by=request.user)
-        return Response(serializer.data)
+        # The exempt list is saved after the row, so clear the cache again.
+        SeasonalDecoration.clear_cache()
+        return self._response(obj)
 
 
 class SeasonalDecorationImageView(APIView):

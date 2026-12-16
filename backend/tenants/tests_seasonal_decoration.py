@@ -91,6 +91,20 @@ class LandingPayloadTest(APITestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(response.json()["seasonal"])
 
+    def test_exempt_school_gets_nothing(self):
+        other = Tenant.objects.create(
+            name="Other", slug="other-seasonal", status="active",
+            is_active=True, owner_email="o@example.com",
+        )
+        TenantLandingPage.objects.get_or_create(tenant=other)
+        obj = SeasonalDecoration.objects.create(is_enabled=True, image_url=HAT, message="Merry Christmas")
+        obj.exempt_schools.add(self.school)
+        SeasonalDecoration.clear_cache()
+        response = self.client.get(LANDING_URL, **self.headers)
+        self.assertIsNone(response.json()["seasonal"])
+        response = self.client.get(LANDING_URL, HTTP_X_TENANT_SLUG=other.slug)
+        self.assertEqual(response.json()["seasonal"]["message"], "Merry Christmas")
+
     def test_landing_carries_the_decoration_when_on(self):
         SeasonalDecoration.objects.create(is_enabled=True, image_url=HAT, message="Eid Mubarak")
         response = self.client.get(LANDING_URL, **self.headers)
@@ -146,6 +160,29 @@ class AdminEndpointTest(APITestCase):
         response = self.client.patch(ADMIN_URL, {"is_enabled": False}, format="json")
         self.assertFalse(response.json()["is_showing"])
         self.assertIsNone(SeasonalDecoration.public_payload())
+
+    def test_platform_admin_exempts_schools(self):
+        self.client.force_authenticate(self.platform_admin)
+        self.client.patch(ADMIN_URL, {"is_enabled": True, "message": "Eid Mubarak"}, format="json")
+        # Warm the cache, so the exempt list must clear it.
+        self.assertIsNotNone(SeasonalDecoration.public_payload(tenant=self.school))
+
+        response = self.client.patch(ADMIN_URL, {"exempt_schools": [str(self.school.pk)]}, format="json")
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(response.json()["exempt_schools"], [str(self.school.pk)])
+        self.assertIn({"id": str(self.school.pk), "name": "Other School"}, response.json()["schools"])
+        self.assertIsNone(SeasonalDecoration.public_payload(tenant=self.school))
+        # Other schools, and the payload with no school given, still show it.
+        self.assertIsNotNone(SeasonalDecoration.public_payload())
+
+        self.client.patch(ADMIN_URL, {"exempt_schools": []}, format="json")
+        self.assertIsNotNone(SeasonalDecoration.public_payload(tenant=self.school))
+
+    def test_rejects_an_unknown_school(self):
+        self.client.force_authenticate(self.platform_admin)
+        response = self.client.patch(
+            ADMIN_URL, {"exempt_schools": ["00000000-0000-0000-0000-000000000000"]}, format="json")
+        self.assertEqual(response.status_code, 400)
 
     def test_rejects_an_outside_image_link(self):
         self.client.force_authenticate(self.platform_admin)

@@ -52,12 +52,15 @@ class TenantSerializer(serializers.ModelSerializer):
 class SeasonalDecorationSerializer(serializers.ModelSerializer):
     """The platform-wide seasonal decoration, as the platform admin edits it."""
     is_showing = serializers.SerializerMethodField()
+    exempt_schools = serializers.PrimaryKeyRelatedField(
+        many=True, required=False, queryset=Tenant.objects.all(),
+    )
 
     class Meta:
         model = SeasonalDecoration
         fields = [
             'image_url', 'message', 'is_enabled', 'starts_on', 'ends_on',
-            'is_showing', 'updated_at',
+            'exempt_schools', 'is_showing', 'updated_at',
         ]
         read_only_fields = ['updated_at']
 

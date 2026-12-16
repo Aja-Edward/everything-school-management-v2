@@ -1877,7 +1877,7 @@ class LandingPageView(APIView):
         # The platform's seasonal decoration rides along here, so the public
         # pages need no request of their own for it. Cached; no query.
         from tenants.models import SeasonalDecoration
-        data["seasonal"] = SeasonalDecoration.public_payload()
+        data["seasonal"] = SeasonalDecoration.public_payload(tenant=tenant)
         return Response(data)
 
     def patch(self, request):

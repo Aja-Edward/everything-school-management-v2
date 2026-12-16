@@ -4,11 +4,13 @@
  * One setting for every school's public pages: a small image hung on the
  * corner of the "Portal Login" button (a Santa hat, a moon and star) and an
  * optional message in the hero. Switch it on for the season and off after;
- * the optional dates switch it off by themselves. Schools cannot opt out.
+ * the optional dates switch it off by themselves. Schools that don't keep
+ * the occasion (a Muslim school at Christmas, a Christian school at Eid)
+ * can be exempted, and their pages never show it.
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle, Loader2, Save, Trash2, Upload } from 'lucide-react';
+import { AlertCircle, CheckCircle, Loader2, Save, Trash2, Upload, X } from 'lucide-react';
 import api, { API_BASE_URL, buildUploadHeaders } from '@/services/api';
 
 interface Decoration {
@@ -17,13 +19,16 @@ interface Decoration {
   is_enabled: boolean;
   starts_on: string | null;
   ends_on: string | null;
+  exempt_schools: string[];
   is_showing: boolean;
   updated_at?: string;
 }
 
+interface School { id: string; name: string; }
+
 const EMPTY: Decoration = {
   image_url: '', message: '', is_enabled: false,
-  starts_on: null, ends_on: null, is_showing: false,
+  starts_on: null, ends_on: null, exempt_schools: [], is_showing: false,
 };
 
 const ENDPOINT = '/api/tenants/seasonal-decoration/';
@@ -48,12 +53,21 @@ const SeasonalDecorationPanel: React.FC = () => {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [schools, setSchools] = useState<School[]>([]);
+  const [schoolQuery, setSchoolQuery] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // The response carries every school's name for the exempt picker.
+  const apply = (res: any) => {
+    const { schools: list, ...rest } = res ?? {};
+    if (Array.isArray(list)) setSchools(list);
+    setData({ ...EMPTY, ...rest });
+  };
 
   useEffect(() => {
     (async () => {
       try {
-        setData({ ...EMPTY, ...(await api.get(ENDPOINT)) });
+        apply(await api.get(ENDPOINT));
       } catch (err: any) {
         setError(errorText(err, 'Failed to load the seasonal decoration.'));
       } finally {
@@ -79,8 +93,9 @@ const SeasonalDecorationPanel: React.FC = () => {
         is_enabled: data.is_enabled,
         starts_on: data.starts_on || null,
         ends_on: data.ends_on || null,
+        exempt_schools: data.exempt_schools,
       };
-      setData({ ...EMPTY, ...(await api.patch(ENDPOINT, body)) });
+      apply(await api.patch(ENDPOINT, body));
       flashSaved();
     } catch (err: any) {
       setError(errorText(err, 'Failed to save. Please check the fields and try again.'));
@@ -125,6 +140,14 @@ const SeasonalDecorationPanel: React.FC = () => {
       setUploading(false);
     }
   };
+
+  const toggleExempt = (id: string) =>
+    set('exempt_schools', data.exempt_schools.includes(id)
+      ? data.exempt_schools.filter(x => x !== id)
+      : [...data.exempt_schools, id]);
+
+  const q = schoolQuery.trim().toLowerCase();
+  const filteredSchools = q ? schools.filter(s => s.name.toLowerCase().includes(q)) : schools;
 
   if (loading) {
     return (
@@ -226,6 +249,46 @@ const SeasonalDecorationPanel: React.FC = () => {
             onChange={e => set('ends_on', e.target.value || null)} />
           <p className="text-xs text-gray-400 mt-1">Hidden after this day, even if left switched on.</p>
         </div>
+      </div>
+
+      {/* Exempt schools */}
+      <div>
+        <p className="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1.5">
+          Exempt schools ({data.exempt_schools.length})
+        </p>
+        <p className="text-xs text-gray-400 mb-2">
+          Ticked schools never show the image or message, e.g. a Muslim school at Christmas
+          or a Christian school at Eid. Check this list when you change the season.
+        </p>
+        {data.exempt_schools.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-2">
+            {data.exempt_schools.map(id => {
+              const name = schools.find(s => s.id === id)?.name ?? 'Unknown school';
+              return (
+                <button key={id} type="button" onClick={() => toggleExempt(id)}
+                  aria-label={`Stop exempting ${name}`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gray-100 text-xs font-medium text-gray-800 hover:bg-gray-200">
+                  {name} <X className="w-3 h-3" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <input className={inputCls} value={schoolQuery} onChange={e => setSchoolQuery(e.target.value)}
+          placeholder="Search schools" aria-label="Search schools to exempt" />
+        <div className="mt-2 max-h-48 overflow-y-auto border border-gray-200 rounded-lg divide-y divide-gray-100">
+          {filteredSchools.length === 0 ? (
+            <p className="px-3 py-2 text-sm text-gray-400">No schools match.</p>
+          ) : filteredSchools.map(school => (
+            <label key={school.id} className="flex items-center gap-2.5 px-3 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50">
+              <input type="checkbox" className="w-4 h-4 accent-black"
+                checked={data.exempt_schools.includes(school.id)}
+                onChange={() => toggleExempt(school.id)} />
+              {school.name}
+            </label>
+          ))}
+        </div>
+        <p className="text-xs text-gray-400 mt-1">Press Save to apply.</p>
       </div>
 
       <div className="flex items-center justify-between gap-4 pt-1">
