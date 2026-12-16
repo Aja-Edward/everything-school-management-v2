@@ -1,4 +1,4 @@
-import api, { API_BASE_URL, getTenantSlug } from './api';
+import api, { API_BASE_URL, buildUploadHeaders, getTenantSlug, handleResponseError } from './api';
 
 const BASE = '/api/teachers';
 
@@ -282,6 +282,22 @@ const PerformanceService = {
 
   deletePDRecord(id: number) {
     return api.delete(`${BASE}/professional-development/${id}/`);
+  },
+
+  /** Uploads a certificate (PDF, JPG or PNG, up to 10 MB) and returns its URL for certificate_url. */
+  async uploadPDCertificate(file: File): Promise<string> {
+    const url = `${API_BASE_URL}${BASE}/professional-development/upload-certificate/`;
+    const form = new FormData();
+    form.append('file', file);
+    const response = await fetch(url, {
+      method: 'POST',
+      body: form,
+      credentials: 'include',
+      headers: await buildUploadHeaders('POST'),
+    });
+    if (!response.ok) await handleResponseError(response, url, 'POST');
+    const data = await response.json();
+    return data.url as string;
   },
 
   reviewPDRecord(id: number, action: 'approve' | 'reject', rejection_reason?: string) {

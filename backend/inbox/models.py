@@ -13,6 +13,8 @@ class NotificationKind(models.TextChoices):
     MESSAGE = "message", "Message"
     APPRAISAL = "appraisal", "Performance appraisal"
     STAFF_NOTE = "staff_note", "Staff note"
+    PD_SUBMITTED = "pd_submitted", "Professional development submitted"
+    PD_REVIEWED = "pd_reviewed", "Professional development reviewed"
 
 
 class Notification(TenantMixin, models.Model):

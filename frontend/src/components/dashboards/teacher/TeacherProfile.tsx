@@ -271,6 +271,19 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
     certificate_url: '', description: '',
   });
   const [pdSaving, setPdSaving] = useState(false);
+  const [pdUploading, setPdUploading] = useState(false);
+
+  const handleCertificateUpload = async (file: File) => {
+    if (file.size > 10 * 1024 * 1024) { toast.error('The file is larger than 10 MB'); return; }
+    setPdUploading(true);
+    try {
+      const url = await PerformanceService.uploadPDCertificate(file);
+      setPdFormData(f => ({ ...f, certificate_url: url }));
+      toast.success('Certificate attached');
+    } catch (e: any) {
+      toast.error(e?.message || 'Upload failed');
+    } finally { setPdUploading(false); }
+  };
 
   const loadPdData = useCallback(async () => {
     setPdLoading(true);
@@ -1168,11 +1181,24 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                             className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none dark:bg-slate-800 dark:text-white" />
                         </div>
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Certificate URL</label>
-                          <input type="url" value={pdFormData.certificate_url ?? ''}
-                            onChange={e => setPdFormData(f => ({ ...f, certificate_url: e.target.value }))}
-                            placeholder="https://…"
-                            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none dark:bg-slate-800 dark:text-white" />
+                          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Certificate</label>
+                          <label className={`flex items-center justify-center gap-2 w-full px-3 py-2 border border-dashed border-primary-300 rounded-lg text-sm text-primary-700 dark:text-primary-300 cursor-pointer hover:bg-primary-50 dark:hover:bg-slate-700 ${pdUploading ? 'opacity-60 pointer-events-none' : ''}`}>
+                            <FileText className="w-4 h-4" />
+                            {pdUploading ? 'Uploading…' : pdFormData.certificate_url ? 'Replace certificate' : 'Upload certificate (PDF, JPG, PNG)'}
+                            <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="hidden"
+                              onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) handleCertificateUpload(f); }} />
+                          </label>
+                          {pdFormData.certificate_url ? (
+                            <a href={pdFormData.certificate_url} target="_blank" rel="noopener noreferrer"
+                              className="mt-1 inline-flex items-center gap-1 text-xs text-primary-600 hover:underline">
+                              <CheckCircle className="w-3.5 h-3.5" /> Certificate attached — view
+                            </a>
+                          ) : (
+                            <input type="url" value={pdFormData.certificate_url ?? ''}
+                              onChange={e => setPdFormData(f => ({ ...f, certificate_url: e.target.value }))}
+                              placeholder="…or paste a link to it"
+                              className="mt-1 w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-xs focus:ring-2 focus:ring-primary-400 outline-none dark:bg-slate-800 dark:text-white" />
+                          )}
                         </div>
                         <div className="sm:col-span-2">
                           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Description / Key Takeaways</label>
@@ -1187,7 +1213,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                           className="flex-1 px-4 py-2.5 border border-slate-300 dark:border-slate-600 rounded-xl text-slate-700 dark:text-slate-300 text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800">
                           Cancel
                         </button>
-                        <button onClick={handlePdSave} disabled={pdSaving}
+                        <button onClick={handlePdSave} disabled={pdSaving || pdUploading}
                           className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 disabled:opacity-50">
                           <Save className="w-4 h-4" /> {pdSaving ? 'Saving…' : editPd ? 'Update' : 'Add Record'}
                         </button>

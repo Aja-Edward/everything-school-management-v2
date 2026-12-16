@@ -16,6 +16,7 @@ from django.utils import timezone
 from rest_framework import viewsets, filters, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
@@ -34,6 +35,71 @@ def _is_admin(user):
         "admin", "superadmin", "secondary_admin",
         "nursery_admin", "primary_admin",
         "junior_secondary_admin", "senior_secondary_admin",
+    )
+
+
+# Where bell lines about a PD record open.
+ADMIN_PD_LINK = "/admin/pd-review"
+TEACHER_PD_LINK = "/teacher/profile?tab=professional"
+
+# Certificates: a scan or photo, or a PDF. Stored on Cloudinary as raw files,
+# like assignment attachments, so PDFs are delivered as they are.
+MAX_CERTIFICATE_BYTES = 10 * 1024 * 1024
+CERTIFICATE_EXTENSIONS = {".pdf", ".jpg", ".jpeg", ".png"}
+
+
+def _upload_certificate(file_obj, tenant):
+    """Upload a certificate file and return its URL."""
+    import os
+    import uuid
+
+    import cloudinary.uploader
+
+    ext = os.path.splitext(file_obj.name)[1].lower()
+    file_obj.seek(0)
+    result = cloudinary.uploader.upload(
+        file_obj,
+        resource_type="raw",
+        folder=f"pd-certificates/{tenant.id}",
+        # Raw files keep their extension only if it is part of the id.
+        public_id=f"{uuid.uuid4().hex}{ext}",
+    )
+    return result["secure_url"]
+
+
+def _bell_pd_submitted(record, resubmitted=False):
+    """The school's admins hear that a teacher logged PD for review. Never raises."""
+    from inbox.models import NotificationKind
+    from inbox.notify import notify, users_in_audience
+
+    name = record.teacher.user.get_full_name() or "A teacher"
+    verb = "updated" if resubmitted else "submitted"
+    notify(
+        users_in_audience(record.tenant, "admins"),
+        tenant=record.tenant,
+        kind=NotificationKind.PD_SUBMITTED,
+        title=f"{name} {verb} professional development for review",
+        body=f"{record.title} ({record.get_dev_type_display()})"
+             + ("" if record.certificate_url else " · no certificate attached"),
+        link=ADMIN_PD_LINK,
+    )
+
+
+def _bell_pd_reviewed(record):
+    """The teacher hears whether their PD record was approved or rejected. Never raises."""
+    from inbox.models import NotificationKind
+    from inbox.notify import notify
+
+    approved = record.approval_status == ProfessionalDevelopment.STATUS_APPROVED
+    notify(
+        [record.teacher.user],
+        tenant=record.tenant,
+        kind=NotificationKind.PD_REVIEWED,
+        title=(f"Approved: {record.title}" if approved
+               else f"Needs your attention: {record.title}"),
+        body=("It is now on your professional development record." if approved
+              else f"Reason: {record.rejection_reason} Edit the record and it goes back for review."),
+        link=TEACHER_PD_LINK,
     )
 
 
@@ -151,8 +217,9 @@ class ProfessionalDevelopmentViewSet(TenantFilterMixin, viewsets.ModelViewSet):
             if not teacher_id:
                 raise ValidationError({"teacher": "Required when created by admin."})
             try:
-                teacher = Teacher.objects.get(pk=teacher_id)
-            except Teacher.DoesNotExist:
+                # Only this school's teachers: the id came from the request.
+                teacher = Teacher.objects.get(pk=teacher_id, tenant=tenant)
+            except (Teacher.DoesNotExist, ValueError):
                 raise ValidationError({"teacher": "Teacher not found."})
         else:
             teacher = _get_teacher(self.request.user)
@@ -162,6 +229,8 @@ class ProfessionalDevelopmentViewSet(TenantFilterMixin, viewsets.ModelViewSet):
         serializer.save(tenant=tenant, teacher=teacher,
                         approval_status=ProfessionalDevelopment.STATUS_PENDING)
         logger.info("PD record submitted by %s: %s", teacher.user.get_full_name(), serializer.instance.title)
+        if not _is_admin(self.request.user):
+            _bell_pd_submitted(serializer.instance)
 
     # ── Update / Delete (only allowed on PENDING or REJECTED, own records) ────
 
@@ -176,15 +245,50 @@ class ProfessionalDevelopmentViewSet(TenantFilterMixin, viewsets.ModelViewSet):
                     "Approved records cannot be edited. Contact the admin to revoke approval first."
                 )
         # Editing a rejected record automatically resets it to PENDING for re-review
-        response = super().update(request, *args, **kwargs)
-        if not _is_admin(request.user) and instance.approval_status == ProfessionalDevelopment.STATUS_REJECTED:
-            instance.refresh_from_db()
+        was_rejected = instance.approval_status == ProfessionalDevelopment.STATUS_REJECTED
+        super().update(request, *args, **kwargs)
+        instance.refresh_from_db()
+        if not _is_admin(request.user) and was_rejected:
             instance.approval_status = ProfessionalDevelopment.STATUS_PENDING
             instance.rejection_reason = ""
             instance.reviewed_by = None
             instance.reviewed_at = None
             instance.save(update_fields=["approval_status", "rejection_reason", "reviewed_by", "reviewed_at"])
-        return response
+            # Typically the certificate the admin asked for, now attached.
+            _bell_pd_submitted(instance, resubmitted=True)
+        # Answer with the whole record, id and status included, as the list
+        # shows it; the write serializer's answer had neither.
+        return Response(PDSerializer(instance, context=self.get_serializer_context()).data)
+
+    # ── Certificate upload (teacher or admin) ─────────────────────────────────
+
+    @action(detail=False, methods=["post"], url_path="upload-certificate",
+            parser_classes=[MultiPartParser, FormParser])
+    def upload_certificate(self, request):
+        """
+        POST a `file` (PDF, JPG or PNG, up to 10 MB); answers {"url": ...}
+        for the form's certificate_url.
+        """
+        import os
+
+        tenant = getattr(request, "tenant", None)
+        if tenant is None:
+            raise ValidationError("School not found.")
+        if not _is_admin(request.user) and not _get_teacher(request.user):
+            raise PermissionDenied("No staff profile linked to this account.")
+        file_obj = request.FILES.get("file")
+        if file_obj is None:
+            raise ValidationError({"file": "Choose a file to upload."})
+        if os.path.splitext(file_obj.name)[1].lower() not in CERTIFICATE_EXTENSIONS:
+            raise ValidationError({"file": "Upload a PDF, JPG or PNG."})
+        if file_obj.size > MAX_CERTIFICATE_BYTES:
+            raise ValidationError({"file": "The file is larger than 10 MB."})
+        try:
+            url = _upload_certificate(file_obj, tenant)
+        except Exception:  # noqa: BLE001 - Cloudinary errors vary; say it plainly
+            logger.exception("PD certificate upload failed")
+            return Response({"error": "The upload failed. Try again."}, status=502)
+        return Response({"url": url}, status=status.HTTP_201_CREATED)
 
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -229,6 +333,7 @@ class ProfessionalDevelopmentViewSet(TenantFilterMixin, viewsets.ModelViewSet):
             "PD record %s %s by %s",
             instance.id, instance.approval_status, request.user.get_full_name()
         )
+        _bell_pd_reviewed(instance)
         return Response(PDSerializer(instance, context={"request": request}).data)
 
     # ── Admin: revoke an approval so teacher can edit ─────────────────────────

@@ -7,7 +7,9 @@ export type NotificationKind =
   | 'announcement'
   | 'gate_scan'
   | 'appraisal'
-  | 'staff_note';
+  | 'staff_note'
+  | 'pd_submitted'
+  | 'pd_reviewed';
 
 export interface InboxNotification {
   id: number;
