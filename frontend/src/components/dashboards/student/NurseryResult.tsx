@@ -94,8 +94,8 @@ const SchoolLogo = ({ logoUrl, school_name }: { logoUrl?: string; school_name?: 
         />
         <div className="w-full h-full rounded-xl flex items-center justify-center text-white shadow-lg hidden" 
              style={{
-               background: 'linear-gradient(135deg, #4f46e5, #6366f1)',
-               border: '2px solid #4f46e5'
+               background: 'rgb(var(--color-primary-600, 37 99 235))',
+               border: '2px solid rgb(var(--color-primary-600, 37 99 235))'
              }}>
           <div className="text-center text-xs">
             <div className="font-bold text-base mb-1">
@@ -110,8 +110,8 @@ const SchoolLogo = ({ logoUrl, school_name }: { logoUrl?: string; school_name?: 
   return (
     <div className="w-16 h-16 rounded-xl flex items-center justify-center text-white shadow-lg" 
          style={{
-           background: 'linear-gradient(135deg, #4f46e5, #6366f1)',
-           border: '2px solid #4f46e5'
+           background: 'rgb(var(--color-primary-600, 37 99 235))',
+           border: '2px solid rgb(var(--color-primary-600, 37 99 235))'
          }}>
       <div className="text-center text-xs">
         <div className="font-bold text-base mb-1">
@@ -140,7 +140,7 @@ const WatermarkLogo = ({ logoUrl, school_name }: { logoUrl?: string; school_name
   return (
     <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.08] z-0">
       <div className="text-center">
-        <div className="w-96 h-96 rounded-full flex items-center justify-center border-4 border-primary-200 bg-gradient-to-br from-primary-100 to-primary-200 mb-4">
+        <div className="bg-gray-50 w-96 h-96 rounded-full flex items-center justify-center border-4 border-primary-200 mb-4">
           <div className="text-8xl font-black text-primary-600">
             {school_name?.split(' ').map(word => word[0]).join('').slice(0, 3) || 'SCH'}
           </div>
@@ -408,7 +408,7 @@ export default function NurseryResult({ data, showOnlyPublished = false }: Nurse
   }
 
   return (
-    <div className="p-6 bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
+    <div className="bg-gray-50 p-6 min-h-screen">
       <div className="mb-4 flex justify-between items-center max-w-[794px] mx-auto">
         <button
           onClick={downloadPDF}
@@ -460,7 +460,7 @@ export default function NurseryResult({ data, showOnlyPublished = false }: Nurse
               {schoolSettings?.motto && (
                 <p className="text-xs text-slate-500 italic mb-2">"{schoolSettings.motto}"</p>
               )}
-              <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white py-2 px-6 rounded-lg inline-block shadow-md mt-2">
+              <div className=" bg-primary-600 text-white py-2 px-6 rounded-lg inline-block shadow-md mt-2">
                 <p className="text-xs font-semibold">{data.term?.name || 'First'} Term, {data.term?.session || data.term?.year || '2025'} Academic Session</p>
               </div>
             </div>
@@ -469,7 +469,7 @@ export default function NurseryResult({ data, showOnlyPublished = false }: Nurse
           </div>
 
           {/* STUDENT INFORMATION */}
-          <div className="mb-5 p-4 rounded-lg bg-gradient-to-br from-primary-50 to-primary-100 border border-primary-200">
+          <div className="bg-gray-50 mb-5 p-4 rounded-lg border border-primary-200">
             <div className="text-center font-bold mb-3 text-sm text-primary-900 tracking-wide">
               PUPIL'S INFORMATION
             </div>
@@ -529,7 +529,7 @@ export default function NurseryResult({ data, showOnlyPublished = false }: Nurse
 
           {/* PHYSICAL DEVELOPMENT */}
           <div className="mb-5 rounded-lg overflow-hidden shadow-md border border-slate-200">
-            <div className="text-center font-bold py-2 text-white text-xs bg-gradient-to-r from-rose-600 to-rose-700">
+            <div className="bg-rose-600 text-center font-bold py-2 text-white text-xs ">
               PHYSICAL DEVELOPMENT / SPECIAL REPORTS
             </div>
             <table className="w-full border-collapse bg-white text-[10px]">
@@ -565,7 +565,7 @@ export default function NurseryResult({ data, showOnlyPublished = false }: Nurse
 
           {/* ACADEMIC PERFORMANCE */}
           <div className="mb-5 rounded-lg overflow-hidden shadow-md border border-slate-200">
-            <div className="text-center font-bold py-2 text-white text-xs bg-gradient-to-r from-primary-600 to-primary-700">
+            <div className="bg-primary-600 text-center font-bold py-2 text-white text-xs ">
               ACADEMIC PERFORMANCE
             </div>
             <table className="w-full border-collapse bg-white text-[10px]">
@@ -630,7 +630,7 @@ export default function NurseryResult({ data, showOnlyPublished = false }: Nurse
 
           {/* COMMENTS AND SIGNATURES */}
           <div className="grid grid-cols-2 gap-4 mb-5">
-            <div className="p-3 rounded-lg bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200">
+            <div className="bg-gray-50 p-3 rounded-lg border border-purple-200">
               <div className="font-bold text-slate-800 mb-2 text-center text-xs">NURSE'S COMMENT</div>
               <div className="bg-white rounded-md p-2 text-[10px] min-h-[60px] border border-purple-300">
                 {data.nurse_comment || "Child is healthy and physically fit for academic activities."}
@@ -652,7 +652,7 @@ export default function NurseryResult({ data, showOnlyPublished = false }: Nurse
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-gradient-to-br from-amber-50 to-amber-100 border border-amber-200">
+            <div className="bg-amber-50 p-3 rounded-lg border border-amber-200">
               <div className="font-bold text-slate-800 mb-2 text-center text-xs">HEAD TEACHER'S COMMENT</div>
               <div className="bg-white rounded-md p-2 text-[10px] min-h-[60px] border border-amber-300">
                 {data.head_teacher_remark || ''}
@@ -677,10 +677,10 @@ export default function NurseryResult({ data, showOnlyPublished = false }: Nurse
 
           {/* NEXT TERM BEGINS */}
           <div className="mb-4">
-            <div className="p-4 rounded-lg bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200">
+            <div className="bg-gray-50 p-4 rounded-lg border border-primary-200">
               <div className="text-center">
                 <span className="font-bold text-slate-700 block mb-2 text-sm">NEXT TERM BEGINS</span>
-                <div className="bg-white h-10 rounded-md flex items-center justify-center border border-blue-300 text-sm font-semibold text-slate-800">
+                <div className="bg-white h-10 rounded-md flex items-center justify-center border border-primary-300 text-sm font-semibold text-slate-800">
                   {correctedNextTermBegins ? new Date(correctedNextTermBegins).toLocaleDateString() : (data.next_term_begins ? new Date(data.next_term_begins).toLocaleDateString() : '')}
                 </div>
               </div>

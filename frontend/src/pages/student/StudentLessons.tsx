@@ -160,9 +160,9 @@
 //           <div className="flex items-center space-x-2">
 //             {/* Current Period Indicator */}
 //             {currentPeriod?.current && (
-//               <div className="bg-blue-50 border border-blue-200 rounded-lg px-3 py-2 mr-4">
-//                 <div className="text-xs text-blue-600 font-medium">Current Class</div>
-//                 <div className="text-sm font-semibold text-blue-800">
+//               <div className="bg-primary-50 border border-primary-200 rounded-lg px-3 py-2 mr-4">
+//                 <div className="text-xs text-primary-600 font-medium">Current Class</div>
+//                 <div className="text-sm font-semibold text-primary-800">
 //                   {currentPeriod.current.subject?.name || currentPeriod.current.subject_name}
 //                 </div>
 //               </div>
@@ -182,7 +182,7 @@
 //             <button
 //               onClick={handleExportSchedule}
 //               disabled={!scheduleData}
-//               className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+//               className="p-2 text-gray-600 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
 //               title="Export schedule"
 //             >
 //               <Download className="h-5 w-5" />
@@ -190,7 +190,7 @@
 
 //             <button
 //               onClick={() => setShowSettings(!showSettings)}
-//               className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+//               className="p-2 text-gray-600 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors"
 //               title="Settings"
 //             >
 //               <Settings className="h-5 w-5" />
@@ -269,31 +269,31 @@
 //     const { metadata } = scheduleData;
     
 //     return (
-//       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-6">
+//       <div className=" bg-gray-50 border border-primary-200 rounded-lg p-4 mb-6">
 //         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
 //           <div>
-//             <div className="text-2xl font-bold text-blue-600">{metadata.total_periods}</div>
-//             <div className="text-sm text-blue-800">Total Periods</div>
+//             <div className="text-2xl font-bold text-primary-600">{metadata.total_periods}</div>
+//             <div className="text-sm text-primary-800">Total Periods</div>
 //           </div>
 //           <div>
-//             <div className="text-2xl font-bold text-blue-600">{metadata.unique_subjects}</div>
-//             <div className="text-sm text-blue-800">Subjects</div>
+//             <div className="text-2xl font-bold text-primary-600">{metadata.unique_subjects}</div>
+//             <div className="text-sm text-primary-800">Subjects</div>
 //           </div>
 //           <div>
-//             <div className="text-2xl font-bold text-blue-600">{metadata.unique_teachers}</div>
-//             <div className="text-sm text-blue-800">Teachers</div>
+//             <div className="text-2xl font-bold text-primary-600">{metadata.unique_teachers}</div>
+//             <div className="text-sm text-primary-800">Teachers</div>
 //           </div>
 //           <div>
-//             <div className="text-2xl font-bold text-blue-600">
+//             <div className="text-2xl font-bold text-primary-600">
 //               {metadata.today_schedule?.periods.length || 0}
 //             </div>
-//             <div className="text-sm text-blue-800">Today's Classes</div>
+//             <div className="text-sm text-primary-800">Today's Classes</div>
 //           </div>
 //           <div>
-//             <div className="text-2xl font-bold text-blue-600">
+//             <div className="text-2xl font-bold text-primary-600">
 //               {Math.round((metadata.total_periods * 40) / 60)}h
 //             </div>
-//             <div className="text-sm text-blue-800">Weekly Hours</div>
+//             <div className="text-sm text-primary-800">Weekly Hours</div>
 //           </div>
 //         </div>
 //       </div>
@@ -307,7 +307,7 @@
 //         <div className="container mx-auto p-4">
 //           <div className="flex justify-center items-center min-h-[400px]">
 //             <div className="text-center">
-//               <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
+//               <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-600 mx-auto mb-4"></div>
 //               <p className="text-gray-600">Loading your schedule...</p>
 //             </div>
 //           </div>
@@ -543,7 +543,8 @@ const StudentLessons: React.FC = () => {
       <div className="container mx-auto px-4 py-4">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-bold text-gray-800 dark:text-slate-100">My Class Schedule</h1>
+            <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Learning</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100">My Class Schedule</h1>
             <div className="flex items-center space-x-4 mt-1">
               <p className="text-gray-600 dark:text-slate-400">View your weekly timetable and upcoming classes</p>
               {lastUpdated && (
@@ -558,9 +559,9 @@ const StudentLessons: React.FC = () => {
           <div className="flex items-center space-x-2">
             {/* Current Period Indicator */}
             {currentPeriod?.current && (
-              <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-2 mr-4">
-                <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">Current Class</div>
-                <div className="text-sm font-semibold text-blue-800 dark:text-blue-300">
+              <div className="bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-800 rounded-lg px-3 py-2 mr-4">
+                <div className="text-xs text-primary-600 dark:text-primary-400 font-medium">Current Class</div>
+                <div className="text-sm font-semibold text-primary-800 dark:text-primary-300">
                   {currentPeriod.current.subject?.name || currentPeriod.current.subject_name || 'N/A'}
                 </div>
               </div>
@@ -580,7 +581,7 @@ const StudentLessons: React.FC = () => {
             <button
               onClick={handleExportSchedule}
               disabled={!scheduleData}
-              className="p-2 text-gray-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 text-gray-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               title="Export schedule"
             >
               <Download className="h-5 w-5" />
@@ -588,7 +589,7 @@ const StudentLessons: React.FC = () => {
 
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="p-2 text-gray-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-lg transition-colors"
+              className="p-2 text-gray-600 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary-50 dark:hover:bg-primary-900/30 rounded-lg transition-colors"
               title="Settings"
             >
               <Settings className="h-5 w-5" />
@@ -667,31 +668,31 @@ const StudentLessons: React.FC = () => {
     const { metadata } = scheduleData;
     
     return (
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
+      <div className=" bg-gray-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4 mb-6">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
           <div>
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{metadata.total_periods || 0}</div>
-            <div className="text-sm text-blue-800 dark:text-blue-300">Total Periods</div>
+            <div className="text-2xl font-bold text-primary-600 dark:text-primary-400">{metadata.total_periods || 0}</div>
+            <div className="text-sm text-primary-800 dark:text-primary-300">Total Periods</div>
           </div>
           <div>
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{metadata.unique_subjects || 0}</div>
-            <div className="text-sm text-blue-800 dark:text-blue-300">Subjects</div>
+            <div className="text-2xl font-bold text-primary-600 dark:text-primary-400">{metadata.unique_subjects || 0}</div>
+            <div className="text-sm text-primary-800 dark:text-primary-300">Subjects</div>
           </div>
           <div>
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{metadata.unique_teachers || 0}</div>
-            <div className="text-sm text-blue-800 dark:text-blue-300">Teachers</div>
+            <div className="text-2xl font-bold text-primary-600 dark:text-primary-400">{metadata.unique_teachers || 0}</div>
+            <div className="text-sm text-primary-800 dark:text-primary-300">Teachers</div>
           </div>
           <div>
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div className="text-2xl font-bold text-primary-600 dark:text-primary-400">
               {metadata.today_schedule?.periods?.length || 0}
             </div>
-            <div className="text-sm text-blue-800 dark:text-blue-300">Today's Classes</div>
+            <div className="text-sm text-primary-800 dark:text-primary-300">Today's Classes</div>
           </div>
           <div>
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+            <div className="text-2xl font-bold text-primary-600 dark:text-primary-400">
               {Math.round(((metadata.total_periods || 0) * 40) / 60)}h
             </div>
-            <div className="text-sm text-blue-800 dark:text-blue-300">Weekly Hours</div>
+            <div className="text-sm text-primary-800 dark:text-primary-300">Weekly Hours</div>
           </div>
         </div>
       </div>
@@ -705,7 +706,7 @@ const StudentLessons: React.FC = () => {
         <div className="container mx-auto p-4">
           <div className="flex justify-center items-center min-h-[400px]">
             <div className="text-center">
-              <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
+              <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-600 mx-auto mb-4"></div>
               <p className="text-gray-600 dark:text-slate-400">Loading your schedule...</p>
             </div>
           </div>

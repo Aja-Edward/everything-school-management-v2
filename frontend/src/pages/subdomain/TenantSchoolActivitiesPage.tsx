@@ -116,7 +116,7 @@ const TenantSchoolActivitiesPage: React.FC = () => {
         </div>
       ) : (
         <div className="pt-28 pb-14 px-4 sm:px-6 lg:px-8"
-          style={{ background: `linear-gradient(135deg, ${primaryColor}14 0%, #f1f5f9 100%)` }}>
+          style={{ background: `${primaryColor}14` }}>
           <div className="max-w-7xl mx-auto">
             <Link to="/"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-800 mb-6 transition-colors">
@@ -172,7 +172,7 @@ const TenantSchoolActivitiesPage: React.FC = () => {
                 ) : (
                   <div
                     className="w-full h-52 flex items-center justify-center"
-                    style={{ background: `linear-gradient(135deg, ${primaryColor}18, ${primaryColor}35)` }}
+                    style={{ background: `${primaryColor}35` }}
                   >
                     <Calendar className="w-12 h-12 opacity-30" style={{ color: primaryColor }} />
                   </div>

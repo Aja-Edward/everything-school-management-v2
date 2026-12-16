@@ -65,7 +65,7 @@ const ProfileTab = () => {
               }}
             />
           ) : null}
-          <div className={`w-32 h-32 bg-gradient-to-br from-primary-400 to-primary-700 rounded-full flex items-center justify-center shadow-lg ${profile.profile_picture ? 'hidden' : ''}`}>
+          <div className={`bg-primary-500 w-32 h-32 rounded-full flex items-center justify-center shadow-lg ${profile.profile_picture ? 'hidden' : ''}`}>
             <span className="text-3xl font-bold text-white">
               {profile.full_name.split(' ').map(n => n[0]).join('').toUpperCase()}
             </span>

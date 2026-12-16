@@ -28,7 +28,7 @@ export const StationShell: React.FC<{ status: StationStatus | null; children: Re
     <div className="flex min-h-screen flex-col bg-slate-100 dark:bg-slate-950">
       <header className="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-8">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
+          <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white">
             <Monitor className="h-5 w-5" />
           </span>
           <div className="min-w-0">
@@ -51,7 +51,7 @@ export const StationShell: React.FC<{ status: StationStatus | null; children: Re
 const PaperChoice: React.FC<{ paper: StationPaper; chosen: boolean; onChoose: () => void }> = ({ paper, chosen, onChoose }) => (
   <button type="button" onClick={onChoose} aria-pressed={chosen}
     className={`w-full rounded-xl border-2 p-4 text-left transition ${chosen
-      ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40'
+      ? 'border-primary-600 bg-primary-50 dark:bg-primary-950/40'
       : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900'}`}>
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
@@ -125,7 +125,7 @@ const StationPage: React.FC = () => {
   }
 
   if (!status) {
-    return <StationShell status={null}><Loader2 className="mt-16 h-8 w-8 animate-spin text-indigo-600" /></StationShell>;
+    return <StationShell status={null}><Loader2 className="mt-16 h-8 w-8 animate-spin text-primary-600" /></StationShell>;
   }
 
   const paper = status.papers.find((p) => p.package === chosen) || null;
@@ -172,7 +172,7 @@ const StationPage: React.FC = () => {
             {problem && <p className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">{problem}</p>}
 
             <button type="submit" disabled={signingIn || !chosen || !number || pin.length < 6}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-base font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 py-3 text-base font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
               {signingIn ? <Loader2 className="h-5 w-5 animate-spin" /> : <LogIn className="h-5 w-5" />}
               Sign in
             </button>

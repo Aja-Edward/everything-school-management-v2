@@ -129,7 +129,7 @@ const SubdomainLandingPage: React.FC = () => {
           </p>
           <a
             href="https://www.nuventacloud.com"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 hover:text-primary-700"
           >
             Go to main site
             <ArrowRight className="w-4 h-4" />
@@ -306,7 +306,7 @@ const SubdomainLandingPage: React.FC = () => {
                   value={form.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
                   placeholder="you@example.com or ADM/SCH/JAN/26/0001"
-                  className="w-full h-10 px-3 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-shadow"
+                  className="w-full h-10 px-3 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-shadow"
                   disabled={isLoading || success}
                   autoComplete="username"
                 />
@@ -323,7 +323,7 @@ const SubdomainLandingPage: React.FC = () => {
                     value={form.password}
                     onChange={(e) => handleInputChange('password', e.target.value)}
                     placeholder="Enter password"
-                    className="w-full h-10 px-3 pr-10 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-shadow"
+                    className="w-full h-10 px-3 pr-10 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-shadow"
                     disabled={isLoading || success}
                     autoComplete="current-password"
                   />
@@ -345,7 +345,7 @@ const SubdomainLandingPage: React.FC = () => {
                     type="checkbox"
                     checked={form.rememberMe}
                     onChange={(e) => handleInputChange('rememberMe', e.target.checked)}
-                    className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-gray-900"
+                    className="w-4 h-4 rounded border-gray-300 text-gray-900 focus:ring-primary-500"
                     disabled={isLoading || success}
                   />
                   <span className="text-sm text-gray-600">Remember me</span>
@@ -389,7 +389,7 @@ const SubdomainLandingPage: React.FC = () => {
         <div className={`lg:hidden px-6 py-4 text-center text-xs text-gray-400 transition-all duration-500 delay-300 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
           &copy; {new Date().getFullYear()} {schoolName} &middot; Powered by Nuventa Cloud
         </div>
-        {/* <Link to="/supabase-login" className="text-sm flex justify-center align-center text-white rounded-lg bg-blue-500 p-2 hover:text-blue-800 transition-colors">
+        {/* <Link to="/supabase-login" className="text-sm flex justify-center align-center text-white rounded-lg bg-primary-500 p-2 hover:text-primary-800 transition-colors">
           Go to Admin Login
         </Link> */}
       </div>

@@ -87,7 +87,7 @@ const WatermarkLogo = ({ schoolInfo }: { schoolInfo: SchoolSettings }) => (
       <div
         className="w-64 h-64 rounded-full flex items-center justify-center mb-6 mx-auto border-4"
         style={{
-          background: 'linear-gradient(135deg, rgba(30,64,175,0.1), rgba(59,130,246,0.1))',
+          background: 'rgb(var(--color-primary-500, 59 130 246) / 0.08)',
           borderColor: 'rgba(30,64,175,0.2)',
         }}
       >

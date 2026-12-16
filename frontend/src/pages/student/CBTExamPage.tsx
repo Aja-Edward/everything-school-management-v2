@@ -111,7 +111,7 @@ const CBTExamPage: React.FC = () => {
   if (view.name === 'loading') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-100 dark:bg-slate-950">
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
       </div>
     );
   }
@@ -157,7 +157,7 @@ const CBTExamPage: React.FC = () => {
         </p>
         {onStation && (
           <button type="button" onClick={backToExams}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-base font-semibold text-white hover:bg-indigo-700">
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 py-3 text-base font-semibold text-white hover:bg-primary-700">
             <LogOut className="h-5 w-5" /> Sign out so the next student can sign in
           </button>
         )}
@@ -177,7 +177,7 @@ const CBTExamPage: React.FC = () => {
   if (exam.state === 'upcoming') {
     return (
       <Shell onBack={backToExams}>
-        <Clock className="h-10 w-10 text-indigo-600" />
+        <Clock className="h-10 w-10 text-primary-600" />
         <h1 className="mt-3 text-xl font-bold text-slate-900 dark:text-white">{exam.exam_title}</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-300">This exam opens on {when(exam.opens_at)}.</p>
       </Shell>
@@ -186,7 +186,7 @@ const CBTExamPage: React.FC = () => {
 
   return (
     <Shell onBack={backToExams}>
-      <div className="flex items-center gap-2 text-sm font-medium text-indigo-700 dark:text-indigo-300">
+      <div className="flex items-center gap-2 text-sm font-medium text-primary-700 dark:text-primary-300">
         <Monitor className="h-4 w-4" /> Computer-based test
       </div>
       <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{exam.exam_title}</h1>
@@ -234,7 +234,7 @@ const CBTExamPage: React.FC = () => {
       {problem && <p className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">{problem}</p>}
 
       <button type="button" onClick={() => void start(exam)} disabled={starting || (exam.requires_access_code && !accessCode.trim())}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 text-base font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 py-3 text-base font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
         {starting && <Loader2 className="h-5 w-5 animate-spin" />}
         {view.takeover ? 'Continue on this computer' : 'Start exam'}
       </button>

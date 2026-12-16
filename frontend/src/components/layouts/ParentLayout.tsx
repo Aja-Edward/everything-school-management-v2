@@ -81,7 +81,7 @@ const ParentLayout: React.FC<ParentLayoutProps> = ({ children }) => {
             {/* Logo and School Name */}
             <div className="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-700">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
+                <div className="bg-green-500 w-10 h-10 rounded-lg flex items-center justify-center">
                   {settings?.logo ? (
                     <img
                       src={getAbsoluteUrl(settings.logo)}
@@ -136,7 +136,7 @@ const ParentLayout: React.FC<ParentLayoutProps> = ({ children }) => {
             {/* User Profile */}
             <div className="p-4 border-t border-slate-200 dark:border-slate-700">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
+                <div className="bg-green-500 w-10 h-10 rounded-full flex items-center justify-center">
                   <span className="text-sm font-bold text-white">
                     {getParentInitials()}
                   </span>
@@ -199,7 +199,7 @@ const ParentLayout: React.FC<ParentLayoutProps> = ({ children }) => {
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                     className="flex items-center space-x-2 p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors duration-200"
                   >
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
+                    <div className="bg-green-500 w-8 h-8 rounded-full flex items-center justify-center">
                       <span className="text-sm font-bold text-white">
                         {getParentInitials()}
                       </span>
@@ -215,7 +215,7 @@ const ParentLayout: React.FC<ParentLayoutProps> = ({ children }) => {
                       {/* User Info */}
                       <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-700">
                         <div className="flex items-center space-x-3">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
+                          <div className="bg-green-500 w-10 h-10 rounded-full flex items-center justify-center">
                             <span className="text-sm font-bold text-white">
                               {getParentInitials()}
                             </span>

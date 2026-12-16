@@ -199,7 +199,7 @@ const FamilyFees = ({ studentId }: FamilyFeesProps) => {
     return (
       <Card>
         <CardContent className="py-12 text-center text-gray-600 dark:text-gray-400">
-          <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <div className="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
           {checking ? 'Confirming your payment with Paystack…' : 'Loading fees…'}
         </CardContent>
       </Card>

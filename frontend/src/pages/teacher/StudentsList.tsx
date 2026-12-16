@@ -172,11 +172,11 @@ const StudentsList: React.FC = () => {
   const getGenderColor = (gender?: string | null) => {
     switch ((gender ?? '').toLowerCase()) {
       case 'male': case 'm':
-        return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
+        return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
       case 'female': case 'f':
-        return 'bg-pink-100 text-pink-800 dark:bg-pink-900/20 dark:text-pink-400';
+        return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
+        return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
     }
   };
 
@@ -191,19 +191,19 @@ const StudentsList: React.FC = () => {
   const getEducationLevelColor = (level?: string | null) => {
     // Guard against null / undefined / non-string before calling toUpperCase
     if (!level || typeof level !== 'string') {
-      return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
+      return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
     }
     switch (level.toUpperCase()) {
       case 'SENIOR_SECONDARY':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400';
+        return 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300';
       case 'JUNIOR_SECONDARY':
-        return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
+        return 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300';
       case 'PRIMARY':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400';
+        return 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300';
       case 'NURSERY':
-        return 'bg-pink-100 text-pink-800 dark:bg-pink-900/20 dark:text-pink-400';
+        return 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-300';
       default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
+        return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300';
     }
   };
 
@@ -446,7 +446,7 @@ const StudentsList: React.FC = () => {
                   </button>
                   <button
                     onClick={handleSendMessage}
-                    className="flex-1 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors"
+                    className="flex-1 bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 dark:bg-slate-800 dark:text-gray-200 dark:border-slate-600 px-3 py-2 rounded-lg text-sm font-medium transition-colors"
                   >
                     Message
                   </button>
@@ -512,7 +512,7 @@ const StudentsList: React.FC = () => {
                         </button>
                         <button
                           onClick={handleSendMessage}
-                          className="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-sm transition-colors"
+                          className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 dark:bg-slate-800 dark:text-gray-200 dark:border-slate-600 px-3 py-1.5 rounded-lg text-sm transition-colors"
                         >
                           Message
                         </button>

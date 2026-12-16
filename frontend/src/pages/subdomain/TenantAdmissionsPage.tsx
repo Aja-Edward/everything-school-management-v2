@@ -120,7 +120,7 @@ const TenantAdmissionsPage: React.FC = () => {
         </div>
       ) : (
         <div className="pt-28 pb-16 px-4 sm:px-6 lg:px-8"
-          style={{ background: `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}bb 100%)` }}>
+          style={{ background: primaryColor }}>
           <div className="max-w-7xl mx-auto">
             <Link to="/" className="inline-flex items-center gap-1 text-sm text-white/70 hover:text-white mb-6 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Home

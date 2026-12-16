@@ -85,7 +85,7 @@ const TenantContactPage: React.FC = () => {
         </div>
       ) : (
         <div className="pt-28 pb-16 px-4 sm:px-6 lg:px-8"
-          style={{ background: `linear-gradient(135deg, ${primaryColor}12 0%, #f8fafc 100%)` }}>
+          style={{ background: `${primaryColor}12` }}>
           <div className="max-w-7xl mx-auto">
             <Link to="/" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-6 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Home

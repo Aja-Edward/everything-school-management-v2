@@ -294,7 +294,7 @@ const StudentAttendance: React.FC = () => {
         {/* Rate highlight card */}
         <div
           className="col-span-2 md:col-span-1 rounded-xl p-4 flex flex-col items-center justify-center"
-          style={{ background: `linear-gradient(135deg, ${primaryColor}, ${primaryColor}cc)` }}
+          style={{ background: primaryColor }}
         >
           <p className="text-4xl font-black text-white">
             {termRate?.percentage == null ? '—' : `${termRate.percentage}%`}

@@ -148,9 +148,9 @@ const PortalLogin: React.FC<PortalLoginProps> = ({ onSuccess }) => {
           </form>
 
           {/* Help note */}
-          <div className="flex items-start gap-2.5 px-4 py-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800">
-            <HelpCircle className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-blue-700 dark:text-blue-300 leading-relaxed">
+          <div className="flex items-start gap-2.5 px-4 py-3 bg-primary-50 dark:bg-primary-900/20 rounded-xl border border-primary-100 dark:border-primary-800">
+            <HelpCircle className="w-4 h-4 text-primary-500 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-primary-700 dark:text-primary-300 leading-relaxed">
               Your result token is issued by your school each term. If you don't have one,
               contact your class teacher or school office.
             </p>

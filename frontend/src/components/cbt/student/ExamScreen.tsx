@@ -389,9 +389,9 @@ const ExamScreen: React.FC<Props> = ({ detail, onEnded, onReplaced }) => {
         onClick={() => { setReviewing(false); void goTo(index); }}
         aria-label={`Question ${index + 1}${done ? ', answered' : ''}${isFlagged ? ', flagged' : ''}`}
         className={`relative h-10 rounded-lg border text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-          index === current ? 'ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900' : ''
+          index === current ? 'ring-2 ring-primary-500 ring-offset-1 dark:ring-offset-slate-900' : ''
         } ${done
-          ? 'border-indigo-600 bg-indigo-600 text-white'
+          ? 'border-primary-600 bg-primary-600 text-white'
           : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200'}`}
       >
         {index + 1}
@@ -501,7 +501,7 @@ const ExamScreen: React.FC<Props> = ({ detail, onEnded, onReplaced }) => {
             <div className="flex-1" />
             {current < total - 1 ? (
               <button type="button" onClick={() => void goTo(current + 1)} disabled={!!finishing}
-                className="flex items-center gap-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+                className="flex items-center gap-1 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
                 Next <ChevronRight className="h-4 w-4" />
               </button>
             ) : (
@@ -522,7 +522,7 @@ const ExamScreen: React.FC<Props> = ({ detail, onEnded, onReplaced }) => {
             {questions.map((_, index) => gridButton(index))}
           </div>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-            <span className="flex items-center gap-1"><span className="h-3 w-3 rounded bg-indigo-600" /> Answered</span>
+            <span className="flex items-center gap-1"><span className="h-3 w-3 rounded bg-primary-600" /> Answered</span>
             <span className="flex items-center gap-1"><span className="h-3 w-3 rounded border border-slate-300 bg-white" /> Not answered</span>
             <span className="flex items-center gap-1"><span className="h-3 w-3 rounded-full bg-amber-500" /> Flagged</span>
           </div>
@@ -585,7 +585,7 @@ const ExamScreen: React.FC<Props> = ({ detail, onEnded, onReplaced }) => {
       {finishing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="alertdialog" aria-live="assertive">
           <div className="rounded-2xl bg-white px-8 py-6 text-center shadow-xl dark:bg-slate-900">
-            <Loader2 className="mx-auto h-8 w-8 animate-spin text-indigo-600" />
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary-600" />
             <p className="mt-3 font-semibold text-slate-900 dark:text-white">
               {finishing === 'time' ? 'Time is up. Handing in your answers...' : 'Submitting your answers...'}
             </p>

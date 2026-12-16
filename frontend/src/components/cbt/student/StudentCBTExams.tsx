@@ -91,7 +91,7 @@ const StudentCBTExams: React.FC = () => {
                   </div>
                   {(state === 'open' || state === 'in_progress') && (
                     <button type="button" onClick={() => open(exam)}
-                      className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+                      className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-primary-600 py-2.5 text-sm font-semibold text-white hover:bg-primary-700">
                       <PlayCircle className="h-4 w-4" /> {state === 'in_progress' ? 'Continue' : 'Start'}
                     </button>
                   )}

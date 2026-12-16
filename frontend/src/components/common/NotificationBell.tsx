@@ -142,7 +142,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({
               <button
                 type="button"
                 onClick={markAll}
-                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
               >
                 <CheckCheck className="w-3.5 h-3.5" /> Mark all read
               </button>
@@ -155,7 +155,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({
                 <button
                   type="button"
                   onClick={() => setReading(null)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> All notifications
                 </button>
@@ -193,7 +193,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({
                         type="button"
                         onClick={() => openItem(item)}
                         className={`w-full text-left flex gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800/60 ${
-                          item.is_read ? '' : 'bg-blue-50/60 dark:bg-blue-900/20'
+                          item.is_read ? '' : 'bg-primary-50/60 dark:bg-primary-900/20'
                         }`}
                       >
                         <Icon className="w-4 h-4 mt-0.5 shrink-0 text-gray-500 dark:text-gray-400" />
@@ -208,7 +208,7 @@ const NotificationBell: React.FC<NotificationBellProps> = ({
                           )}
                           <span className="block text-[11px] text-gray-400 mt-1">{timeAgo(item.created_at)}</span>
                         </span>
-                        {!item.is_read && <span className="w-2 h-2 mt-1.5 rounded-full bg-blue-600 shrink-0" aria-label="Unread" />}
+                        {!item.is_read && <span className="w-2 h-2 mt-1.5 rounded-full bg-primary-600 shrink-0" aria-label="Unread" />}
                       </button>
                     </li>
                   );

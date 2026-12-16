@@ -624,9 +624,9 @@ useEffect(() => {
           {(actualTermReport.class_teacher_remark || actualTermReport.head_teacher_remark) && (
             <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 p-4 border-t ${themeClasses.border}`}>
               {actualTermReport.class_teacher_remark && (
-                <div className="bg-blue-50 rounded-xl p-4">
-                  <p className="text-xs font-semibold text-blue-700 mb-1">Class Teacher Remark</p>
-                  <p className="text-sm text-blue-900">{actualTermReport.class_teacher_remark}</p>
+                <div className="bg-primary-50 rounded-xl p-4">
+                  <p className="text-xs font-semibold text-primary-700 mb-1">Class Teacher Remark</p>
+                  <p className="text-sm text-primary-900">{actualTermReport.class_teacher_remark}</p>
                 </div>
               )}
               {actualTermReport.head_teacher_remark && (

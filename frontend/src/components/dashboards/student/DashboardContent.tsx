@@ -275,7 +275,7 @@ const DashboardContent = () => {
             {dashboardData.today_schedule && dashboardData.today_schedule.length > 0 ? (
               dashboardData.today_schedule.slice(0, 5).map((scheduleItem: any, index: number) => (
                 <div key={index} className="flex items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-                  <div className="w-14 h-14 bg-gray-900 dark:bg-white rounded-lg flex flex-col items-center justify-center text-white dark:text-gray-900 font-semibold flex-shrink-0">
+                  <div className="w-14 h-14 bg-primary-600 dark:bg-white rounded-lg flex flex-col items-center justify-center text-white dark:text-gray-900 font-semibold flex-shrink-0">
                     <span className="text-xs">{scheduleItem.start_time?.substring(0, 5) || '00:00'}</span>
                   </div>
                   <div className="ml-3 flex-1 min-w-0">

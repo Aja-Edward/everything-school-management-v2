@@ -112,7 +112,7 @@ const TenantLandingPage: React.FC = () => {
     // The school's own colour stays; only the text on it adapts.
     const onPrimary = readableTextColor(primaryColor);
     return (
-      <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50 px-4">
+      <main className="min-h-screen flex flex-col items-center justify-center bg-slate-50 px-4">
         <div className="max-w-md text-center">
           <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
             style={{ backgroundColor: primaryColor, color: onPrimary }}>
@@ -204,7 +204,7 @@ const TenantLandingPage: React.FC = () => {
 
       {/* ── About Section ── */}
       {aboutSection && (
-        <section id="about" className="py-20 bg-gradient-to-b from-white to-slate-50">
+        <section id="about" className="py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
               {/* Image */}
@@ -222,7 +222,7 @@ const TenantLandingPage: React.FC = () => {
                   </div>
                 ) : (
                   <div className="w-full h-[420px] rounded-2xl flex items-center justify-center"
-                    style={{ background: `linear-gradient(135deg, ${primaryColor}22, ${primaryColor}44)` }}>
+                    style={{ background: `${primaryColor}44` }}>
                     <GraduationCap className="w-24 h-24 opacity-30" style={{ color: primaryColor }} />
                   </div>
                 )}

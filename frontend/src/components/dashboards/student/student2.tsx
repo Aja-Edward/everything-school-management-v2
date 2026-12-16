@@ -243,7 +243,7 @@ const StudentPortal = () => {
           <div className="flex gap-3 justify-center">
             <button
               onClick={handleGoHome}
-              className="px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-medium hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors duration-200 flex items-center gap-2"
+              className="px-5 py-2.5 bg-primary-600 dark:bg-white text-white dark:text-gray-900 rounded-lg font-medium hover:bg-primary-700 dark:hover:bg-gray-100 transition-colors duration-200 flex items-center gap-2"
             >
               <Home size={18} />
               Go Home
@@ -301,7 +301,7 @@ const StudentPortal = () => {
               </button>
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-2 px-4 py-2 bg-gray-900 dark:bg-white text-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 rounded-lg transition-colors font-medium text-sm"
+                className="flex items-center gap-2 px-4 py-2 bg-primary-600 dark:bg-white text-white dark:text-gray-900 hover:bg-primary-700 dark:hover:bg-gray-100 rounded-lg transition-colors font-medium text-sm"
               >
                 <LogOut size={18} />
                 <span className="hidden lg:inline">Logout</span>
@@ -483,11 +483,11 @@ const PortalContent = ({
               <p className="text-sm text-gray-600 dark:text-gray-400">Track your result retrieval journey</p>
             </div>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-              <div className="px-3 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                <p className="text-xs text-blue-900 dark:text-blue-100 font-medium">
+              <div className="px-3 py-2 bg-primary-50 dark:bg-primary-900/20 rounded-lg border border-primary-200 dark:border-primary-800">
+                <p className="text-xs text-primary-900 dark:text-primary-100 font-medium">
                   {studentRecord.full_name} • ID: {studentRecord.id}
                 </p>
-                <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5">
+                <p className="text-xs text-primary-700 dark:text-primary-300 mt-0.5">
                   {studentRecord.classroom || studentRecord.student_class} • {studentRecord.education_level}
                 </p>
               </div>
@@ -506,7 +506,7 @@ const PortalContent = ({
             <Step label="Verified" active={true} completed={true} />
             <div className="flex-1 h-1.5 mx-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
               <div className={`h-full transition-all duration-500 ${
-                portalStep === 'results' ? 'bg-green-600 w-full' : 'bg-blue-600 w-1/2'
+                portalStep === 'results' ? 'bg-green-600 w-full' : 'bg-primary-600 w-1/2'
               }`} />
             </div>
             <Step label="Selection" active={portalStep === 'selection'} completed={portalStep === 'results'} />
@@ -528,7 +528,7 @@ const PortalContent = ({
       {portalStep === 'selection' && verifiedTokenData && (
         <div className="space-y-6">
           {/* Token Verification Success Banner */}
-          <div className="bg-gradient-to-br from-primary-600 to-primary-700 rounded-xl p-6 text-white shadow-lg">
+          <div className=" bg-primary-600 rounded-xl p-6 text-white shadow-lg">
             <div className="flex items-start gap-4">
               <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center flex-shrink-0">
                 <GraduationCap size={24} />
@@ -596,13 +596,13 @@ const Step = ({ label, active, completed }: { label: string; active: boolean; co
   <div className="flex flex-col items-center min-w-[80px]">
     <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300 ${
       completed ? 'bg-green-600 text-white' :
-      active ? 'bg-blue-600 text-white' :
+      active ? 'bg-primary-600 text-white' :
       'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
     }`}>
       {completed ? <Check size={20} /> : active ? '●' : '○'}
     </div>
     <span className={`text-xs mt-2 font-medium text-center ${
-      active ? 'text-blue-600 dark:text-blue-400' :
+      active ? 'text-primary-600 dark:text-primary-400' :
       completed ? 'text-green-600 dark:text-green-400' :
       'text-gray-500 dark:text-gray-400'
     }`}>
@@ -624,7 +624,7 @@ const DisabledPortalMessage = ({ onGoHome, onLogout }: { onGoHome: () => void; o
     <div className="flex gap-3 justify-center">
       <button
         onClick={onGoHome}
-        className="px-5 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-lg font-medium hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors flex items-center gap-2"
+        className="px-5 py-2.5 bg-primary-600 dark:bg-white text-white dark:text-gray-900 rounded-lg font-medium hover:bg-primary-700 dark:hover:bg-gray-100 transition-colors flex items-center gap-2"
       >
         <Home size={18} />
         Go Home
@@ -656,12 +656,12 @@ const AcademicsLockedMessage = () => (
 // Coming Soon Message
 const ComingSoonMessage = ({ sectionName }: { sectionName?: string }) => (
   <div className="bg-white dark:bg-gray-900 rounded-xl p-10 shadow-lg border border-gray-200 dark:border-gray-800 text-center">
-    <div className="w-20 h-20 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
-      <Settings className="text-blue-600 dark:text-blue-400" size={32} />
+    <div className="w-20 h-20 bg-primary-100 dark:bg-primary-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+      <Settings className="text-primary-600 dark:text-primary-400" size={32} />
     </div>
     <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">Coming Soon</h2>
     <p className="text-gray-600 dark:text-gray-400 mb-2">
-      The <span className="font-semibold text-blue-600 dark:text-blue-400">{sectionName}</span> section is under development.
+      The <span className="font-semibold text-primary-600 dark:text-primary-400">{sectionName}</span> section is under development.
     </p>
     <p className="text-sm text-gray-500 dark:text-gray-500">
       We're working hard to bring you this feature. Stay tuned!

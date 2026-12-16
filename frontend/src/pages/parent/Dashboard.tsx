@@ -136,7 +136,7 @@ const ParentDashboard = () => {
       <ParentLayout>
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <div className="w-12 h-12 border-4 border-primary-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-gray-600 dark:text-gray-400">Loading dashboard...</p>
           </div>
         </div>
@@ -291,8 +291,8 @@ const ParentDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
-                  <User className="w-6 h-6 text-blue-600" />
+                <div className="w-12 h-12 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                  <User className="w-6 h-6 text-primary-600" />
                 </div>
                 <div>
                   <p className="font-semibold text-gray-900 dark:text-white">{currentStudent.student}</p>

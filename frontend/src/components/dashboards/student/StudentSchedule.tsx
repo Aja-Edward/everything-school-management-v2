@@ -53,16 +53,16 @@
 
 // const getSubjectColor = (subject: string): string => {
 //   const colors = [
-//     'bg-gradient-to-br from-blue-500 to-blue-600',
-//     'bg-gradient-to-br from-green-500 to-green-600',
-//     'bg-gradient-to-br from-purple-500 to-purple-600',
-//     'bg-gradient-to-br from-red-500 to-red-600',
-//     'bg-gradient-to-br from-yellow-500 to-yellow-600',
-//     'bg-gradient-to-br from-pink-500 to-pink-600',
-//     'bg-gradient-to-br from-indigo-500 to-indigo-600',
-//     'bg-gradient-to-br from-teal-500 to-teal-600',
-//     'bg-gradient-to-br from-orange-500 to-orange-600',
-//     'bg-gradient-to-br from-cyan-500 to-cyan-600'
+//     ' bg-primary-500 ',
+//     ' bg-green-500 ',
+//     ' bg-primary-500 ',
+//     ' bg-red-500 ',
+//     ' bg-yellow-500 ',
+//     ' bg-pink-500 ',
+//     ' bg-primary-500 ',
+//     ' bg-teal-500 ',
+//     ' bg-orange-500 ',
+//     ' bg-cyan-500 '
 //   ];
   
 //   const hash = subject.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
@@ -232,7 +232,7 @@
 //       <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-200/50 p-4 shadow-sm">
 //         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 //           <div className="flex items-center gap-3">
-//             <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-2 rounded-xl">
+//             <div className=" bg-primary-500 p-2 rounded-xl">
 //               <Calendar className="h-5 w-5 text-white" />
 //             </div>
 //             <div>
@@ -250,7 +250,7 @@
 //                 onClick={() => setViewMode('grid')}
 //                 className={`p-2 rounded-lg transition-all duration-200 ${
 //                   viewMode === 'grid' 
-//                     ? 'bg-white shadow-sm text-blue-600' 
+//                     ? 'bg-white shadow-sm text-primary-600' 
 //                     : 'text-gray-500 hover:text-gray-700'
 //                 }`}
 //               >
@@ -260,7 +260,7 @@
 //                 onClick={() => setViewMode('list')}
 //                 className={`p-2 rounded-lg transition-all duration-200 ${
 //                   viewMode === 'list' 
-//                     ? 'bg-white shadow-sm text-blue-600' 
+//                     ? 'bg-white shadow-sm text-primary-600' 
 //                     : 'text-gray-500 hover:text-gray-700'
 //                 }`}
 //               >
@@ -273,7 +273,7 @@
 //               onClick={() => setShowFilters(!showFilters)}
 //               className={`p-2 rounded-xl transition-all duration-200 ${
 //                 showFilters 
-//                   ? 'bg-blue-100 text-blue-600' 
+//                   ? 'bg-primary-100 text-primary-600' 
 //                   : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
 //               }`}
 //             >
@@ -315,7 +315,7 @@
 //                 <select
 //                   value={subjectFilter}
 //                   onChange={(e) => setSubjectFilter(e.target.value)}
-//                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+//                   className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
 //                 >
 //                   <option value="">All Subjects</option>
 //                   {uniqueSubjects.map(subject => (
@@ -374,7 +374,7 @@
 //                 onClick={() => setSelectedDay(dayKey)}
 //                 className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
 //                   selectedDay === dayKey
-//                     ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-md'
+//                     ? ' bg-primary-500 text-white shadow-md'
 //                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
 //                 }`}
 //               >
@@ -395,7 +395,7 @@
 //               <div key={dayKey} className={`md:block ${selectedDay === dayKey ? 'block' : 'hidden'}`}>
 //                 <div className="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-200/50 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
 //                   {/* Day Header */}
-//                   <div className="bg-gradient-to-r from-gray-50 to-gray-100 p-4 border-b border-gray-200">
+//                   <div className=" bg-gray-50 p-4 border-b border-gray-200">
 //                     <div className="text-center">
 //                       <h4 className="font-bold text-gray-900 text-lg">{dayData.day_display}</h4>
 //                       <p className="text-sm text-gray-600 font-medium">{dayData.date}</p>
@@ -444,7 +444,7 @@
 //                           <div 
 //                             key={period.id} 
 //                             className={`relative group overflow-hidden rounded-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-lg ${
-//                               isActive ? 'ring-2 ring-blue-400 ring-opacity-60 shadow-lg scale-[1.02]' : ''
+//                               isActive ? 'ring-2 ring-primary-400 ring-opacity-60 shadow-lg scale-[1.02]' : ''
 //                             }`}
 //                           >
 //                             <div className={`${getSubjectColor(subjectName)} p-4 text-white relative`}>
@@ -545,7 +545,7 @@
 //                           <div 
 //                             key={period.id} 
 //                             className={`flex items-center gap-4 py-4 px-4 rounded-xl transition-all duration-200 hover:bg-gray-50 ${
-//                               isActive ? 'bg-blue-50 border-l-4 border-blue-500' : ''
+//                               isActive ? 'bg-primary-50 border-l-4 border-primary-500' : ''
 //                             }`}
 //                           >
 //                             <div className="flex-shrink-0">
@@ -558,7 +558,7 @@
 //                               <div className="flex items-center gap-2 mb-1">
 //                                 <h5 className="font-semibold text-gray-900">{subjectName}</h5>
 //                                 {isActive && (
-//                                   <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+//                                   <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
 //                                     Live Now
 //                                   </span>
 //                                 )}
@@ -654,16 +654,16 @@ const formatTime = (timeString: string): string => {
 
 const getSubjectColor = (subject: string): string => {
   const colors = [
-    'bg-gradient-to-br from-blue-500 to-blue-600',
-    'bg-gradient-to-br from-green-500 to-green-600',
-    'bg-gradient-to-br from-purple-500 to-purple-600',
-    'bg-gradient-to-br from-red-500 to-red-600',
-    'bg-gradient-to-br from-yellow-500 to-yellow-600',
-    'bg-gradient-to-br from-pink-500 to-pink-600',
-    'bg-gradient-to-br from-indigo-500 to-indigo-600',
-    'bg-gradient-to-br from-teal-500 to-teal-600',
-    'bg-gradient-to-br from-orange-500 to-orange-600',
-    'bg-gradient-to-br from-cyan-500 to-cyan-600'
+    ' bg-primary-500 ',
+    ' bg-green-500 ',
+    ' bg-primary-500 ',
+    ' bg-red-500 ',
+    ' bg-yellow-500 ',
+    ' bg-pink-500 ',
+    ' bg-primary-500 ',
+    ' bg-teal-500 ',
+    ' bg-orange-500 ',
+    ' bg-cyan-500 '
   ];
   
   const hash = subject.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
@@ -839,7 +839,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
           {onRefresh && (
             <button 
               onClick={onRefresh}
-              className="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
+              className="mt-4 bg-primary-500 hover:bg-primary-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200"
             >
               <RefreshCw className="h-4 w-4 mr-2 inline-block" />
               Refresh
@@ -871,7 +871,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
       <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-gray-200/50 dark:border-slate-700/50 p-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-2 rounded-xl">
+            <div className=" bg-primary-500 p-2 rounded-xl">
               <Calendar className="h-5 w-5 text-white" />
             </div>
             <div>
@@ -889,7 +889,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                 onClick={() => setViewMode('grid')}
                 className={`p-2 rounded-lg transition-all duration-200 ${
                   viewMode === 'grid' 
-                    ? 'bg-white dark:bg-slate-600 shadow-sm text-blue-600 dark:text-blue-400' 
+                    ? 'bg-white dark:bg-slate-600 shadow-sm text-primary-600 dark:text-primary-400' 
                     : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300'
                 }`}
               >
@@ -899,7 +899,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                 onClick={() => setViewMode('list')}
                 className={`p-2 rounded-lg transition-all duration-200 ${
                   viewMode === 'list' 
-                    ? 'bg-white dark:bg-slate-600 shadow-sm text-blue-600 dark:text-blue-400' 
+                    ? 'bg-white dark:bg-slate-600 shadow-sm text-primary-600 dark:text-primary-400' 
                     : 'text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-300'
                 }`}
               >
@@ -912,7 +912,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
               onClick={() => setShowFilters(!showFilters)}
               className={`p-2 rounded-xl transition-all duration-200 ${
                 showFilters 
-                  ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' 
+                  ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400' 
                   : 'bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400 hover:bg-gray-200 dark:hover:bg-slate-600'
               }`}
             >
@@ -954,7 +954,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                 <select
                   value={subjectFilter}
                   onChange={(e) => setSubjectFilter(e.target.value)}
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-lg text-sm text-gray-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600 rounded-lg text-sm text-gray-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 >
                   <option value="">All Subjects</option>
                   {uniqueSubjects.map(subject => (
@@ -1013,7 +1013,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                 onClick={() => setSelectedDay(dayKey)}
                 className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
                   selectedDay === dayKey
-                    ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-md'
+                    ? ' bg-primary-500 text-white shadow-md'
                     : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-600'
                 }`}
               >
@@ -1036,7 +1036,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
               <div key={dayKey} className={`md:block ${selectedDay === dayKey ? 'block' : 'hidden'}`}>
                 <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-gray-200/50 dark:border-slate-700/50 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
                   {/* Day Header */}
-                  <div className="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-slate-700 dark:to-slate-600 p-4 border-b border-gray-200 dark:border-slate-700">
+                  <div className=" bg-gray-50 dark:bg-slate-700 p-4 border-b border-gray-200 dark:border-slate-700">
                     <div className="text-center">
                       <h4 className="font-bold text-gray-900 dark:text-slate-100 text-lg">{dayData.day_display || dayKey}</h4>
                       <p className="text-sm text-gray-600 dark:text-slate-400 font-medium">{dayData.date || ''}</p>
@@ -1087,7 +1087,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                           <div 
                             key={period.id} 
                             className={`relative group overflow-hidden rounded-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-lg ${
-                              isActive ? 'ring-2 ring-blue-400 ring-opacity-60 shadow-lg scale-[1.02]' : ''
+                              isActive ? 'ring-2 ring-primary-400 ring-opacity-60 shadow-lg scale-[1.02]' : ''
                             }`}
                           >
                             <div className={`${getSubjectColor(subjectName)} p-4 text-white relative`}>
@@ -1192,7 +1192,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                           <div 
                             key={period.id} 
                             className={`flex items-center gap-4 py-4 px-4 rounded-xl transition-all duration-200 hover:bg-gray-50 dark:hover:bg-slate-700/50 ${
-                              isActive ? 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500' : ''
+                              isActive ? 'bg-primary-50 dark:bg-primary-900/20 border-l-4 border-primary-500' : ''
                             }`}
                           >
                             <div className="flex-shrink-0">
@@ -1205,7 +1205,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                               <div className="flex items-center gap-2 mb-1">
                                 <h5 className="font-semibold text-gray-900 dark:text-slate-100">{subjectName}</h5>
                                 {isActive && (
-                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400">
+                                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary-100 dark:bg-primary-900/30 text-primary-800 dark:text-primary-400">
                                     Live Now
                                   </span>
                                 )}
