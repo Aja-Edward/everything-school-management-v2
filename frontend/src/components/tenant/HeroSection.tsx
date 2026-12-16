@@ -158,20 +158,21 @@ const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
 
-      {/* Carousel controls */}
+      {/* Carousel controls. On phones the arrows sit at the bottom beside the
+          dots: half-way down they covered the hero's text. */}
       {images.length > 1 && (
         <>
           <button
             onClick={() => advance(-1)}
             aria-label="Previous image"
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white hover:bg-white/40 transition"
+            className="absolute left-4 bottom-3 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-20 p-2 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white hover:bg-white/40 transition"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
           <button
             onClick={() => advance(1)}
             aria-label="Next image"
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white hover:bg-white/40 transition"
+            className="absolute right-4 bottom-3 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-20 p-2 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 text-white hover:bg-white/40 transition"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
