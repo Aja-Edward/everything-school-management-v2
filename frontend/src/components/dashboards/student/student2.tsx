@@ -506,13 +506,13 @@ const PortalContent = ({
             <Step label="Verified" active={true} completed={true} />
             <div className="flex-1 h-1.5 mx-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
               <div className={`h-full transition-all duration-500 ${
-                portalStep === 'results' ? 'bg-green-600 w-full' : 'bg-primary-600 w-1/2'
+                portalStep === 'results' ? 'bg-primary-600 w-full' : 'bg-primary-600 w-1/2'
               }`} />
             </div>
             <Step label="Selection" active={portalStep === 'selection'} completed={portalStep === 'results'} />
             <div className="flex-1 h-1.5 mx-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
               <div className={`h-full transition-all duration-500 ${
-                portalStep === 'results' ? 'bg-green-600 w-full' : ''
+                portalStep === 'results' ? 'bg-primary-600 w-full' : ''
               }`} />
             </div>
             <Step label="Results" active={portalStep === 'results'} completed={false} />

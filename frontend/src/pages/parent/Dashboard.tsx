@@ -238,7 +238,7 @@ const ParentDashboard = () => {
                       {currentStudent.attendance_percentage.toFixed(1)}%
                     </span>
                     {currentStudent.attendance_percentage >= 90 ? (
-                      <TrendingUp className="w-5 h-5 text-green-600" />
+                      <TrendingUp className="w-5 h-5 text-primary-600" />
                     ) : (
                       <TrendingDown className="w-5 h-5 text-red-600" />
                     )}
@@ -270,7 +270,7 @@ const ParentDashboard = () => {
                   {currentStudent.average_score.toFixed(1)}%
                 </span>
                 {currentStudent.average_score >= 70 ? (
-                  <TrendingUp className="w-5 h-5 text-green-600" />
+                  <TrendingUp className="w-5 h-5 text-primary-600" />
                 ) : (
                   <TrendingDown className="w-5 h-5 text-red-600" />
                 )}

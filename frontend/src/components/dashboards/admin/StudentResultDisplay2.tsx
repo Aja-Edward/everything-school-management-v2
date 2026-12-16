@@ -447,9 +447,9 @@ useEffect(() => {
         {/* PDF Status Indicator */}
         <div className="flex items-center gap-3">
           {pdfReportId && (
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-green-50 border border-green-200 rounded-lg">
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-primary-50 border border-primary-200 rounded-lg">
               <CheckCircle className="w-4 h-4 text-green-600" />
-              <span className="text-sm text-green-700 font-medium">PDF Report Available</span>
+              <span className="text-sm text-primary-700 font-medium">PDF Report Available</span>
             </div>
           )}
           {!pdfReportId && results.length > 0 && (
@@ -630,9 +630,9 @@ useEffect(() => {
                 </div>
               )}
               {actualTermReport.head_teacher_remark && (
-                <div className="bg-violet-50 rounded-xl p-4">
-                  <p className="text-xs font-semibold text-violet-700 mb-1">Head Teacher Remark</p>
-                  <p className="text-sm text-violet-900">{actualTermReport.head_teacher_remark}</p>
+                <div className="bg-primary-50 rounded-xl p-4">
+                  <p className="text-xs font-semibold text-primary-700 mb-1">Head Teacher Remark</p>
+                  <p className="text-sm text-primary-900">{actualTermReport.head_teacher_remark}</p>
                 </div>
               )}
             </div>

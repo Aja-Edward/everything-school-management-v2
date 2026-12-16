@@ -569,9 +569,9 @@ const StudentLessons: React.FC = () => {
 
             {/* Next Period Indicator */}
             {currentPeriod?.next && (
-              <div className="bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 rounded-lg px-3 py-2 mr-4">
-                <div className="text-xs text-green-600 dark:text-green-400 font-medium">Up Next</div>
-                <div className="text-sm font-semibold text-green-800 dark:text-green-300">
+              <div className="bg-primary-50 dark:bg-primary-900/30 border border-primary-200 dark:border-primary-800 rounded-lg px-3 py-2 mr-4">
+                <div className="text-xs text-primary-600 dark:text-primary-400 font-medium">Up Next</div>
+                <div className="text-sm font-semibold text-primary-800 dark:text-primary-300">
                   {currentPeriod.next.subject?.name || currentPeriod.next.subject_name || 'N/A'}
                 </div>
               </div>
@@ -597,7 +597,7 @@ const StudentLessons: React.FC = () => {
 
             {settings.notifications && currentPeriod?.next && (
               <button
-                className="p-2 text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/30 rounded-lg transition-colors"
+                className="p-2 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/30 rounded-lg transition-colors"
                 title="Next class notification"
               >
                 <Bell className="h-5 w-5" />

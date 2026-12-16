@@ -506,7 +506,7 @@ const ExamScreen: React.FC<Props> = ({ detail, onEnded, onReplaced }) => {
               </button>
             ) : (
               <button type="button" onClick={() => setReviewing(true)} disabled={!!finishing}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+                className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
                 Review and submit
               </button>
             )}
@@ -530,7 +530,7 @@ const ExamScreen: React.FC<Props> = ({ detail, onEnded, onReplaced }) => {
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">This exam doesn't allow going back to earlier questions.</p>
           )}
           <button type="button" onClick={() => setReviewing(true)} disabled={!!finishing}
-            className="mt-4 w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">
+            className="mt-4 w-full rounded-lg bg-primary-600 py-2.5 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
             Submit exam
           </button>
         </aside>
@@ -574,7 +574,7 @@ const ExamScreen: React.FC<Props> = ({ detail, onEnded, onReplaced }) => {
                 Keep working
               </button>
               <button type="button" onClick={() => void finish('submit')}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700">
                 Submit now
               </button>
             </div>

@@ -162,7 +162,7 @@ const CBTExamPage: React.FC = () => {
           </button>
         )}
         {view.state?.score ? (
-          <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-lg font-semibold text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-200">
+          <p className="mt-4 rounded-xl bg-primary-50 px-4 py-3 text-lg font-semibold text-primary-900 dark:bg-primary-900/30 dark:text-primary-200">
             Your score: {Number(view.state.score.total)} / {Number(view.state.score.max)} ({view.state.score.percentage}%)
           </p>
         ) : view.state?.score_pending ? (
@@ -231,7 +231,7 @@ const CBTExamPage: React.FC = () => {
         </div>
       )}
 
-      {problem && <p className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-900/30 dark:text-rose-300">{problem}</p>}
+      {problem && <p className="mt-4 rounded-lg bg-primary-50 p-3 text-sm text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">{problem}</p>}
 
       <button type="button" onClick={() => void start(exam)} disabled={starting || (exam.requires_access_code && !accessCode.trim())}
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 py-3 text-base font-semibold text-white hover:bg-primary-700 disabled:opacity-50">

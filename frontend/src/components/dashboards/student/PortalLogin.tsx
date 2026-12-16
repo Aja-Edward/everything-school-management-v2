@@ -94,9 +94,9 @@ const PortalLogin: React.FC<PortalLoginProps> = ({ onSuccess }) => {
           )}
 
           {success && (
-            <div className="flex items-center gap-2.5 px-4 py-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
+            <div className="flex items-center gap-2.5 px-4 py-3 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-xl">
               <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-              <span className="text-sm text-green-700 dark:text-green-300 font-medium">
+              <span className="text-sm text-primary-700 dark:text-primary-300 font-medium">
                 Token verified — loading results…
               </span>
             </div>

@@ -63,7 +63,7 @@ const SoundClipPlayer: React.FC<Props> = ({ clipKey, clip, clips, heading, disab
         </div>
       </div>
       {state.status === 'error' && (
-        <p className="mt-2 flex items-center gap-1.5 text-[0.8em] font-medium text-rose-700 dark:text-rose-300" role="alert">
+        <p className="mt-2 flex items-center gap-1.5 text-[0.8em] font-medium text-primary-700 dark:text-primary-300" role="alert">
           <AlertTriangle className="h-4 w-4" aria-hidden="true" /> This clip wouldn't play. Tell the invigilator.
         </p>
       )}

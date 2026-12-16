@@ -655,15 +655,15 @@ const formatTime = (timeString: string): string => {
 const getSubjectColor = (subject: string): string => {
   const colors = [
     ' bg-primary-500 ',
-    ' bg-green-500 ',
     ' bg-primary-500 ',
-    ' bg-red-500 ',
-    ' bg-yellow-500 ',
-    ' bg-pink-500 ',
     ' bg-primary-500 ',
-    ' bg-teal-500 ',
-    ' bg-orange-500 ',
-    ' bg-cyan-500 '
+    ' bg-primary-500 ',
+    ' bg-primary-500 ',
+    ' bg-primary-500 ',
+    ' bg-primary-500 ',
+    ' bg-primary-500 ',
+    ' bg-primary-500 ',
+    ' bg-primary-500 '
   ];
   
   const hash = subject.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
@@ -818,7 +818,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
           {onRefresh && (
             <button 
               onClick={onRefresh}
-              className="bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200 hover:shadow-lg hover:scale-105"
+              className="bg-primary-600 hover:bg-primary-700 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200 hover:shadow-lg hover:scale-105"
             >
               <RefreshCw className="h-4 w-4 mr-2 inline-block" />
               Try Again
@@ -941,7 +941,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                   onClick={() => setShowBreaks(!showBreaks)}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-all duration-200 ${
                     showBreaks 
-                      ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' 
+                      ? 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400' 
                       : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400'
                   }`}
                 >
@@ -1066,8 +1066,8 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                           return (
                             <div key={period.id} className="flex items-center gap-3 py-3 px-3 bg-gray-50 dark:bg-slate-700/50 rounded-xl border border-gray-200 dark:border-slate-600">
                               <div className="flex-shrink-0">
-                                <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
-                                  <Coffee className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+                                <div className="w-10 h-10 bg-gray-100 dark:bg-slate-700 rounded-lg flex items-center justify-center">
+                                  <Coffee className="h-5 w-5 text-gray-500 dark:text-gray-400" />
                                 </div>
                               </div>
                               <div className="flex-1 min-w-0">
@@ -1077,7 +1077,7 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                                     {formatTime(period.start_time)} - {formatTime(period.end_time)}
                                   </span>
                                 </div>
-                                <p className="text-sm font-medium text-orange-700 dark:text-orange-400">Break Time</p>
+                                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">Break Time</p>
                               </div>
                             </div>
                           );
@@ -1174,12 +1174,12 @@ const StudentSchedule: React.FC<StudentScheduleProps> = ({
                           return (
                             <div key={period.id} className="flex items-center gap-4 py-3 px-4 bg-gray-50 dark:bg-slate-700/50 rounded-xl">
                               <div className="flex-shrink-0">
-                                <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-xl flex items-center justify-center">
-                                  <Coffee className="h-6 w-6 text-orange-600 dark:text-orange-400" />
+                                <div className="w-12 h-12 bg-gray-100 dark:bg-slate-700 rounded-xl flex items-center justify-center">
+                                  <Coffee className="h-6 w-6 text-gray-500 dark:text-gray-400" />
                                 </div>
                               </div>
                               <div className="flex-1">
-                                <p className="font-medium text-orange-700 dark:text-orange-400">Break Time</p>
+                                <p className="font-medium text-gray-700 dark:text-gray-300">Break Time</p>
                                 <p className="text-sm text-gray-600 dark:text-slate-400">
                                   {formatTime(period.start_time)} - {formatTime(period.end_time)}
                                 </p>

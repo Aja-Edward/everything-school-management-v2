@@ -250,7 +250,7 @@ const FamilyFees = ({ studentId }: FamilyFeesProps) => {
                 {owed ? (
                   bill.is_overdue ? <Badge variant="destructive">Overdue</Badge> : <Badge variant="outline">Outstanding</Badge>
                 ) : (
-                  <Badge className="bg-green-100 text-green-800 hover:bg-green-100">
+                  <Badge className="bg-primary-100 text-primary-800 hover:bg-primary-100">
                     <CheckCircle className="w-3 h-3 mr-1" /> Paid
                   </Badge>
                 )}
