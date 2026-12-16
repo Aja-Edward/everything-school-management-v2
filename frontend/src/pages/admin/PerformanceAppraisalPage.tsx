@@ -109,17 +109,27 @@ function AppraisalForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // "Save & send to teacher" also submits it, so the teacher sees it and
+    // gets a bell notification. "Save as draft" keeps it to admins.
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+    const send = submitter?.dataset.send === 'true';
     if (!form.teacher) { toast.error('Select a teacher'); return; }
     const scoresPayload = applicableCriteria
       .filter(c => scores[c.id]?.score > 0)
       .map(c => ({ criteria: c.id, score: scores[c.id].score, comment: scores[c.id]?.comment ?? '' }));
+    if (send && !scoresPayload.length) { toast.error('Score at least one criterion before sending'); return; }
     setSaving(true);
     try {
       const payload = { ...form, scores: scoresPayload };
-      const result = editAppraisal
+      let result = editAppraisal
         ? await PerformanceService.updateAppraisal(editAppraisal.id, payload)
         : await PerformanceService.createAppraisal(payload);
-      toast.success(editAppraisal ? 'Appraisal updated' : 'Appraisal created');
+      if (send) {
+        result = await PerformanceService.submitAppraisal(result.id);
+        toast.success('Appraisal sent — the teacher has been notified');
+      } else {
+        toast.success(editAppraisal ? 'Appraisal updated' : 'Draft saved — open it and Submit to Teacher when ready');
+      }
       onSaved(result);
     } catch (e: any) {
       const msg = e?.response?.data ? Object.values(e.response.data).flat().join(' ') : (e?.message || 'Failed');
@@ -224,10 +234,16 @@ function AppraisalForm({
               className="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl text-slate-700 text-sm font-medium hover:bg-slate-50">
               Cancel
             </button>
-            <button type="submit" disabled={saving}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-violet-600 text-white rounded-xl text-sm font-medium hover:bg-violet-700 disabled:opacity-50">
+            <button type="submit" data-send="false" disabled={saving}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 border border-violet-300 text-violet-700 rounded-xl text-sm font-medium hover:bg-violet-50 disabled:opacity-50">
               {saving ? 'Saving…' : editAppraisal ? 'Update' : 'Save as Draft'}
             </button>
+            {(!editAppraisal || editAppraisal.status === 'draft') && (
+              <button type="submit" data-send="true" disabled={saving}
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-violet-600 text-white rounded-xl text-sm font-medium hover:bg-violet-700 disabled:opacity-50">
+                <Send className="w-4 h-4" /> {saving ? 'Sending…' : 'Save & Send to Teacher'}
+              </button>
+            )}
           </div>
         </form>
       </div>

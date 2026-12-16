@@ -1,0 +1,160 @@
+"""
+An admin gives a teacher a performance appraisal: the teacher hears about it
+in their bell, finds it in their Performance tab, and acknowledges it.
+
+At God's Treasure a teacher got nothing in the bell and nothing in
+Performance. Creating an appraisal only saves a draft, which teachers never
+see, and sending it to them added no bell line at all.
+"""
+
+from django.test import TestCase
+from rest_framework import status
+from rest_framework.test import APIClient
+
+from inbox.models import Notification, NotificationKind
+from teacher.models import AppraisalCriteria, PerformanceAppraisal, Teacher
+from tenants.models import Tenant
+from users.models import CustomUser
+
+APPRAISALS = "/api/teachers/appraisals/"
+INBOX = "/api/inbox/"
+
+
+class AppraisalReachesTheTeacherTest(TestCase):
+    client_class = APIClient
+
+    def setUp(self):
+        self.school = self.make_school("hill-school")
+        self.admin = self.make_user("head", "superadmin", self.school, is_staff=True)
+        self.teacher_user = self.make_user("ada", "teacher", self.school)
+        self.teacher = Teacher.objects.create(user=self.teacher_user, employee_id="EMP-1", tenant=self.school)
+        self.criteria = AppraisalCriteria.objects.create(
+            tenant=self.school, name="Punctuality", code="punctuality", max_score=5)
+
+    def make_school(self, slug):
+        return Tenant.objects.create(name=slug.title(), slug=slug, status="active", is_active=True,
+                                     owner_email=f"owner@{slug}.example.com")
+
+    def make_user(self, name, role, school, **extra):
+        return CustomUser.objects.create_user(
+            username=f"{name}_{school.slug}", email=f"{name}@{school.slug}.example.com", password=None,
+            role=role, first_name=name.title(), last_name="Test", is_active=True, tenant=school, **extra)
+
+    def as_user(self, user, method, path, data=None, school=None):
+        self.client.force_authenticate(user=user)
+        return getattr(self.client, method)(
+            path, data or {}, format="json", HTTP_X_TENANT_SLUG=(school or self.school).slug)
+
+    def create_appraisal(self, scores=True):
+        response = self.as_user(self.admin, "post", APPRAISALS, {
+            "teacher": self.teacher.id, "appraiser_role": "head_teacher", "period": "first_term",
+            "academic_year": "2026/2027", "overall_comment": "Steady term.",
+            "scores": [{"criteria": self.criteria.id, "score": 4}] if scores else [],
+        })
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        return PerformanceAppraisal.objects.get(teacher=self.teacher)
+
+    def send(self, appraisal):
+        return self.as_user(self.admin, "post", f"{APPRAISALS}{appraisal.id}/submit/")
+
+    def teachers_appraisals(self):
+        response = self.as_user(self.teacher_user, "get", APPRAISALS)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        return response.data["results"] if isinstance(response.data, dict) else response.data
+
+    def teachers_bell(self):
+        response = self.as_user(self.teacher_user, "get", INBOX)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        return response.data["results"]
+
+    # ── the draft stage ─────────────────────────────────────────────────────
+
+    def test_a_draft_is_not_shown_to_the_teacher_or_put_in_their_bell(self):
+        self.create_appraisal()
+
+        self.assertEqual(self.teachers_appraisals(), [])
+        self.assertFalse(Notification.objects.filter(recipient=self.teacher_user).exists())
+
+    # ── sending it ──────────────────────────────────────────────────────────
+
+    def test_sending_it_puts_a_line_in_the_teachers_bell(self):
+        appraisal = self.create_appraisal()
+
+        response = self.send(appraisal)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        bell = self.teachers_bell()
+        self.assertEqual(len(bell), 1)
+        line = bell[0]
+        self.assertEqual(line["kind"], NotificationKind.APPRAISAL)
+        self.assertIn("First Term 2026/2027", line["title"])
+        self.assertEqual(line["link"], "/teacher/profile?tab=performance")
+        self.assertFalse(line["is_read"])
+
+    def test_only_the_appraised_teacher_is_notified(self):
+        other_user = self.make_user("bayo", "teacher", self.school)
+        Teacher.objects.create(user=other_user, employee_id="EMP-2", tenant=self.school)
+        appraisal = self.create_appraisal()
+
+        self.send(appraisal)
+
+        recipients = set(Notification.objects.values_list("recipient_id", flat=True))
+        self.assertEqual(recipients, {self.teacher_user.id})
+        self.assertEqual(Notification.objects.get().tenant, self.school)
+
+    def test_a_refused_send_notifies_nobody(self):
+        appraisal = self.create_appraisal(scores=False)
+
+        response = self.send(appraisal)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(Notification.objects.exists())
+
+    def test_sending_it_twice_does_not_notify_twice(self):
+        appraisal = self.create_appraisal()
+        self.send(appraisal)
+
+        again = self.send(appraisal)
+
+        self.assertEqual(again.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Notification.objects.count(), 1)
+
+    # ── the teacher's Performance tab ───────────────────────────────────────
+
+    def test_once_sent_the_teacher_sees_it_in_performance(self):
+        appraisal = self.create_appraisal()
+        self.send(appraisal)
+
+        listed = self.teachers_appraisals()
+
+        self.assertEqual([a["id"] for a in listed], [appraisal.id])
+        self.assertEqual(listed[0]["status"], "submitted")
+        self.assertEqual(len(listed[0]["scores"]), 1)
+
+    def test_the_teacher_can_acknowledge_it(self):
+        appraisal = self.create_appraisal()
+        self.send(appraisal)
+
+        response = self.as_user(self.teacher_user, "post", f"{APPRAISALS}{appraisal.id}/acknowledge/",
+                                {"teacher_response": "Thank you."})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        appraisal.refresh_from_db()
+        self.assertEqual(appraisal.status, PerformanceAppraisal.STATUS_ACKNOWLEDGED)
+        self.assertEqual(appraisal.teacher_response, "Thank you.")
+        self.assertEqual(self.teachers_appraisals()[0]["status"], "acknowledged")
+
+    def test_another_teacher_cannot_see_or_acknowledge_it(self):
+        other_user = self.make_user("bayo", "teacher", self.school)
+        Teacher.objects.create(user=other_user, employee_id="EMP-2", tenant=self.school)
+        appraisal = self.create_appraisal()
+        self.send(appraisal)
+
+        listed = self.as_user(other_user, "get", APPRAISALS)
+        ack = self.as_user(other_user, "post", f"{APPRAISALS}{appraisal.id}/acknowledge/")
+
+        results = listed.data["results"] if isinstance(listed.data, dict) else listed.data
+        self.assertEqual(results, [])
+        self.assertIn(ack.status_code, (status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND))
+        appraisal.refresh_from_db()
+        self.assertEqual(appraisal.status, PerformanceAppraisal.STATUS_SUBMITTED)

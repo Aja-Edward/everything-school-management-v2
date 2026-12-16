@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { User, Award, GraduationCap, Edit, BookOpen, Users, Camera, Save, X, CheckCircle, AlertCircle, Briefcase, FileText, Share2, Star, MessageSquare, ThumbsUp, Shield, ChevronRight } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { TeacherUserData } from "@/types/types";
 import TeacherService from "@/services/TeacherService";
@@ -214,7 +215,13 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
   const teacher = user as TeacherUserData;
   const teacherData = teacher?.teacher_data;
 
-  const [activeTab, setActiveTab] = useState("overview");
+  // A bell line can open a tab directly, e.g. /teacher/profile?tab=performance.
+  const [searchParams] = useSearchParams();
+  const tabFromUrl = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(tabFromUrl || "overview");
+  useEffect(() => {
+    if (tabFromUrl) setActiveTab(tabFromUrl);
+  }, [tabFromUrl]);
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

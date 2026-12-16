@@ -39,6 +39,28 @@ def _is_admin(user):
     )
 
 
+# Where the teacher's bell line opens: their Performance tab.
+APPRAISAL_LINK = "/teacher/profile?tab=performance"
+
+
+def _bell_appraisal_given(appraisal):
+    """The appraised teacher gets a line in their bell. Never raises."""
+    from inbox.models import NotificationKind
+    from inbox.notify import notify
+
+    period = appraisal.get_period_display()
+    if appraisal.academic_year:
+        period = f"{period} {appraisal.academic_year}"
+    notify(
+        [appraisal.teacher.user],
+        tenant=appraisal.tenant,
+        kind=NotificationKind.APPRAISAL,
+        title=f"You have a new performance appraisal ({period})",
+        body="Open your Performance tab to read it and acknowledge it.",
+        link=APPRAISAL_LINK,
+    )
+
+
 def _get_teacher(user):
     try:
         return Teacher.objects.get(user=user)
@@ -192,6 +214,7 @@ class PerformanceAppraisalViewSet(TenantFilterMixin, viewsets.ModelViewSet):
         instance.status = PerformanceAppraisal.STATUS_SUBMITTED
         instance.submitted_at = timezone.now()
         instance.save(update_fields=["status", "submitted_at", "updated_at"])
+        _bell_appraisal_given(instance)
         return Response(PerformanceAppraisalSerializer(instance, context={"request": request}).data)
 
     @action(detail=True, methods=["post"], url_path="acknowledge")
