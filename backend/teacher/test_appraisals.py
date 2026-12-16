@@ -218,3 +218,73 @@ class StaffNoteReachesTheTeacherTest(AppraisalReachesTheTeacherTest):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertEqual(Notification.objects.count(), 1)
+
+
+class OnlyThisSchoolsTeachersTest(AppraisalReachesTheTeacherTest):
+    """
+    An admin could appraise, or send a staff note to, another school's
+    teacher by posting their id, and score with another school's criteria.
+    """
+
+    # The appraisal tests run in the parent class.
+    test_a_draft_is_not_shown_to_the_teacher_or_put_in_their_bell = None
+    test_sending_it_puts_a_line_in_the_teachers_bell = None
+    test_only_the_appraised_teacher_is_notified = None
+    test_a_refused_send_notifies_nobody = None
+    test_sending_it_twice_does_not_notify_twice = None
+    test_once_sent_the_teacher_sees_it_in_performance = None
+    test_the_teacher_can_acknowledge_it = None
+    test_another_teacher_cannot_see_or_acknowledge_it = None
+
+    def setUp(self):
+        super().setUp()
+        self.other_school = self.make_school("vale-school")
+        other_user = self.make_user("chika", "teacher", self.other_school)
+        self.other_teacher = Teacher.objects.create(
+            user=other_user, employee_id="EMP-9", tenant=self.other_school)
+        self.other_criteria = AppraisalCriteria.objects.create(
+            tenant=self.other_school, name="Lesson plans", code="plans", max_score=5)
+
+    def appraise(self, teacher, criteria):
+        return self.as_user(self.admin, "post", APPRAISALS, {
+            "teacher": teacher.id, "appraiser_role": "head_teacher", "period": "first_term",
+            "academic_year": "2026/2027", "scores": [{"criteria": criteria.id, "score": 4}],
+        })
+
+    def test_an_appraisal_for_another_schools_teacher_is_refused(self):
+        response = self.appraise(self.other_teacher, self.criteria)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("teacher", response.data)
+        self.assertFalse(PerformanceAppraisal.objects.exists())
+
+    def test_another_schools_criteria_is_refused(self):
+        response = self.appraise(self.teacher, self.other_criteria)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(PerformanceAppraisal.objects.exists())
+
+    def test_an_appraisal_cannot_be_moved_to_another_schools_teacher(self):
+        appraisal = self.create_appraisal()
+
+        response = self.as_user(self.admin, "patch", f"{APPRAISALS}{appraisal.id}/",
+                                {"teacher": self.other_teacher.id})
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        appraisal.refresh_from_db()
+        self.assertEqual(appraisal.teacher, self.teacher)
+
+    def test_a_staff_note_for_another_schools_teacher_is_refused(self):
+        response = self.as_user(self.admin, "post", STAFF_NOTES, {
+            "teacher": self.other_teacher.id, "note_type": "query", "category": "punctuality",
+            "title": "Late", "content": "Late again.",
+        })
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("teacher", response.data)
+        self.assertFalse(Notification.objects.exists())
+
+    def test_this_schools_teacher_is_still_accepted(self):
+        response = self.appraise(self.teacher, self.criteria)
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)

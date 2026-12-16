@@ -5,7 +5,7 @@ Serializers for the Performance Appraisal system and Staff Notes.
 from django.utils import timezone
 from rest_framework import serializers
 from .models import (
-    AppraisalCriteria, PerformanceAppraisal, AppraisalScore, StaffNote
+    AppraisalCriteria, PerformanceAppraisal, AppraisalScore, StaffNote, Teacher
 )
 
 
@@ -52,7 +52,25 @@ class AppraisalScoreSerializer(serializers.ModelSerializer):
         return 0
 
 
+def _limit_to_school(serializer, fields, field_name, model):
+    """
+    Only this school's rows may be picked for `field_name`. The field's
+    default queryset was every school's, so an admin could appraise, or
+    send a note to, a teacher of another school by posting their id.
+    """
+    request = serializer.context.get("request")
+    tenant = getattr(request, "tenant", None)
+    if field_name in fields:
+        fields[field_name].queryset = (
+            model.objects.filter(tenant=tenant) if tenant is not None else model.objects.none()
+        )
+    return fields
+
+
 class AppraisalScoreWriteSerializer(serializers.ModelSerializer):
+    def get_fields(self):
+        return _limit_to_school(self, super().get_fields(), "criteria", AppraisalCriteria)
+
     class Meta:
         model = AppraisalScore
         fields = ["criteria", "score", "comment"]
@@ -109,6 +127,9 @@ class PerformanceAppraisalSerializer(serializers.ModelSerializer):
 
 class PerformanceAppraisalCreateSerializer(serializers.ModelSerializer):
     scores = AppraisalScoreWriteSerializer(many=True, required=False)
+
+    def get_fields(self):
+        return _limit_to_school(self, super().get_fields(), "teacher", Teacher)
 
     class Meta:
         model = PerformanceAppraisal
@@ -181,6 +202,9 @@ class StaffNoteSerializer(serializers.ModelSerializer):
 
 
 class StaffNoteCreateSerializer(serializers.ModelSerializer):
+    def get_fields(self):
+        return _limit_to_school(self, super().get_fields(), "teacher", Teacher)
+
     class Meta:
         model = StaffNote
         fields = [
