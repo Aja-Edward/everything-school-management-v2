@@ -157,6 +157,15 @@ class PerformanceAppraisalCreateSerializer(serializers.ModelSerializer):
                 AppraisalScore.objects.create(appraisal=instance, **score_data)
         return instance
 
+    def to_representation(self, instance):
+        # Answer a save with the whole appraisal, id included, as the list
+        # shows it. "Save & Send to Teacher" sends the id it gets back; with
+        # only the fields above it sent /appraisals/undefined/submit/.
+        instance = PerformanceAppraisal.objects.select_related(
+            "teacher__user", "appraiser"
+        ).prefetch_related("scores__criteria").get(pk=instance.pk)
+        return PerformanceAppraisalSerializer(instance, context=self.context).data
+
 
 class AppraisalSubmitSerializer(serializers.Serializer):
     """Used when appraiser submits a draft appraisal."""
@@ -210,6 +219,10 @@ class StaffNoteCreateSerializer(serializers.ModelSerializer):
         fields = [
             "teacher", "note_type", "category", "title", "content",
         ]
+
+    def to_representation(self, instance):
+        # Answer with the whole note, id included, as the list shows it.
+        return StaffNoteSerializer(instance, context=self.context).data
 
 
 class StaffNoteAcknowledgeSerializer(serializers.Serializer):

@@ -12,7 +12,7 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from inbox.models import Notification, NotificationKind
-from teacher.models import AppraisalCriteria, PerformanceAppraisal, Teacher
+from teacher.models import AppraisalCriteria, PerformanceAppraisal, StaffNote, Teacher
 from tenants.models import Tenant
 from users.models import CustomUser
 
@@ -52,7 +52,8 @@ class AppraisalReachesTheTeacherTest(TestCase):
             "scores": [{"criteria": self.criteria.id, "score": 4}] if scores else [],
         })
         self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
-        return PerformanceAppraisal.objects.get(teacher=self.teacher)
+        # Take the id from the response, as the admin form does.
+        return PerformanceAppraisal.objects.get(pk=response.data["id"])
 
     def send(self, appraisal):
         return self.as_user(self.admin, "post", f"{APPRAISALS}{appraisal.id}/submit/")
@@ -76,6 +77,34 @@ class AppraisalReachesTheTeacherTest(TestCase):
         self.assertFalse(Notification.objects.filter(recipient=self.teacher_user).exists())
 
     # ── sending it ──────────────────────────────────────────────────────────
+
+    def test_save_and_send_works_from_what_the_save_returns(self):
+        # "Save & Send to Teacher": save, then send the id the save answered
+        # with. The save used to answer without an id, so the send went to
+        # /appraisals/undefined/submit/ and the admin saw an error.
+        saved = self.as_user(self.admin, "post", APPRAISALS, {
+            "teacher": self.teacher.id, "appraiser_role": "head_teacher", "period": "first_term",
+            "academic_year": "2026/2027", "scores": [{"criteria": self.criteria.id, "score": 4}],
+        })
+        self.assertEqual(saved.status_code, status.HTTP_201_CREATED, saved.data)
+        self.assertEqual(saved.data["status"], "draft")
+        self.assertTrue(saved.data["teacher_name"])
+
+        sent = self.as_user(self.admin, "post", f"{APPRAISALS}{saved.data['id']}/submit/")
+
+        self.assertEqual(sent.status_code, status.HTTP_200_OK, sent.data)
+        self.assertEqual(sent.data["status"], "submitted")
+        self.assertEqual(len(self.teachers_bell()), 1)
+
+    def test_editing_a_draft_answers_with_its_id(self):
+        appraisal = self.create_appraisal()
+
+        edited = self.as_user(self.admin, "patch", f"{APPRAISALS}{appraisal.id}/",
+                              {"overall_comment": "Better than last term."})
+
+        self.assertEqual(edited.status_code, status.HTTP_200_OK, edited.data)
+        self.assertEqual(edited.data["id"], appraisal.id)
+        self.assertEqual(edited.data["overall_comment"], "Better than last term.")
 
     def test_sending_it_puts_a_line_in_the_teachers_bell(self):
         appraisal = self.create_appraisal()
@@ -194,6 +223,13 @@ class StaffNoteReachesTheTeacherTest(AppraisalReachesTheTeacherTest):
         self.assertIn("Late to assembly", line["body"])
         self.assertEqual(line["link"], "/teacher/profile?tab=performance&view=notes")
         self.assertFalse(line["is_read"])
+
+    def test_issuing_a_note_answers_with_its_id(self):
+        response = self.issue_note()
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        self.assertTrue(StaffNote.objects.filter(pk=response.data["id"]).exists())
+        self.assertTrue(response.data["teacher_name"])
 
     def test_only_that_teacher_is_notified_in_their_own_school(self):
         other_user = self.make_user("bayo", "teacher", self.school)
