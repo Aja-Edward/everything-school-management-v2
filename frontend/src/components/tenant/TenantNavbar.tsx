@@ -11,7 +11,24 @@ interface TenantNavbarProps {
   navLinks: NavigationLink[];
   portalLabel?: string;
   ribbonVisible?: boolean;
+  /** The platform's seasonal image (a Santa hat…), hung on the Portal button. */
+  seasonalImage?: string;
 }
+
+/** Decoration only: hidden from screen readers and never in the way of a click. */
+const SeasonalHat: React.FC<{ src: string; className: string }> = ({ src, className }) => (
+  <img
+    src={cloudinaryImage(src, 80)}
+    alt=""
+    aria-hidden="true"
+    width={40}
+    height={40}
+    loading="lazy"
+    decoding="async"
+    draggable={false}
+    className={`pointer-events-none select-none absolute object-contain rotate-[18deg] drop-shadow ${className}`}
+  />
+);
 
 const TenantNavbar: React.FC<TenantNavbarProps> = ({
   schoolName,
@@ -20,6 +37,7 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
   navLinks,
   portalLabel = 'Portal',
   ribbonVisible = false,
+  seasonalImage,
 }) => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -99,10 +117,11 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
             )}
             <Link
               to="/login"
-              className="ml-2 px-5 py-2 rounded-xl text-sm font-semibold text-white shadow-md transition-all duration-200 hover:opacity-90 hover:shadow-lg active:scale-95"
+              className="relative ml-2 px-5 py-2 rounded-xl text-sm font-semibold text-white shadow-md transition-all duration-200 hover:opacity-90 hover:shadow-lg active:scale-95"
               style={{ backgroundColor: primaryColor }}
             >
               {portalLabel}
+              {seasonalImage && <SeasonalHat src={seasonalImage} className="-top-5 -right-4 w-10 h-10" />}
             </Link>
           </div>
 
@@ -144,10 +163,11 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
             )}
             <Link
               to="/login"
-              className="block mt-2 px-3 py-2 text-sm font-semibold text-white text-center rounded-xl"
+              className="relative block mt-2 px-3 py-2 text-sm font-semibold text-white text-center rounded-xl"
               style={{ backgroundColor: primaryColor }}
             >
               {portalLabel}
+              {seasonalImage && <SeasonalHat src={seasonalImage} className="-top-3 right-1 w-8 h-8" />}
             </Link>
           </div>
         </div>

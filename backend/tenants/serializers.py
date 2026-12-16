@@ -9,7 +9,8 @@ import string
 from .models import (
     Tenant, TenantService, ServicePricing, TenantSettings,
     TenantInvoice, TenantInvoiceLineItem, TenantPayment, TenantInvitation,
-    TenantSetupToken, PlatformContent, DemoRequest, ReviewInvite, ClientReview
+    TenantSetupToken, PlatformContent, DemoRequest, ReviewInvite, ClientReview,
+    SeasonalDecoration,
 )
 
 User = get_user_model()
@@ -46,6 +47,38 @@ class TenantSerializer(serializers.ModelSerializer):
                 "referred_by must be a platform user (superadmin, platform_admin, or marketer)."
             )
         return value
+
+
+class SeasonalDecorationSerializer(serializers.ModelSerializer):
+    """The platform-wide seasonal decoration, as the platform admin edits it."""
+    is_showing = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SeasonalDecoration
+        fields = [
+            'image_url', 'message', 'is_enabled', 'starts_on', 'ends_on',
+            'is_showing', 'updated_at',
+        ]
+        read_only_fields = ['updated_at']
+
+    def get_is_showing(self, obj):
+        return obj.is_showing()
+
+    def validate_image_url(self, value):
+        # Only images we uploaded ourselves: every school's page loads it.
+        if value and not value.startswith('https://res.cloudinary.com/'):
+            raise serializers.ValidationError('Upload the image here instead of pasting a link.')
+        return value
+
+    def validate_message(self, value):
+        return value.strip()
+
+    def validate(self, attrs):
+        starts = attrs.get('starts_on', getattr(self.instance, 'starts_on', None))
+        ends = attrs.get('ends_on', getattr(self.instance, 'ends_on', None))
+        if starts and ends and ends < starts:
+            raise serializers.ValidationError({'ends_on': 'The end date is before the start date.'})
+        return attrs
 
 
 class PlatformContentSerializer(serializers.ModelSerializer):

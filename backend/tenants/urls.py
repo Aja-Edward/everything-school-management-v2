@@ -28,6 +28,8 @@ from .views import (
     PlatformInfoView,
     # Platform content and platform users
     PlatformContentView,
+    SeasonalDecorationView,
+    SeasonalDecorationImageView,
     ShowcaseSchoolsView,
     PlatformUserViewSet,
     DemoRequestViewSet,
@@ -118,6 +120,8 @@ urlpatterns = [
     ),
     path("api/platform/info/", PlatformInfoView.as_view(), name="platform-info"),
     path("platform-content/", PlatformContentView.as_view(), name="platform-content"),
+    path("seasonal-decoration/", SeasonalDecorationView.as_view(), name="seasonal-decoration"),
+    path("seasonal-decoration/image/", SeasonalDecorationImageView.as_view(), name="seasonal-decoration-image"),
     path("showcase/", ShowcaseSchoolsView.as_view(), name="showcase-schools"),
     # Current tenant context
     path("current/", CurrentTenantView.as_view(), name="current-tenant"),

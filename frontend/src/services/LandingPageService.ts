@@ -83,6 +83,13 @@ export interface TenantLandingPage {
   sections: LandingSection[];
   nav_links: NavigationLink[];
   carousel_images: CarouselSlide[];
+  /** The platform's seasonal decoration, on the public payload only; null when off. */
+  seasonal?: SeasonalDecoration | null;
+}
+
+export interface SeasonalDecoration {
+  image_url: string;
+  message: string;
 }
 
 // ─── Service ──────────────────────────────────────────────────────────────────

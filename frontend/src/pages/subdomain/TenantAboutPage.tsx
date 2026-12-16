@@ -43,7 +43,7 @@ const TenantAboutPage: React.FC = () => {
         </div>
       )}
       <div>
-        <TenantNavbar schoolName={tenant?.name ?? ''} logo={settings?.logo} primaryColor={primaryColor} navLinks={landing?.nav_links ?? []} portalLabel="Portal Login" ribbonVisible={!!ribbonText} />
+        <TenantNavbar schoolName={tenant?.name ?? ''} logo={settings?.logo} primaryColor={primaryColor} navLinks={landing?.nav_links ?? []} portalLabel="Portal Login" seasonalImage={landing?.seasonal?.image_url || undefined} ribbonVisible={!!ribbonText} />
       </div>
 
       {/* Page header / banner */}

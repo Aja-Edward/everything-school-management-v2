@@ -28,6 +28,8 @@ interface HeroSectionProps {
     cta_text?: string;
     cta_url?: string;
   } | null;
+  /** Short platform-wide seasonal message ("Merry Christmas…"); nothing shows when empty. */
+  seasonalMessage?: string;
 }
 
 const HeroSection: React.FC<HeroSectionProps> = ({
@@ -38,6 +40,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   schoolLogo,
   carouselImages = [],
   activeBannerEvent,
+  seasonalMessage,
 }) => {
   const [current, setCurrent] = useState(0);
   const slidesRef = useRef<HeroSlidesHandle>(null);
@@ -105,6 +108,13 @@ const HeroSection: React.FC<HeroSectionProps> = ({
               Now Enrolling
             </span>
           </div>
+
+          {/* The platform's seasonal greeting, the same on every school's page. */}
+          {seasonalMessage && (
+            <p className="w-fit max-w-full px-4 py-2 rounded-2xl bg-black/30 backdrop-blur-sm border border-white/30 mb-5 text-white text-sm sm:text-base font-semibold drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+              {seasonalMessage}
+            </p>
+          )}
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight mb-5 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
             {heroTitle}

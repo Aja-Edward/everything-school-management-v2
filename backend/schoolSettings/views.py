@@ -1873,8 +1873,12 @@ class LandingPageView(APIView):
             # and a 404 shows up in their browser console as an error. The
             # frontend shows its "being set up" page when the body is empty.
             return Response(None, status=status.HTTP_200_OK)
-        serializer = TenantLandingPageSerializer(landing)
-        return Response(serializer.data)
+        data = dict(TenantLandingPageSerializer(landing).data)
+        # The platform's seasonal decoration rides along here, so the public
+        # pages need no request of their own for it. Cached; no query.
+        from tenants.models import SeasonalDecoration
+        data["seasonal"] = SeasonalDecoration.public_payload()
+        return Response(data)
 
     def patch(self, request):
         tenant = getattr(request, "tenant", None)

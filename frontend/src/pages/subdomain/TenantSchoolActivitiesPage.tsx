@@ -87,7 +87,7 @@ const TenantSchoolActivitiesPage: React.FC = () => {
           logo={settings?.logo}
           primaryColor={primaryColor}
           navLinks={landing?.nav_links ?? []}
-          portalLabel="Portal Login"
+          portalLabel="Portal Login" seasonalImage={landing?.seasonal?.image_url || undefined}
           ribbonVisible={!!ribbonText}
         />
       </div>

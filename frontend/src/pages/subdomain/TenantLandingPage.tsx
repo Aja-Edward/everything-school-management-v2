@@ -159,7 +159,7 @@ const TenantLandingPage: React.FC = () => {
           logo={settings?.logo}
           primaryColor={primaryColor}
           navLinks={landing.nav_links}
-          portalLabel="Portal Login"
+          portalLabel="Portal Login" seasonalImage={landing.seasonal?.image_url || undefined}
           ribbonVisible={!!activeRibbonText}
         />
       </div>
@@ -172,6 +172,7 @@ const TenantLandingPage: React.FC = () => {
         schoolMotto={settings?.school_motto}
         schoolLogo={settings?.logo}
         carouselImages={effectiveCarousel}
+        seasonalMessage={landing.seasonal?.message || undefined}
         activeBannerEvent={bannerEvent
           ? { title: bannerEvent.title, subtitle: bannerEvent.subtitle, image: eventImage(bannerEvent), cta_text: bannerEvent.cta_text, cta_url: bannerEvent.cta_url }
           : null}

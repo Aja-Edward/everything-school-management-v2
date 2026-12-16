@@ -4,13 +4,14 @@ import {
   LogOut, RefreshCw, AlertCircle, CheckCircle,
   Clock, XCircle, ChevronRight, Building2,
   PowerOff, Power, Trash2, Loader2, X,
-  FileText, UserCog, Copy, Link2, BadgeDollarSign, Inbox, Eye, EyeOff, Star, Mail,
+  FileText, UserCog, Copy, Link2, BadgeDollarSign, Inbox, Eye, EyeOff, Star, Mail, Sparkles,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import api from '@/services/api';
 import { UserRole } from '@/types/types';
 import PlatformContentPanel from '@/components/platform-admin/PlatformContentPanel';
+import SeasonalDecorationPanel from '@/components/platform-admin/SeasonalDecorationPanel';
 import DemoRequestsPanel from '@/components/platform-admin/DemoRequestsPanel';
 import ReviewsPanel from '@/components/platform-admin/ReviewsPanel';
 import PlatformUsersPanel from '@/components/platform-admin/PlatformUsersPanel';
@@ -255,7 +256,7 @@ const ConfirmModal = ({ state, processing, onChange, onConfirm, onClose }: Confi
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-type DashboardTab = 'tenants' | 'leads' | 'reviews' | 'billing' | 'content' | 'users';
+type DashboardTab = 'tenants' | 'leads' | 'reviews' | 'billing' | 'content' | 'seasonal' | 'users';
 
 const SuperAdminDashboard = () => {
   const navigate = useNavigate();
@@ -529,6 +530,7 @@ const SuperAdminDashboard = () => {
                 { key: 'reviews', label: 'Reviews', icon: Star },
                 { key: 'billing', label: 'Billing', icon: CreditCard },
                 { key: 'content', label: 'Site Content', icon: FileText },
+                { key: 'seasonal', label: 'Seasonal', icon: Sparkles },
                 { key: 'users', label: 'Platform Users', icon: UserCog },
               ] as const).map(({ key, label, icon: Icon }) => (
                 <button
@@ -606,6 +608,7 @@ const SuperAdminDashboard = () => {
         {activeTab === 'reviews' && <ReviewsPanel />}
         {activeTab === 'billing' && <PlatformBillingPanel />}
         {activeTab === 'content' && <PlatformContentPanel />}
+        {activeTab === 'seasonal' && <SeasonalDecorationPanel />}
         {activeTab === 'users' && <PlatformUsersPanel />}
 
         {activeTab === 'tenants' && <>

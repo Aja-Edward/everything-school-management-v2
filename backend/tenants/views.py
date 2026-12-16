@@ -39,7 +39,8 @@ from . import pricing as school_pricing
 from .models import (
     Tenant, TenantService, ServicePricing, TenantSettings,
     TenantInvoice, TenantInvoiceLineItem, TenantPayment, TenantInvitation,
-    TenantSetupToken, PlatformContent, DemoRequest, ReviewInvite, ClientReview
+    TenantSetupToken, PlatformContent, DemoRequest, ReviewInvite, ClientReview,
+    SeasonalDecoration,
 )
 from .serializers import (
     DemoRequestSerializer,
@@ -68,6 +69,7 @@ from .serializers import (
     SlugCheckSerializer,
     DomainCheckSerializer,
     PlatformContentSerializer,
+    SeasonalDecorationSerializer,
     PlatformUserSerializer,
 )
 
@@ -593,6 +595,65 @@ class PlatformContentView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save(updated_by=request.user)
         return Response(serializer.data)
+
+
+# ============ Seasonal decoration (every school's public pages) ============
+
+class SeasonalDecorationView(APIView):
+    """
+    The platform-wide seasonal decoration: a hat on every school's Portal
+    Login button and a message in its hero. Platform admins only; the public
+    pages get the shown part inside the landing page payload instead.
+    """
+    permission_classes = [IsAuthenticated, IsPlatformAdmin]
+
+    def get(self, request):
+        return Response(SeasonalDecorationSerializer(SeasonalDecoration.load()).data)
+
+    def patch(self, request):
+        obj = SeasonalDecoration.load()
+        serializer = SeasonalDecorationSerializer(obj, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(updated_by=request.user)
+        return Response(serializer.data)
+
+
+class SeasonalDecorationImageView(APIView):
+    """Upload the decoration's image to Cloudinary (POST), or remove it (DELETE)."""
+    permission_classes = [IsAuthenticated, IsPlatformAdmin]
+
+    MAX_BYTES = 1024 * 1024
+    TYPES = {'image/png', 'image/webp', 'image/gif', 'image/jpeg', 'image/svg+xml'}
+
+    def post(self, request):
+        file = request.FILES.get('image')
+        if not file:
+            return Response({'detail': 'No image provided.'}, status=status.HTTP_400_BAD_REQUEST)
+        if file.content_type not in self.TYPES:
+            return Response({'detail': 'Use a PNG, WebP, GIF, JPEG or SVG image.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if file.size > self.MAX_BYTES:
+            return Response({'detail': 'Keep the image under 1 MB: it is small on the page.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        result = cloudinary.uploader.upload(
+            file,
+            folder='platform/seasonal',
+            resource_type='image',
+            # Shown at about 40px; keep the stored copy small too.
+            transformation=[{'width': 256, 'height': 256, 'crop': 'limit'}],
+        )
+        obj = SeasonalDecoration.load()
+        obj.image_url = result['secure_url']
+        obj.updated_by = request.user
+        obj.save()
+        return Response(SeasonalDecorationSerializer(obj).data)
+
+    def delete(self, request):
+        obj = SeasonalDecoration.load()
+        obj.image_url = ''
+        obj.updated_by = request.user
+        obj.save()
+        return Response(SeasonalDecorationSerializer(obj).data)
 
 
 # ============ Schools shown on the marketing homepage ============

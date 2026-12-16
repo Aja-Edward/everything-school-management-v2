@@ -233,6 +233,88 @@ class PlatformContent(models.Model):
         return obj
 
 
+class SeasonalDecoration(models.Model):
+    """
+    A seasonal touch the platform admin sets once for every school's public
+    pages: a small image (a Santa hat, a moon and star) hung on the corner of
+    the "Portal Login" button, and an optional message in the hero. Singleton,
+    pk=1. Not per school, and schools cannot opt out: it is decoration only,
+    and switching it off removes it everywhere at once.
+
+    Every public page reads it, so the shown part is kept in the cache and
+    sent inside the landing page payload rather than as its own request.
+    """
+
+    CACHE_KEY = 'seasonal_decoration:v1'
+    CACHE_SECONDS = 60 * 60
+
+    image_url = models.URLField(max_length=500, blank=True, default='')
+    message = models.CharField(max_length=140, blank=True, default='')
+    is_enabled = models.BooleanField(default=False)
+    # Optional window. Outside it nothing shows, even when switched on, so a
+    # Christmas hat goes away by itself on the day set.
+    starts_on = models.DateField(null=True, blank=True)
+    ends_on = models.DateField(null=True, blank=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(
+        'users.CustomUser', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+',
+    )
+
+    class Meta:
+        db_table = 'platform_seasonal_decoration'
+
+    def __str__(self):
+        return 'Seasonal decoration'
+
+    def save(self, *args, **kwargs):
+        from django.core.cache import cache
+        self.pk = 1
+        super().save(*args, **kwargs)
+        cache.delete(self.CACHE_KEY)
+
+    def delete(self, *args, **kwargs):
+        pass
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def is_showing(self, today=None):
+        from django.utils import timezone
+        if not self.is_enabled or not (self.image_url or self.message.strip()):
+            return False
+        today = today or timezone.localdate()
+        if self.starts_on and today < self.starts_on:
+            return False
+        if self.ends_on and today > self.ends_on:
+            return False
+        return True
+
+    @classmethod
+    def public_payload(cls, today=None):
+        """What a public page shows, or None. Read from the cache; the dates
+        are checked on every call, so the window holds to the day."""
+        from django.core.cache import cache
+        row = cache.get(cls.CACHE_KEY)
+        if row is None:
+            obj = cls.objects.filter(pk=1).first() or cls()
+            row = {
+                'is_enabled': obj.is_enabled,
+                'image_url': obj.image_url,
+                'message': obj.message,
+                'starts_on': obj.starts_on,
+                'ends_on': obj.ends_on,
+            }
+            cache.set(cls.CACHE_KEY, row, cls.CACHE_SECONDS)
+        obj = cls(**row)
+        if not obj.is_showing(today):
+            return None
+        return {'image_url': obj.image_url or '', 'message': obj.message.strip()}
+
+
 class DemoRequest(models.Model):
     """
     A school asking for a demo from the marketing site. Not tied to a tenant:
