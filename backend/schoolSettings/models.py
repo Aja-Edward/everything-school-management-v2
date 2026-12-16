@@ -531,6 +531,13 @@ class TenantLandingPage(models.Model):
     hero_cta_url = models.CharField(max_length=200, default="/login")
     hero_secondary_cta_text = models.CharField(max_length=80, blank=True, null=True)
     hero_secondary_cta_url = models.CharField(max_length=200, blank=True, null=True)
+    # The "Now Enrolling" badge on the hero. Off by default: a school shows it
+    # only while it is actually taking admissions.
+    enrolling_badge_enabled = models.BooleanField(default=False)
+    enrolling_badge_text = models.CharField(
+        max_length=60, blank=True, default="",
+        help_text='Badge wording, e.g. "Admissions open for 2027/28". Blank shows "Now Enrolling".',
+    )
 
     # Ribbon bar (scrolling text strip above navbar)
     ribbon_enabled = models.BooleanField(default=False)
@@ -538,16 +545,23 @@ class TenantLandingPage(models.Model):
     RIBBON_SPEED_CHOICES = [("slow", "Slow"), ("medium", "Medium"), ("fast", "Fast")]
     ribbon_speed = models.CharField(max_length=10, choices=RIBBON_SPEED_CHOICES, default="medium")
 
-    # Stats strip
+    # Stats strip. A value left blank shows the live figure from the school's
+    # records (see live_stats.py): students, teaching staff, classes in use,
+    # and years since founded_year. A typed value overrides it; a stat with
+    # neither (no founding year, nothing counted yet) is not shown.
     stats_enabled = models.BooleanField(default=True)
+    founded_year = models.PositiveSmallIntegerField(
+        blank=True, null=True,
+        help_text="Year the school was founded; counts the years shown in stat 4.",
+    )
     stat_1_label = models.CharField(max_length=80, default='Students')
-    stat_1_value = models.CharField(max_length=40, default='1,000+')
+    stat_1_value = models.CharField(max_length=40, blank=True, default='')
     stat_2_label = models.CharField(max_length=80, default='Teachers')
-    stat_2_value = models.CharField(max_length=40, default='80+')
-    stat_3_label = models.CharField(max_length=80, default='Programmes')
-    stat_3_value = models.CharField(max_length=40, default='20+')
+    stat_2_value = models.CharField(max_length=40, blank=True, default='')
+    stat_3_label = models.CharField(max_length=80, default='Classes')
+    stat_3_value = models.CharField(max_length=40, blank=True, default='')
     stat_4_label = models.CharField(max_length=80, default='Years of Excellence')
-    stat_4_value = models.CharField(max_length=40, default='15+')
+    stat_4_value = models.CharField(max_length=40, blank=True, default='')
 
     # Footer
     footer_text = models.TextField(blank=True, null=True)

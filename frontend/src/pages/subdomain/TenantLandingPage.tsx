@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTenant } from '@/contexts/TenantContext';
-import LandingPageService, { TenantLandingPage as LandingData } from '@/services/LandingPageService';
+import LandingPageService, { TenantLandingPage as LandingData, statDisplayValue } from '@/services/LandingPageService';
 import RibbonBanner from '@/components/tenant/RibbonBanner';
 import TenantNavbar from '@/components/tenant/TenantNavbar';
 import HeroSection from '@/components/tenant/HeroSection';
@@ -17,7 +17,7 @@ import {
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-white">
     <div className="flex flex-col items-center gap-4">
-      <div className="w-10 h-10 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      <div className="w-10 h-10 border-2 border-gray-300 border-t-transparent rounded-full animate-spin" />
       <p className="text-sm text-gray-500">Loading school portal…</p>
     </div>
   </div>
@@ -139,6 +139,16 @@ const TenantLandingPage: React.FC = () => {
   const contactSection = enabledSections.find(s => s.section_type === 'contact');
   const customSections = enabledSections.filter(s => s.section_type === 'custom');
 
+  // Each stat shows the school's own figure if it typed one, else the live
+  // count from its records (so it grows with the school). A stat with
+  // neither is left out rather than showing a made-up number.
+  const stats = ([
+    { icon: <GraduationCap className="w-6 h-6" />, label: landing.stat_1_label, value: statDisplayValue(landing, 1) },
+    { icon: <Users className="w-6 h-6" />,         label: landing.stat_2_label, value: statDisplayValue(landing, 2) },
+    { icon: <BookOpen className="w-6 h-6" />,      label: landing.stat_3_label, value: statDisplayValue(landing, 3) },
+    { icon: <Award className="w-6 h-6" />,         label: landing.stat_4_label, value: statDisplayValue(landing, 4) },
+  ] as { icon: React.ReactNode; label: string; value: string }[]).filter(s => s.value);
+
   return (
     <div className="min-h-screen bg-white font-sans">
       {/* ── Ribbon (event or landing-page config) ── */}
@@ -170,7 +180,6 @@ const TenantLandingPage: React.FC = () => {
         primaryColor={primaryColor}
         schoolName={tenant?.name}
         schoolMotto={settings?.school_motto}
-        schoolLogo={settings?.logo}
         carouselImages={effectiveCarousel}
         seasonalMessage={landing.seasonal?.message || undefined}
         seasonalImage={landing.seasonal?.image_url || undefined}
@@ -179,17 +188,12 @@ const TenantLandingPage: React.FC = () => {
           : null}
       />
 
-      {/* ── Stats Strip ── */}
-      {(landing?.stats_enabled ?? true) && (
+      {/* ── Stats Strip: only the figures the school entered ── */}
+      {(landing.stats_enabled ?? true) && stats.length > 0 && (
         <div className="bg-white border-b border-gray-100 shadow-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {([
-                { icon: <GraduationCap className="w-6 h-6" />, label: landing?.stat_1_label ?? 'Students',          value: landing?.stat_1_value ?? '1,000+' },
-                { icon: <Users className="w-6 h-6" />,          label: landing?.stat_2_label ?? 'Teachers',          value: landing?.stat_2_value ?? '80+'    },
-                { icon: <BookOpen className="w-6 h-6" />,        label: landing?.stat_3_label ?? 'Programmes',        value: landing?.stat_3_value ?? '20+'    },
-                { icon: <Award className="w-6 h-6" />,           label: landing?.stat_4_label ?? 'Years of Excellence', value: landing?.stat_4_value ?? '15+' },
-              ] as { icon: React.ReactNode; label: string; value: string }[]).map((s, i) => (
+            <div className={`grid grid-cols-2 gap-6 ${['', 'md:grid-cols-1', 'md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-4'][stats.length]}`}>
+              {stats.map((s, i) => (
                 <div key={i} className="text-center">
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-2"
                     style={{ backgroundColor: `${primaryColor}18`, color: badgeText }}>

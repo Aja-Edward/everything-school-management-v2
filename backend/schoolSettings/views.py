@@ -1878,6 +1878,10 @@ class LandingPageView(APIView):
         # pages need no request of their own for it. Cached; no query.
         from tenants.models import SeasonalDecoration
         data["seasonal"] = SeasonalDecoration.public_payload(tenant=tenant)
+        # The figures a stat shows when the school leaves its value blank.
+        # Cached per school for a few minutes.
+        from .live_stats import live_stats
+        data["live_stats"] = live_stats(tenant, landing.founded_year)
         return Response(data)
 
     def patch(self, request):
@@ -1901,7 +1905,11 @@ class LandingPageAdminView(APIView):
         if not tenant:
             return Response({"detail": "Tenant not found."}, status=404)
         landing, _ = TenantLandingPage.objects.get_or_create(tenant=tenant)
-        return Response(TenantLandingPageSerializer(landing).data)
+        data = dict(TenantLandingPageSerializer(landing).data)
+        # So the settings screen can show what a blank stat will display.
+        from .live_stats import live_stats
+        data["live_stats"] = live_stats(tenant, landing.founded_year)
+        return Response(data)
 
 
 class LandingPageUploadHeroImage(APIView):

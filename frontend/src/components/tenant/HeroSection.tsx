@@ -19,7 +19,6 @@ interface HeroSectionProps {
   primaryColor?: string;
   schoolName?: string;
   schoolMotto?: string;
-  schoolLogo?: string;
   carouselImages?: CarouselImage[];
   /** Banner event replaces the hero when active */
   activeBannerEvent?: {
@@ -41,7 +40,6 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   primaryColor = '#1e40af',
   schoolName,
   schoolMotto,
-  schoolLogo,
   carouselImages = [],
   activeBannerEvent,
   seasonalMessage,
@@ -89,30 +87,26 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           before the overlay so the darkening applies on top. */}
       <HeroSlides ref={slidesRef} images={images} baseColor={primaryColor} onChange={setCurrent} />
 
-      {/* Overlay — light tint so the image shows clearly */}
-      <div className="absolute inset-0 bg-black/15" />
+      {/* Overlay: a light tint over the whole photo, darker on the left where
+          the text sits (and over all of it on phones, where the text spans the
+          width), so white text reads on a bright photo too. */}
+      <div className="absolute inset-0 bg-black/20" />
+      <div className="absolute inset-0 bg-black/20 md:bg-transparent md:bg-gradient-to-r md:from-black/50 md:via-black/20 md:to-transparent" />
       {/* Narrow bottom gradient anchors the text without dimming the rest */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" style={{ backgroundSize: '100% 50%', backgroundPosition: 'bottom', backgroundRepeat: 'no-repeat' }} />
 
-      {/* Content */}
+      {/* Content. The logo is in the navbar only: one logo looks deliberate. */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 w-full">
         <div className="max-w-3xl">
-          {schoolLogo && (
-            <img
-              src={cloudinaryImage(schoolLogo, 160)}
-              alt={schoolName}
-              width={80}
-              height={80}
-              className="h-20 w-20 object-contain rounded-full mb-6 border-2 border-white/30 shadow-lg"
-            />
+          {/* Shown only while the school says it is enrolling (Landing Page settings). */}
+          {landing.enrolling_badge_enabled && (
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/30 backdrop-blur-sm border border-white/30 mb-5">
+              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              <span className="text-white text-xs font-medium tracking-wide uppercase drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+                {landing.enrolling_badge_text?.trim() || 'Now Enrolling'}
+              </span>
+            </div>
           )}
-
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/30 backdrop-blur-sm border border-white/30 mb-5">
-            <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-white text-xs font-medium tracking-wide uppercase drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
-              Now Enrolling
-            </span>
-          </div>
 
           {/* The platform's seasonal greeting, the same on every school's page. */}
           {seasonalMessage && (
@@ -203,12 +197,6 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
         </>
       )}
-
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 hidden md:flex flex-col items-center gap-1 text-white/60">
-        <span className="text-xs tracking-widest uppercase">Scroll</span>
-        <div className="w-px h-6 bg-white/40 animate-pulse" />
-      </div>
     </section>
   );
 };

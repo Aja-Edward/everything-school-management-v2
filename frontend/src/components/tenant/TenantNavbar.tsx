@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { cloudinaryImage } from '@/utils/cloudinaryImage';
+import { accessibleAccent } from '@/utils/readableTextColor';
 import SeasonalHat from './SeasonalHat';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, GraduationCap } from 'lucide-react';
@@ -32,38 +33,57 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
   const location = useLocation();
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handler);
-    return () => window.removeEventListener('scroll', handler);
+    // App.css gives html and body height: 100% with overflow-x: hidden, which
+    // makes <body> the element that scrolls: window.scrollY stays 0 and the
+    // window gets no scroll event. Listening in the capture phase catches the
+    // scroll of whichever element it is, and reading all three covers both.
+    const handler = () => {
+      const y = Math.max(window.scrollY, document.documentElement.scrollTop, document.body.scrollTop);
+      setScrolled(y > 20);
+    };
+    handler();
+    document.addEventListener('scroll', handler, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', handler, { capture: true });
   }, []);
 
   useEffect(() => setOpen(false), [location]);
 
   const enabledLinks = navLinks.filter((l) => l.is_enabled);
+  // White text on the school's colour, and the colour as text on white.
+  const buttonColor = accessibleAccent(primaryColor);
+  const linkAccent = accessibleAccent(primaryColor, 4.8);
 
-  const navBg = scrolled
+  // Solid once scrolled (or with the phone menu open). At the top it sits on
+  // the hero's photo, so a dark fade behind it keeps the white text readable
+  // whatever the photo is.
+  const solid = scrolled || open;
+  const navBg = solid
     ? 'bg-white/95 backdrop-blur-md shadow-lg'
-    : 'bg-transparent';
+    : 'bg-gradient-to-b from-black/60 via-black/30 to-transparent';
 
-  const textColor = scrolled ? 'text-gray-800' : 'text-white';
-  const hoverColor = scrolled ? 'hover:text-blue-600' : 'hover:text-white/80';
+  const textColor = solid ? 'text-gray-800' : 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]';
+  const hoverColor = solid ? 'hover:text-[var(--nav-accent)]' : 'hover:text-white/80';
+  const isCurrent = (url: string) => url === location.pathname;
 
   return (
     <nav
-      className={`fixed left-0 right-0 z-40 transition-all duration-300 ${navBg} ${ribbonVisible ? 'top-8' : 'top-0'}`}
+      className={`fixed left-0 right-0 z-40 transition-all duration-300 ${navBg} ${ribbonVisible ? 'top-9' : 'top-0'}`}
+      style={{ '--nav-accent': linkAccent } as React.CSSProperties}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo + Name */}
-          <Link to="/" className="flex items-center gap-3 shrink-0">
+          <Link to="/" className="flex items-center gap-3 min-w-0">
             {logo ? (
+              // On a white disc: many logos are line art with no background,
+              // which disappears on the school's colour or a dark photo.
               <img
                 src={cloudinaryImage(logo, 96)}
                 // The school's name is written right beside it.
                 alt=""
                 width={40}
                 height={40}
-                className="h-10 w-10 object-contain rounded-full"
+                className="h-10 w-10 shrink-0 object-contain rounded-full bg-white p-0.5 shadow-md"
               />
             ) : (
               <div
@@ -74,14 +94,17 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
               </div>
             )}
             <span
-              className={`font-bold text-lg md:text-xl truncate max-w-[180px] ${textColor}`}
+              // School names are often long: on phones the name gets what the
+              // menu button leaves; on wider screens up to half the bar.
+              className={`font-bold text-base sm:text-lg md:text-xl truncate max-w-[calc(100vw-9rem)] md:max-w-[22rem] lg:max-w-[28rem] ${textColor}`}
+              title={schoolName}
             >
               {schoolName}
             </span>
           </Link>
 
           {/* Desktop links */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden md:flex items-center gap-1 shrink-0">
             {enabledLinks.map((link) =>
               link.link_type === 'external' ? (
                 <a
@@ -97,7 +120,10 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
                 <Link
                   key={link.id}
                   to={link.url}
-                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${textColor} ${hoverColor}`}
+                  aria-current={isCurrent(link.url) ? 'page' : undefined}
+                  className={`px-4 py-2 text-sm rounded-lg transition-colors ${textColor} ${hoverColor} ${
+                    isCurrent(link.url) ? 'font-semibold underline decoration-2 underline-offset-8' : 'font-medium'
+                  }`}
                 >
                   {link.label}
                 </Link>
@@ -106,7 +132,7 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
             <Link
               to="/login"
               className="relative ml-2 px-5 py-2 rounded-xl text-sm font-semibold text-white shadow-md transition-all duration-200 hover:opacity-90 hover:shadow-lg active:scale-95"
-              style={{ backgroundColor: primaryColor }}
+              style={{ backgroundColor: buttonColor }}
             >
               {portalLabel}
               {seasonalImage && <SeasonalHat src={seasonalImage} className="-top-5 -right-4 w-10 h-10" />}
@@ -115,7 +141,7 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
 
           {/* Mobile hamburger */}
           <button
-            className={`md:hidden p-2 rounded-lg transition-colors ${textColor}`}
+            className={`md:hidden shrink-0 p-2 rounded-lg transition-colors ${textColor}`}
             onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
           >
@@ -152,7 +178,7 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
             <Link
               to="/login"
               className="relative block mt-2 px-3 py-2 text-sm font-semibold text-white text-center rounded-xl"
-              style={{ backgroundColor: primaryColor }}
+              style={{ backgroundColor: buttonColor }}
             >
               {portalLabel}
             </Link>

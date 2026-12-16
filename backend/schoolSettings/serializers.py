@@ -620,8 +620,9 @@ class TenantLandingPageSerializer(serializers.ModelSerializer):
             "hero_type", "hero_image", "hero_title", "hero_subtitle",
             "hero_cta_text", "hero_cta_url",
             "hero_secondary_cta_text", "hero_secondary_cta_url",
+            "enrolling_badge_enabled", "enrolling_badge_text",
             "ribbon_enabled", "ribbon_text", "ribbon_speed",
-            "stats_enabled",
+            "stats_enabled", "founded_year",
             "stat_1_label", "stat_1_value",
             "stat_2_label", "stat_2_value",
             "stat_3_label", "stat_3_value",
@@ -642,8 +643,9 @@ class TenantLandingPageUpdateSerializer(serializers.ModelSerializer):
             "hero_type", "hero_image", "hero_title", "hero_subtitle",
             "hero_cta_text", "hero_cta_url",
             "hero_secondary_cta_text", "hero_secondary_cta_url",
+            "enrolling_badge_enabled", "enrolling_badge_text",
             "ribbon_enabled", "ribbon_text", "ribbon_speed",
-            "stats_enabled",
+            "stats_enabled", "founded_year",
             "stat_1_label", "stat_1_value",
             "stat_2_label", "stat_2_value",
             "stat_3_label", "stat_3_value",
@@ -651,3 +653,10 @@ class TenantLandingPageUpdateSerializer(serializers.ModelSerializer):
             "footer_text",
             "facebook_url", "twitter_url", "instagram_url", "youtube_url",
         ]
+
+    def validate_founded_year(self, value):
+        from django.utils import timezone
+        if value is not None and not 1800 <= value <= timezone.now().year:
+            raise serializers.ValidationError(
+                f"Enter a year between 1800 and {timezone.now().year}.")
+        return value

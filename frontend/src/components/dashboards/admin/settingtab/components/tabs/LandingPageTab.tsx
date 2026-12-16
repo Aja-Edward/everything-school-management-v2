@@ -3,6 +3,7 @@ import LandingPageService, {
   TenantLandingPage, LandingSection, NavigationLink, SectionType, CarouselSlide,
 } from '@/services/LandingPageService';
 import { useTenant } from '@/contexts/TenantContext';
+import RibbonBanner from '@/components/tenant/RibbonBanner';
 import {
   Globe, Eye, EyeOff, Plus, Trash2, GripVertical, Save, Upload,
   Image, ChevronDown, ChevronUp, CheckCircle,
@@ -405,11 +406,14 @@ const LandingPageTab: React.FC = () => {
         hero_cta_url: landing.hero_cta_url,
         hero_secondary_cta_text: landing.hero_secondary_cta_text,
         hero_secondary_cta_url: landing.hero_secondary_cta_url,
+        enrolling_badge_enabled: landing.enrolling_badge_enabled,
+        enrolling_badge_text: landing.enrolling_badge_text,
         ribbon_enabled: landing.ribbon_enabled,
         ribbon_text: landing.ribbon_text,
         ribbon_speed: landing.ribbon_speed,
         // Stats
         stats_enabled: landing.stats_enabled,
+        founded_year: landing.founded_year ?? null,
         stat_1_label: landing.stat_1_label,
         stat_1_value: landing.stat_1_value,
         stat_2_label: landing.stat_2_label,
@@ -532,6 +536,22 @@ const LandingPageTab: React.FC = () => {
 
   const upd = (patch: Partial<TenantLandingPage>) =>
     setLanding(l => l ? { ...l, ...patch } : l);
+
+  // What a blank stat value will show on the page: the live figure.
+  const liveFigure = (n: 1 | 2 | 3 | 4): number | null => {
+    const live = landing?.live_stats;
+    return live ? [live.students, live.teachers, live.classes, live.years][n - 1] : null;
+  };
+  const liveStatPlaceholder = (n: 1 | 2 | 3 | 4) => {
+    const figure = liveFigure(n);
+    return figure ? `Automatic: ${figure.toLocaleString()}` : 'Automatic';
+  };
+  const liveStatHint = (n: 1 | 2 | 3 | 4) => [
+    'Blank shows your number of active students',
+    'Blank shows your number of active teaching staff',
+    'Blank shows the number of classes with students in them',
+    landing?.founded_year ? 'Blank shows the years since your school was founded' : 'Blank shows nothing until you enter the year founded',
+  ][n - 1];
 
   if (!landing && !error) {
     return (
@@ -758,6 +778,30 @@ const LandingPageTab: React.FC = () => {
           </div>
 
           <div className="p-6 bg-white rounded-2xl border border-gray-100 shadow-sm space-y-5">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h3 className="font-semibold text-gray-900">"Now Enrolling" Badge</h3>
+                <p className="text-xs text-gray-500 mt-0.5">A small badge above your headline. Turn it on only while you are taking admissions.</p>
+              </div>
+              <Toggle
+                checked={landing?.enrolling_badge_enabled ?? false}
+                onChange={v => upd({ enrolling_badge_enabled: v })}
+                label={landing?.enrolling_badge_enabled ? 'Shown' : 'Hidden'}
+              />
+            </div>
+            {landing?.enrolling_badge_enabled && (
+              <Field label="Badge Text (optional)" hint='Leave blank to show "Now Enrolling"'>
+                <Input
+                  maxLength={60}
+                  value={landing.enrolling_badge_text ?? ''}
+                  onChange={e => upd({ enrolling_badge_text: e.target.value })}
+                  placeholder="e.g. Admissions open for 2027/28"
+                />
+              </Field>
+            )}
+          </div>
+
+          <div className="p-6 bg-white rounded-2xl border border-gray-100 shadow-sm space-y-5">
             <h3 className="font-semibold text-gray-900">Call-to-Action Buttons</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Primary Button Text">
@@ -826,27 +870,7 @@ const LandingPageTab: React.FC = () => {
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-2 bg-gray-50 border-b border-gray-200">
                       Preview
                     </p>
-                    <div className="overflow-hidden py-2" style={{ backgroundColor: primaryColor }}>
-                      <style>{`
-                        @keyframes ribbon-preview {
-                          0% { transform: translateX(0); }
-                          100% { transform: translateX(-50%); }
-                        }
-                        .ribbon-preview-track {
-                          display: flex;
-                          width: max-content;
-                          animation: ribbon-preview ${{ slow: '40s', medium: '22s', fast: '12s' }[landing.ribbon_speed ?? 'medium']} linear infinite;
-                          white-space: nowrap;
-                        }
-                      `}</style>
-                      <div className="ribbon-preview-track">
-                        <span className="text-white text-sm font-semibold tracking-wide px-4">
-                          {Array(6).fill(landing.ribbon_text).join('   ✦   ')}
-                          &nbsp;&nbsp;&nbsp;✦&nbsp;&nbsp;&nbsp;
-                          {Array(6).fill(landing.ribbon_text).join('   ✦   ')}
-                        </span>
-                      </div>
-                    </div>
+                    <RibbonBanner text={landing.ribbon_text} speed={landing.ribbon_speed ?? 'medium'} primaryColor={primaryColor} />
                   </div>
                 )}
               </div>
@@ -912,8 +936,20 @@ const LandingPageTab: React.FC = () => {
               />
             </div>
             <p className="text-xs text-gray-400">
-              The stats strip appears below the hero on your landing page. You can edit the label and value for each stat, or hide the strip entirely.
+              The stats strip appears below the hero on your landing page. Leave a value blank and it shows the live figure from your records, so it grows as your school does. Type a value only to show something different.
             </p>
+
+            <Field label="Year Founded" hint="Used to count the years shown in Stat 4">
+              <Input
+                type="number"
+                min={1800}
+                max={new Date().getFullYear()}
+                className="max-w-[10rem]"
+                value={landing?.founded_year ?? ''}
+                onChange={e => upd({ founded_year: e.target.value ? Number(e.target.value) : null })}
+                placeholder="e.g. 2008"
+              />
+            </Field>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {([1, 2, 3, 4] as const).map(n => (
@@ -923,14 +959,14 @@ const LandingPageTab: React.FC = () => {
                     <Input
                       value={(landing as any)?.[`stat_${n}_label`] ?? ''}
                       onChange={e => upd({ [`stat_${n}_label`]: e.target.value } as any)}
-                      placeholder={['Students', 'Teachers', 'Programmes', 'Years of Excellence'][n - 1]}
+                      placeholder={['Students', 'Teachers', 'Classes', 'Years of Excellence'][n - 1]}
                     />
                   </Field>
-                  <Field label="Value">
+                  <Field label="Value" hint={liveStatHint(n)}>
                     <Input
                       value={(landing as any)?.[`stat_${n}_value`] ?? ''}
                       onChange={e => upd({ [`stat_${n}_value`]: e.target.value } as any)}
-                      placeholder={['1,000+', '80+', '20+', '15+'][n - 1]}
+                      placeholder={liveStatPlaceholder(n)}
                     />
                   </Field>
                 </div>

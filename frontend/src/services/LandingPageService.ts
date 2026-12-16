@@ -52,6 +52,24 @@ export interface CarouselSlide {
   display_order: number;
 }
 
+/** Live figures for the four stat slots, in order. */
+export interface LiveStats {
+  students: number;
+  teachers: number;
+  classes: number;
+  years: number | null;
+}
+
+/** What a stat shows: the school's own value, else the live figure for its
+ *  slot. Empty when there is neither, and then the stat is not shown. */
+export const statDisplayValue = (landing: TenantLandingPage, slot: 1 | 2 | 3 | 4): string => {
+  const typed = (landing[`stat_${slot}_value` as const] ?? '').trim();
+  if (typed) return typed;
+  const live = landing.live_stats;
+  const n = live ? [live.students, live.teachers, live.classes, live.years][slot - 1] : null;
+  return n ? n.toLocaleString() : '';
+};
+
 export interface TenantLandingPage {
   id: number;
   is_published: boolean;
@@ -63,10 +81,18 @@ export interface TenantLandingPage {
   hero_cta_url: string;
   hero_secondary_cta_text?: string;
   hero_secondary_cta_url?: string;
+  /** The "Now Enrolling" badge on the hero; off unless the school turns it on. */
+  enrolling_badge_enabled: boolean;
+  /** Its wording; blank shows "Now Enrolling". */
+  enrolling_badge_text?: string;
   ribbon_enabled: boolean;
   ribbon_text?: string;
   ribbon_speed: RibbonSpeed;
   stats_enabled: boolean;
+  /** Year founded; the years shown in stat 4 are counted from it. */
+  founded_year?: number | null;
+  /** Figures from the school's records, used for any stat left blank. */
+  live_stats?: LiveStats;
   stat_1_label: string;
   stat_1_value: string;
   stat_2_label: string;
