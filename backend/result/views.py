@@ -1281,6 +1281,34 @@ class ScoringConfigurationViewSet(
 # ── BaseResultViewSetMixin ────────────────────────────────────────────────────
 
 
+class TermSessionParamsMixin:
+    """
+    ``?term=<id>`` and ``?academic_session=<id>`` on a result or term-report
+    list, filtered through the row's exam session.
+
+    The student result page and the student Grades tab send these names,
+    but the filterset only knows ``exam_session`` / ``exam_session__term``,
+    and DjangoFilterBackend ignores names it doesn't know. A pupil checking
+    one term was sent every term's results and report cards, and the PDF
+    button used whichever report came first, not the term they picked.
+    """
+
+    LIST_PARAMS = (("term", "exam_session__term_id"),
+                   ("academic_session", "exam_session__academic_session_id"))
+
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        for param, lookup in self.LIST_PARAMS:
+            value = self.request.query_params.get(param)
+            if value in (None, ""):
+                continue
+            if not str(value).isdigit():
+                # A name instead of an id matches nothing, rather than everything.
+                return queryset.none()
+            queryset = queryset.filter(**{lookup: int(value)})
+        return queryset
+
+
 class BaseResultViewSetMixin:
     """
     Shared helpers for all education-level result viewsets.
@@ -2343,6 +2371,7 @@ class BaseResultViewSetMixin:
 
 
 class SeniorSecondaryResultViewSet(
+    TermSessionParamsMixin,
     BaseResultViewSetMixin,
     TeacherPortalCheckMixin,
     SectionFilterMixin,
@@ -2551,7 +2580,7 @@ class NurseryTermReportSummaryListMixin(TermReportSummaryListMixin):
 
 
 class SeniorSecondaryTermReportViewSet(
-    TermReportUnpublishMixin, TermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
+    TermSessionParamsMixin, TermReportUnpublishMixin, TermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     pagination_class = StandardResultsPagination
     queryset = SeniorSecondaryTermReport.objects.all().order_by("-created_at")
@@ -2880,6 +2909,7 @@ class SeniorSecondarySessionReportViewSet(
 
 
 class JuniorSecondaryResultViewSet(
+    TermSessionParamsMixin,
     BaseResultViewSetMixin,
     TeacherPortalCheckMixin,
     SectionFilterMixin,
@@ -2970,7 +3000,7 @@ class JuniorSecondaryResultViewSet(
 
 
 class JuniorSecondaryTermReportViewSet(
-    TermReportUnpublishMixin, TermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
+    TermSessionParamsMixin, TermReportUnpublishMixin, TermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     pagination_class = StandardResultsPagination
     queryset = JuniorSecondaryTermReport.objects.all().order_by("-created_at")
@@ -3260,6 +3290,7 @@ class JuniorSecondarySessionReportViewSet(
 
 
 class PrimaryResultViewSet(
+    TermSessionParamsMixin,
     BaseResultViewSetMixin,
     TeacherPortalCheckMixin,
     SectionFilterMixin,
@@ -3358,7 +3389,7 @@ class PrimaryResultViewSet(
 
 
 class PrimaryTermReportViewSet(
-    TermReportUnpublishMixin, TermReportSummaryListMixin, TeacherPortalCheckMixin, AutoSectionFilterMixin, viewsets.ModelViewSet
+    TermSessionParamsMixin, TermReportUnpublishMixin, TermReportSummaryListMixin, TeacherPortalCheckMixin, AutoSectionFilterMixin, viewsets.ModelViewSet
 ):
     pagination_class = StandardResultsPagination
     queryset = PrimaryTermReport.objects.all().order_by("-created_at")
@@ -3644,6 +3675,7 @@ class PrimarySessionReportViewSet(
 
 
 class NurseryResultViewSet(
+    TermSessionParamsMixin,
     BaseResultViewSetMixin,
     TeacherPortalCheckMixin,
     SectionFilterMixin,
@@ -3806,7 +3838,7 @@ class NurseryResultViewSet(
 
 
 class NurseryTermReportViewSet(
-    TermReportUnpublishMixin, NurseryTermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
+    TermSessionParamsMixin, TermReportUnpublishMixin, NurseryTermReportSummaryListMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     pagination_class = StandardResultsPagination
     queryset = NurseryTermReport.objects.all().order_by("-created_at")
