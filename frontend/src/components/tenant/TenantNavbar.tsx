@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { cloudinaryImage } from '@/utils/cloudinaryImage';
+import SeasonalHat from './SeasonalHat';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, GraduationCap } from 'lucide-react';
 import type { NavigationLink } from '@/services/LandingPageService';
@@ -11,24 +12,11 @@ interface TenantNavbarProps {
   navLinks: NavigationLink[];
   portalLabel?: string;
   ribbonVisible?: boolean;
-  /** The platform's seasonal image (a Santa hat…), hung on the Portal button. */
+  /** The platform's seasonal image (a Santa hat…), hung on the Portal button.
+   *  Desktop only: on phones that button is inside the closed menu, so the
+   *  hero hangs the image on its seasonal message instead. */
   seasonalImage?: string;
 }
-
-/** Decoration only: hidden from screen readers and never in the way of a click. */
-const SeasonalHat: React.FC<{ src: string; className: string }> = ({ src, className }) => (
-  <img
-    src={cloudinaryImage(src, 80)}
-    alt=""
-    aria-hidden="true"
-    width={40}
-    height={40}
-    loading="lazy"
-    decoding="async"
-    draggable={false}
-    className={`pointer-events-none select-none absolute object-contain rotate-[18deg] drop-shadow ${className}`}
-  />
-);
 
 const TenantNavbar: React.FC<TenantNavbarProps> = ({
   schoolName,
@@ -167,7 +155,6 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
               style={{ backgroundColor: primaryColor }}
             >
               {portalLabel}
-              {seasonalImage && <SeasonalHat src={seasonalImage} className="-top-3 right-1 w-8 h-8" />}
             </Link>
           </div>
         </div>

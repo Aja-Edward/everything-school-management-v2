@@ -173,6 +173,7 @@ const TenantLandingPage: React.FC = () => {
         schoolLogo={settings?.logo}
         carouselImages={effectiveCarousel}
         seasonalMessage={landing.seasonal?.message || undefined}
+        seasonalImage={landing.seasonal?.image_url || undefined}
         activeBannerEvent={bannerEvent
           ? { title: bannerEvent.title, subtitle: bannerEvent.subtitle, image: eventImage(bannerEvent), cta_text: bannerEvent.cta_text, cta_url: bannerEvent.cta_url }
           : null}

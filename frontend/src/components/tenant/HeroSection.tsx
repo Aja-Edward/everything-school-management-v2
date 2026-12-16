@@ -5,6 +5,7 @@ import type { TenantLandingPage } from '@/services/LandingPageService';
 import HeroSlides, { type HeroSlidesHandle } from './HeroSlides';
 import { accessibleAccent } from '@/utils/readableTextColor';
 import { cloudinaryImage, screenWidth } from '@/utils/cloudinaryImage';
+import SeasonalHat from './SeasonalHat';
 
 interface CarouselImage {
   id: number;
@@ -30,6 +31,9 @@ interface HeroSectionProps {
   } | null;
   /** Short platform-wide seasonal message ("Merry Christmas…"); nothing shows when empty. */
   seasonalMessage?: string;
+  /** The seasonal image. On phones it hangs on the end of the message: the
+   *  Portal Login button it hangs on at desktop width is inside the closed menu. */
+  seasonalImage?: string;
 }
 
 const HeroSection: React.FC<HeroSectionProps> = ({
@@ -41,6 +45,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
   carouselImages = [],
   activeBannerEvent,
   seasonalMessage,
+  seasonalImage,
 }) => {
   const [current, setCurrent] = useState(0);
   const slidesRef = useRef<HeroSlidesHandle>(null);
@@ -111,8 +116,11 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* The platform's seasonal greeting, the same on every school's page. */}
           {seasonalMessage && (
-            <p className="w-fit max-w-full px-4 py-2 rounded-2xl bg-black/30 backdrop-blur-sm border border-white/30 mb-5 text-white text-sm sm:text-base font-semibold drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+            <p className="relative w-fit max-w-full px-4 py-2 rounded-2xl bg-black/30 backdrop-blur-sm border border-white/30 mb-5 text-white text-sm sm:text-base font-semibold drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
               {seasonalMessage}
+              {seasonalImage && (
+                <SeasonalHat src={seasonalImage} className="md:hidden -top-5 -right-3 w-9 h-9" />
+              )}
             </p>
           )}
 
