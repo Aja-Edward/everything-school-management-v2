@@ -106,6 +106,56 @@ class AppraisalReachesTheTeacherTest(TestCase):
         self.assertEqual(edited.data["id"], appraisal.id)
         self.assertEqual(edited.data["overall_comment"], "Better than last term.")
 
+    # ── no duplicates ───────────────────────────────────────────────────────
+
+    def post_appraisal(self, **overrides):
+        data = {
+            "teacher": self.teacher.id, "appraiser_role": "head_teacher", "period": "first_term",
+            "academic_year": "2026/2027", "scores": [{"criteria": self.criteria.id, "score": 4}],
+        }
+        data.update(overrides)
+        return self.as_user(self.admin, "post", APPRAISALS, data)
+
+    def test_a_second_appraisal_for_the_same_term_and_appraiser_is_refused(self):
+        # At God's Treasure each retried "Save & Send" left another draft:
+        # four copies of one appraisal.
+        self.create_appraisal()
+
+        again = self.post_appraisal()
+
+        self.assertEqual(again.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("Open that one instead", str(again.data))
+        self.assertEqual(PerformanceAppraisal.objects.count(), 1)
+
+    def test_a_sent_appraisal_also_blocks_a_copy(self):
+        self.send(self.create_appraisal())
+
+        self.assertEqual(self.post_appraisal().status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_another_term_or_appraiser_is_still_allowed(self):
+        self.create_appraisal()
+
+        self.assertEqual(self.post_appraisal(period="second_term").status_code, status.HTTP_201_CREATED)
+        self.assertEqual(self.post_appraisal(appraiser_role="proprietress").status_code,
+                         status.HTTP_201_CREATED)
+        self.assertEqual(self.post_appraisal(academic_year="2027/2028").status_code, status.HTTP_201_CREATED)
+
+    def test_editing_a_draft_keeps_its_own_term(self):
+        appraisal = self.create_appraisal()
+
+        edited = self.as_user(self.admin, "patch", f"{APPRAISALS}{appraisal.id}/",
+                              {"period": "first_term", "overall_comment": "Edited."})
+
+        self.assertEqual(edited.status_code, status.HTTP_200_OK, edited.data)
+
+    def test_a_draft_cannot_be_edited_into_a_copy_of_another(self):
+        self.create_appraisal()
+        other = PerformanceAppraisal.objects.get(pk=self.post_appraisal(period="second_term").data["id"])
+
+        moved = self.as_user(self.admin, "patch", f"{APPRAISALS}{other.id}/", {"period": "first_term"})
+
+        self.assertEqual(moved.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_sending_it_puts_a_line_in_the_teachers_bell(self):
         appraisal = self.create_appraisal()
 

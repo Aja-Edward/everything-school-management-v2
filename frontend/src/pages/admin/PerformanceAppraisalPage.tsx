@@ -92,6 +92,13 @@ function AppraisalForm({
     )
   );
   const [saving, setSaving] = useState(false);
+  // The appraisal this form is saving to. It starts as the one being edited
+  // and becomes the new draft once a save creates it, so pressing again after
+  // a failed send updates that draft instead of creating another.
+  const [savedDraft, setSavedDraft] = useState<PerformanceAppraisal | null>(editAppraisal);
+
+  // Closing after a save that created a draft still puts it in the list.
+  const close = () => (savedDraft && !editAppraisal ? onSaved(savedDraft) : onCancel());
 
   const selectedTeacher = teachers.find(t => t.id === form.teacher);
   const staffType = selectedTeacher?.staff_type ?? 'teaching';
@@ -121,9 +128,10 @@ function AppraisalForm({
     setSaving(true);
     try {
       const payload = { ...form, scores: scoresPayload };
-      let result = editAppraisal
-        ? await PerformanceService.updateAppraisal(editAppraisal.id, payload)
+      let result = savedDraft
+        ? await PerformanceService.updateAppraisal(savedDraft.id, payload)
         : await PerformanceService.createAppraisal(payload);
+      setSavedDraft(result);
       if (send) {
         result = await PerformanceService.submitAppraisal(result.id);
         toast.success('Appraisal sent — the teacher has been notified');
@@ -142,7 +150,7 @@ function AppraisalForm({
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b px-6 py-4 flex items-center justify-between rounded-t-2xl">
           <h2 className="font-bold text-slate-900">{editAppraisal ? 'Edit Appraisal' : 'New Performance Appraisal'}</h2>
-          <button onClick={onCancel} className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"><X className="w-5 h-5" /></button>
+          <button onClick={close} className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"><X className="w-5 h-5" /></button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
@@ -230,7 +238,7 @@ function AppraisalForm({
           </div>
 
           <div className="flex gap-3 pt-2 border-t">
-            <button type="button" onClick={onCancel}
+            <button type="button" onClick={close}
               className="flex-1 px-4 py-2.5 border border-slate-300 rounded-xl text-slate-700 text-sm font-medium hover:bg-slate-50">
               Cancel
             </button>

@@ -138,6 +138,31 @@ class PerformanceAppraisalCreateSerializer(serializers.ModelSerializer):
             "overall_comment", "recommendation", "scores",
         ]
 
+    def validate(self, attrs):
+        # One appraisal per teacher, term, year and appraiser role. A retried
+        # "Save & Send" used to leave a new draft behind on every press.
+        def pick(field):
+            return attrs.get(field, getattr(self.instance, field, None))
+
+        teacher = pick("teacher")
+        if teacher is not None:
+            same = PerformanceAppraisal.objects.filter(
+                teacher=teacher, period=pick("period"),
+                academic_year=pick("academic_year") or "",
+                appraiser_role=pick("appraiser_role"),
+            )
+            if self.instance is not None:
+                same = same.exclude(pk=self.instance.pk)
+            existing = same.first()
+            if existing is not None:
+                raise serializers.ValidationError(
+                    f"{teacher.user.get_full_name() or 'This teacher'} already has a "
+                    f"{existing.get_period_display()} {existing.academic_year} appraisal from the "
+                    f"{existing.get_appraiser_role_display().lower()} ({existing.get_status_display().lower()}). "
+                    "Open that one instead."
+                )
+        return attrs
+
     def create(self, validated_data):
         scores_data = validated_data.pop("scores", [])
         appraisal = PerformanceAppraisal.objects.create(**validated_data)
