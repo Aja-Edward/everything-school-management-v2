@@ -233,7 +233,12 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
   const [appraisals, setAppraisals] = useState<PerformanceAppraisal[]>([]);
   const [staffNotes, setStaffNotes] = useState<StaffNote[]>([]);
   const [perfLoading, setPerfLoading] = useState(false);
-  const [perfTab, setPerfTab] = useState<'appraisals' | 'notes'>('appraisals');
+  // ?view=notes (a staff note's bell line) opens the Staff Notes list.
+  const viewFromUrl = searchParams.get("view");
+  const [perfTab, setPerfTab] = useState<'appraisals' | 'notes'>(viewFromUrl === 'notes' ? 'notes' : 'appraisals');
+  useEffect(() => {
+    if (viewFromUrl === 'notes' || viewFromUrl === 'appraisals') setPerfTab(viewFromUrl);
+  }, [viewFromUrl]);
   const [viewAppraisal, setViewAppraisal] = useState<PerformanceAppraisal | null>(null);
   const [viewNote, setViewNote] = useState<StaffNote | null>(null);
 

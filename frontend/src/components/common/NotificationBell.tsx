@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, Award, Bell, CheckCheck, ClipboardCheck, ClipboardList, DoorOpen, Inbox, Loader2, Megaphone, Send,
+  ArrowLeft, Award, Bell, CheckCheck, ClipboardCheck, ClipboardList, DoorOpen, FileText, Inbox, Loader2, Megaphone, Send,
 } from 'lucide-react';
 import InboxService, { InboxNotification, NotificationKind, timeAgo } from '@/services/InboxService';
 
@@ -15,6 +15,7 @@ const KIND_ICON: Record<NotificationKind, React.ElementType> = {
   announcement: Megaphone,
   gate_scan: DoorOpen,
   appraisal: Award,
+  staff_note: FileText,
 };
 
 interface NotificationBellProps {

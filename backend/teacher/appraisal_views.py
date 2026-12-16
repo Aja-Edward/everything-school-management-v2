@@ -41,6 +41,8 @@ def _is_admin(user):
 
 # Where the teacher's bell line opens: their Performance tab.
 APPRAISAL_LINK = "/teacher/profile?tab=performance"
+# A staff note's bell line opens the Staff Notes list inside Performance.
+STAFF_NOTE_LINK = "/teacher/profile?tab=performance&view=notes"
 
 
 def _bell_appraisal_given(appraisal):
@@ -260,6 +262,21 @@ class PerformanceAppraisalViewSet(TenantFilterMixin, viewsets.ModelViewSet):
 
 # ── Staff Notes ───────────────────────────────────────────────────────────────
 
+def _bell_staff_note_issued(note):
+    """The teacher the note is for gets a line in their bell. Never raises."""
+    from inbox.models import NotificationKind
+    from inbox.notify import notify
+
+    notify(
+        [note.teacher.user],
+        tenant=note.tenant,
+        kind=NotificationKind.STAFF_NOTE,
+        title=f"You have a new staff note: {note.get_note_type_display()}",
+        body=f"{note.title}. Open Staff Notes in your Performance tab to read it and acknowledge it.",
+        link=STAFF_NOTE_LINK,
+    )
+
+
 class StaffNoteViewSet(TenantFilterMixin, viewsets.ModelViewSet):
     # A class-level queryset is required so TenantFilterMixin.get_queryset()
     # has something to filter — without it super() raises.
@@ -298,6 +315,7 @@ class StaffNoteViewSet(TenantFilterMixin, viewsets.ModelViewSet):
             tenant=getattr(self.request, "tenant", None),
             issued_by=self.request.user,
         )
+        _bell_staff_note_issued(serializer.instance)
         logger.info(
             "Staff note issued by %s to teacher %s — type: %s",
             self.request.user.get_full_name(),

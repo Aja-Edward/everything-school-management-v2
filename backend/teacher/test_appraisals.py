@@ -158,3 +158,63 @@ class AppraisalReachesTheTeacherTest(TestCase):
         self.assertIn(ack.status_code, (status.HTTP_403_FORBIDDEN, status.HTTP_404_NOT_FOUND))
         appraisal.refresh_from_db()
         self.assertEqual(appraisal.status, PerformanceAppraisal.STATUS_SUBMITTED)
+
+
+STAFF_NOTES = "/api/teachers/staff-notes/"
+
+
+class StaffNoteReachesTheTeacherTest(AppraisalReachesTheTeacherTest):
+    """A staff note is issued straight away, so the bell line comes with it."""
+
+    # The appraisal tests run in the parent class.
+    test_a_draft_is_not_shown_to_the_teacher_or_put_in_their_bell = None
+    test_sending_it_puts_a_line_in_the_teachers_bell = None
+    test_only_the_appraised_teacher_is_notified = None
+    test_a_refused_send_notifies_nobody = None
+    test_sending_it_twice_does_not_notify_twice = None
+    test_once_sent_the_teacher_sees_it_in_performance = None
+    test_the_teacher_can_acknowledge_it = None
+    test_another_teacher_cannot_see_or_acknowledge_it = None
+
+    def issue_note(self, user=None, note_type="query"):
+        return self.as_user(user or self.admin, "post", STAFF_NOTES, {
+            "teacher": self.teacher.id, "note_type": note_type, "category": "punctuality",
+            "title": "Late to assembly", "content": "Three late arrivals this week.",
+        })
+
+    def test_issuing_a_note_puts_a_line_in_the_teachers_bell(self):
+        response = self.issue_note()
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
+        bell = self.teachers_bell()
+        self.assertEqual(len(bell), 1)
+        line = bell[0]
+        self.assertEqual(line["kind"], NotificationKind.STAFF_NOTE)
+        self.assertIn("Query", line["title"])
+        self.assertIn("Late to assembly", line["body"])
+        self.assertEqual(line["link"], "/teacher/profile?tab=performance&view=notes")
+        self.assertFalse(line["is_read"])
+
+    def test_only_that_teacher_is_notified_in_their_own_school(self):
+        other_user = self.make_user("bayo", "teacher", self.school)
+        Teacher.objects.create(user=other_user, employee_id="EMP-2", tenant=self.school)
+
+        self.issue_note(note_type="commendation")
+
+        line = Notification.objects.get()
+        self.assertEqual((line.recipient, line.tenant), (self.teacher_user, self.school))
+
+    def test_a_refused_note_notifies_nobody(self):
+        response = self.issue_note(user=self.teacher_user)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertFalse(Notification.objects.exists())
+
+    def test_editing_a_note_does_not_notify_again(self):
+        self.issue_note()
+        note = self.teacher.staff_notes.get()
+
+        response = self.as_user(self.admin, "patch", f"{STAFF_NOTES}{note.id}/", {"title": "Late twice"})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertEqual(Notification.objects.count(), 1)

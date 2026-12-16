@@ -12,6 +12,7 @@ class NotificationKind(models.TextChoices):
     GATE_SCAN = "gate_scan", "Arrival or departure"
     MESSAGE = "message", "Message"
     APPRAISAL = "appraisal", "Performance appraisal"
+    STAFF_NOTE = "staff_note", "Staff note"
 
 
 class Notification(TenantMixin, models.Model):
