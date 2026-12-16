@@ -377,7 +377,7 @@ const Students: React.FC = () => {
                 className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 hover:shadow-md transition-all duration-200"
               >
                 <div className="flex items-center space-x-4 mb-4">
-                  <div className="bg-primary-500 w-16 h-16 rounded-full flex items-center justify-center">
+                  <div className="bg-primary-50 dark:bg-primary-900/30 w-16 h-16 rounded-full flex items-center justify-center">
                     {student.profile_picture ? (
                       <img 
                         src={student.profile_picture} 
@@ -385,7 +385,7 @@ const Students: React.FC = () => {
                         className="w-16 h-16 rounded-full object-cover"
                       />
                     ) : (
-                      <User className="w-8 h-8 text-white" />
+                      <User className="w-8 h-8 text-primary-600 dark:text-primary-300" />
                     )}
                   </div>
                   <div className="flex-1">
@@ -469,7 +469,7 @@ const Students: React.FC = () => {
                     <tr key={student.id} className="hover:bg-slate-50 dark:hover:bg-slate-700">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">
-                          <div className="bg-primary-500 w-10 h-10 rounded-full flex items-center justify-center mr-3">
+                          <div className="bg-primary-50 dark:bg-primary-900/30 w-10 h-10 rounded-full flex items-center justify-center mr-3">
                             {student.profile_picture ? (
                               <img 
                                 src={student.profile_picture} 
@@ -477,7 +477,7 @@ const Students: React.FC = () => {
                                 className="w-10 h-10 rounded-full object-cover"
                               />
                             ) : (
-                              <User className="w-5 h-5 text-white" />
+                              <User className="w-5 h-5 text-primary-600 dark:text-primary-300" />
                             )}
                           </div>
                           <div>

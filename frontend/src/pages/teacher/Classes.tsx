@@ -134,13 +134,13 @@ const Classes: React.FC = () => {
     if (!level) return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
     switch (level.toUpperCase()) {
       case 'SENIOR_SECONDARY':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-900/20 dark:text-purple-400';
+        return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
       case 'JUNIOR_SECONDARY':
         return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
       case 'PRIMARY':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400';
+        return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
       case 'NURSERY':
-        return 'bg-pink-100 text-pink-800 dark:bg-pink-900/20 dark:text-pink-400';
+        return 'bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400';
       default:
         return 'bg-gray-100 text-gray-800 dark:bg-gray-900/20 dark:text-gray-400';
     }
@@ -375,7 +375,7 @@ const Classes: React.FC = () => {
                       e.stopPropagation();
                       handleMarkAttendance(cls.id);
                     }}
-                    className="flex-1 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center justify-center space-x-1"
+                    className="flex-1 bg-primary-600 hover:bg-primary-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 flex items-center justify-center space-x-1"
                   >
                     <CheckSquare className="w-4 h-4" />
                     <span>Mark Attendance</span>
@@ -424,7 +424,7 @@ const Classes: React.FC = () => {
                   <MessageSquare className="w-4 h-4" />
                   <span>Send Message</span>
                 </button>
-                <button className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors duration-200">
+                <button className="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors duration-200">
                   <BarChart3 className="w-4 h-4" />
                   <span>View Reports</span>
                 </button>
@@ -502,13 +502,13 @@ const Classes: React.FC = () => {
                 <div className="space-y-3">
                   <button
                     onClick={() => handleMarkAttendance(selectedClass.id)}
-                    className="w-full flex items-center justify-between p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors duration-200"
+                    className="w-full flex items-center justify-between p-3 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-900/30 transition-colors duration-200"
                   >
                     <div className="flex items-center space-x-3">
-                      <CheckSquare className="w-5 h-5 text-green-600 dark:text-green-400" />
+                      <CheckSquare className="w-5 h-5 text-primary-600 dark:text-primary-400" />
                       <div className="text-left">
-                        <p className="font-medium text-green-900 dark:text-green-100">Mark Attendance</p>
-                        <p className="text-sm text-green-600 dark:text-green-400">Record today's attendance</p>
+                        <p className="font-medium text-primary-900 dark:text-primary-100">Mark Attendance</p>
+                        <p className="text-sm text-primary-600 dark:text-primary-400">Record today's attendance</p>
                       </div>
                     </div>
                     <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />

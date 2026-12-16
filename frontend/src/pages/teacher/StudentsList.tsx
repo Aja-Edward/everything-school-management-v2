@@ -392,10 +392,10 @@ const StudentsList: React.FC = () => {
                 className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700 hover:shadow-md transition-all duration-200"
               >
                 <div className="flex items-center space-x-4 mb-4">
-                  <div className="bg-primary-500 w-16 h-16 rounded-full flex items-center justify-center overflow-hidden">
+                  <div className="bg-primary-50 dark:bg-primary-900/30 w-16 h-16 rounded-full flex items-center justify-center overflow-hidden">
                     {student.profile_picture
                       ? <img src={student.profile_picture} alt={student.full_name} className="w-full h-full object-cover" />
-                      : <User className="w-8 h-8 text-white" />}
+                      : <User className="w-8 h-8 text-primary-600 dark:text-primary-300" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-white truncate">
@@ -472,10 +472,10 @@ const StudentsList: React.FC = () => {
                   <tr key={student.id} className="hover:bg-slate-50 dark:hover:bg-slate-700">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center space-x-3">
-                        <div className="bg-primary-500 w-10 h-10 rounded-full flex items-center justify-center overflow-hidden flex-shrink-0">
+                        <div className="bg-primary-50 dark:bg-primary-900/30 w-10 h-10 rounded-full flex items-center justify-center overflow-hidden flex-shrink-0">
                           {student.profile_picture
                             ? <img src={student.profile_picture} alt={student.full_name} className="w-full h-full object-cover" />
-                            : <User className="w-5 h-5 text-white" />}
+                            : <User className="w-5 h-5 text-primary-600 dark:text-primary-300" />}
                         </div>
                         <span className="text-sm font-medium text-slate-900 dark:text-white">
                           {student.full_name}

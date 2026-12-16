@@ -460,7 +460,7 @@ const TeacherAttendance: React.FC = () => {
               Students ({filteredStudents.length})
             </h2>
             <span className={`text-xs font-medium px-2 py-1 rounded-full ${
-              session === 'morning' ? 'bg-sky-100 text-sky-700' : 'bg-violet-100 text-violet-700'
+              session === 'morning' ? 'bg-primary-100 text-primary-700' : 'bg-primary-100 text-primary-700'
             }`}>
               {session === 'morning' ? '☀️ Morning' : '🌇 Afternoon'} session
             </span>
@@ -569,7 +569,7 @@ const TeacherAttendance: React.FC = () => {
         {viewMode === 'mark' && filteredStudents.length > 0 && (
           <div className="flex justify-end">
             <button onClick={handleSave} disabled={isLoading}
-              className="bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white px-6 py-3 rounded-lg font-medium flex items-center gap-2 transition-colors shadow-sm">
+              className="bg-primary-600 hover:bg-primary-700 disabled:bg-primary-400 text-white px-6 py-3 rounded-lg font-medium flex items-center gap-2 transition-colors shadow-sm">
               {isLoading ? (
                 <>
                   <div className="animate-spin h-4 w-4 border-b-2 border-white rounded-full" />

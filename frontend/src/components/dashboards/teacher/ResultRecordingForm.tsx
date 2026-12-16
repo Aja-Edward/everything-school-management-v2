@@ -1563,7 +1563,7 @@ const ResultRecordingForm = ({
       const range = grades.find((g: any) => g.grade === grade);
       if (range) {
         return range.is_passing
-          ? 'text-green-600 bg-green-100'
+          ? 'text-primary-600 bg-primary-100'
           : 'text-red-600 bg-red-100';
       }
     }

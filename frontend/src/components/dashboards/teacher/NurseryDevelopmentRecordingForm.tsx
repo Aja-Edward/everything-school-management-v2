@@ -338,7 +338,7 @@ const NurseryDevelopmentRecordingForm: React.FC<NurseryDevelopmentRecordingFormP
                     row.error
                       ? 'bg-red-50 dark:bg-red-900/10'
                       : row.saved
-                      ? 'bg-green-50 dark:bg-green-900/10'
+                      ? 'bg-primary-50 dark:bg-primary-900/10'
                       : 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50'
                   }`}
                 >

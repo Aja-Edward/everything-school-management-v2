@@ -151,7 +151,7 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
     iconSecondary: isDarkMode ? 'text-gray-400' : 'text-gray-500',
     buttonPrimary: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonSecondary: isDarkMode ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
-    buttonSuccess: isDarkMode ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white',
+    buttonSuccess: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonWarning: isDarkMode ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-600 hover:bg-orange-700 text-white',
     buttonDanger: isDarkMode ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-red-600 hover:bg-red-700 text-white',
   };
@@ -324,10 +324,10 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
 
                 <div className={`${themeClasses.bgSecondary} rounded-2xl p-6 border ${themeClasses.border} hover:shadow-lg transition-all duration-200`}>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-green-100 rounded-full">
-                      <TrendingUp size={20} className="text-green-600" />
+                    <div className="p-3 bg-primary-100 rounded-full">
+                      <TrendingUp size={20} className="text-primary-600" />
                     </div>
-                    <span className="text-2xl font-bold text-green-600">{displayLesson.completion_percentage}%</span>
+                    <span className="text-2xl font-bold text-primary-600">{displayLesson.completion_percentage}%</span>
                   </div>
                   <h3 className="font-semibold mb-1">Progress</h3>
                   <p className={`text-sm ${themeClasses.textSecondary}`}>Completion rate</p>
@@ -335,10 +335,10 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
 
                 <div className={`${themeClasses.bgSecondary} rounded-2xl p-6 border ${themeClasses.border} hover:shadow-lg transition-all duration-200`}>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-purple-100 rounded-full">
-                      <Users size={20} className="text-purple-600" />
+                    <div className="p-3 bg-primary-100 rounded-full">
+                      <Users size={20} className="text-primary-600" />
                     </div>
-                    <span className="text-2xl font-bold text-purple-600">{displayLesson.attendance_count || 0}</span>
+                    <span className="text-2xl font-bold text-primary-600">{displayLesson.attendance_count || 0}</span>
                   </div>
                   <h3 className="font-semibold mb-1">Attendance</h3>
                   <p className={`text-sm ${themeClasses.textSecondary}`}>Students present</p>
@@ -500,7 +500,7 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
               <div className={`${themeClasses.bgSecondary} rounded-2xl p-6 border ${themeClasses.border}`}>
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center space-x-2">
-                    <MessageCircle size={20} className="text-green-600" />
+                    <MessageCircle size={20} className="text-primary-600" />
                     <h3 className="text-lg font-semibold">Notes & Feedback</h3>
                   </div>
                   <button
@@ -514,8 +514,8 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
                   <div className="space-y-4">
                     {displayLesson.teacher_notes && (
                       <div>
-                        <h4 className="font-medium mb-2 text-green-700">Teacher Notes</h4>
-                        <p className={`${themeClasses.textSecondary} p-3 rounded-lg ${isDarkMode ? 'bg-green-900' : 'bg-green-50'}`}>{displayLesson.teacher_notes}</p>
+                        <h4 className="font-medium mb-2 text-primary-700">Teacher Notes</h4>
+                        <p className={`${themeClasses.textSecondary} p-3 rounded-lg ${isDarkMode ? 'bg-primary-900' : 'bg-primary-50'}`}>{displayLesson.teacher_notes}</p>
                       </div>
                     )}
                     {displayLesson.lesson_notes && (
@@ -526,8 +526,8 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
                     )}
                     {displayLesson.student_feedback && (
                       <div>
-                        <h4 className="font-medium mb-2 text-purple-700">Student Feedback</h4>
-                        <p className={`${themeClasses.textSecondary} p-3 rounded-lg ${isDarkMode ? 'bg-purple-900' : 'bg-purple-50'}`}>{displayLesson.student_feedback}</p>
+                        <h4 className="font-medium mb-2 text-primary-700">Student Feedback</h4>
+                        <p className={`${themeClasses.textSecondary} p-3 rounded-lg ${isDarkMode ? 'bg-primary-900' : 'bg-primary-50'}`}>{displayLesson.student_feedback}</p>
                       </div>
                     )}
                     {displayLesson.admin_notes && (
@@ -584,9 +584,9 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
                       <div className="text-2xl font-bold text-primary-600">{lesson.attendance_count || 0}</div>
                       <div className="text-sm text-primary-700">Students Present</div>
                     </div>
-                    <div className="text-center p-4 bg-green-50 rounded-xl">
-                      <div className="text-2xl font-bold text-green-600">{lesson.participation_score || 0}%</div>
-                      <div className="text-sm text-green-700">Participation Rate</div>
+                    <div className="text-center p-4 bg-primary-50 rounded-xl">
+                      <div className="text-2xl font-bold text-primary-600">{lesson.participation_score || 0}%</div>
+                      <div className="text-sm text-primary-700">Participation Rate</div>
                     </div>
                   </div>
                 </div>
@@ -606,7 +606,7 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
                         {new Date(lesson.date).toLocaleDateString()} at {lesson.time_slot}
                       </div>
                     </div>
-                    <div className="p-2 bg-green-100 rounded-full">
+                    <div className="p-2 bg-primary-100 rounded-full">
                       <CheckCircle size={16} className="text-green-600" />
                     </div>
                   </div>
@@ -627,8 +627,8 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
                   
                   {lesson.actual_end_time && (
                     <div className="flex items-center space-x-4">
-                      <div className="p-2 bg-purple-100 rounded-full">
-                        <StopCircle size={16} className="text-purple-600" />
+                      <div className="p-2 bg-primary-100 rounded-full">
+                        <StopCircle size={16} className="text-primary-600" />
                       </div>
                       <div className="flex-1">
                         <div className="font-medium">Completed</div>
@@ -650,15 +650,15 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
                     <div className="text-xl font-bold text-primary-600">{lesson.completion_percentage}%</div>
                     <div className="text-sm text-primary-700">Success Rate</div>
                   </div>
-                  <div className={`text-center p-4 rounded-xl ${isDarkMode ? ' bg-green-900 ' : ' bg-green-50 '}`}>
-                    <Heart size={24} className="text-green-600 mx-auto mb-2" />
-                    <div className="text-xl font-bold text-green-600">{lesson.participation_score || 0}%</div>
-                    <div className="text-sm text-green-700">Engagement</div>
+                  <div className={`text-center p-4 rounded-xl ${isDarkMode ? ' bg-primary-900 ' : ' bg-primary-50 '}`}>
+                    <Heart size={24} className="text-primary-600 mx-auto mb-2" />
+                    <div className="text-xl font-bold text-primary-600">{lesson.participation_score || 0}%</div>
+                    <div className="text-sm text-primary-700">Engagement</div>
                   </div>
                   <div className={`text-center p-4 rounded-xl ${isDarkMode ? ' bg-primary-900 ' : ' bg-gray-50 '}`}>
-                    <Sparkles size={24} className="text-purple-600 mx-auto mb-2" />
-                    <div className="text-xl font-bold text-purple-600">{lesson.attendance_count || 0}</div>
-                    <div className="text-sm text-purple-700">Attendance</div>
+                    <Sparkles size={24} className="text-primary-600 mx-auto mb-2" />
+                    <div className="text-xl font-bold text-primary-600">{lesson.attendance_count || 0}</div>
+                    <div className="text-sm text-primary-700">Attendance</div>
                   </div>
                 </div>
               </div>
@@ -793,8 +793,8 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
                     lesson.attachments.map((attachment, index) => (
                       <div key={index} className={`flex items-center justify-between p-4 ${themeClasses.bgCard} rounded-lg border ${themeClasses.border}`}>
                         <div className="flex items-center space-x-3">
-                          <div className="p-2 bg-green-100 rounded-lg">
-                            <FileText size={16} className="text-green-600" />
+                          <div className="p-2 bg-primary-100 rounded-lg">
+                            <FileText size={16} className="text-primary-600" />
                           </div>
                           <div>
                             <div className={`font-medium ${themeClasses.textPrimary}`}>{attachment.name || `Attachment ${index + 1}`}</div>
@@ -803,7 +803,7 @@ const TeacherLessonView: React.FC<LessonViewModalProps> = ({ lesson, onClose, on
                             </div>
                           </div>
                         </div>
-                        <button className="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors">
+                        <button className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition-colors">
                           <Download size={16} />
                         </button>
                       </div>

@@ -1399,8 +1399,8 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
       ? 'bg-gray-700 hover:bg-gray-600 text-white' 
       : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
     buttonSuccess: isDarkMode 
-      ? 'bg-green-600 hover:bg-green-700 text-white' 
-      : 'bg-green-600 hover:bg-green-700 text-white',
+      ? 'bg-primary-600 hover:bg-primary-700 text-white' 
+      : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonDanger: isDarkMode 
       ? 'bg-red-600 hover:bg-red-700 text-white' 
       : 'bg-red-600 hover:bg-red-700 text-white',
@@ -1502,9 +1502,9 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
     const statusClasses = {
       blue: isDarkMode ? 'bg-blue-900 text-blue-300' : 'bg-blue-100 text-blue-800',
       orange: isDarkMode ? 'bg-orange-900 text-orange-300' : 'bg-orange-100 text-orange-800',
-      green: isDarkMode ? 'bg-green-900 text-green-300' : 'bg-green-100 text-green-800',
+      green: isDarkMode ? 'bg-primary-900 text-primary-300' : 'bg-primary-100 text-primary-800',
       red: isDarkMode ? 'bg-red-900 text-red-300' : 'bg-red-100 text-red-800',
-      purple: isDarkMode ? 'bg-purple-900 text-purple-300' : 'bg-purple-100 text-purple-800',
+      purple: isDarkMode ? 'bg-primary-900 text-primary-300' : 'bg-primary-100 text-primary-800',
       gray: isDarkMode ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-800',
       yellow: isDarkMode ? 'bg-yellow-900 text-yellow-300' : 'bg-yellow-100 text-yellow-800',
     };
@@ -1618,7 +1618,7 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
                     handleAsyncAction(lesson.id, 'start', () => onStartLesson(lesson.id));
                     setShowActionsMenu(null);
                   }}
-                  className="w-full text-left px-4 py-2 text-sm text-green-600 hover:bg-green-50 dark:hover:bg-green-900 flex items-center space-x-2"
+                  className="w-full text-left px-4 py-2 text-sm text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900 flex items-center space-x-2"
                   disabled={!!currentAction}
                 >
                   {currentAction === 'start' ? <RefreshCw size={16} className="animate-spin" /> : <Play size={16} />}
@@ -1632,7 +1632,7 @@ const CompactTeacherLessonList: React.FC<TeacherLessonListProps> = ({
                     handleAsyncAction(lesson.id, 'complete', () => onCompleteLesson(lesson.id));
                     setShowActionsMenu(null);
                   }}
-                  className="w-full text-left px-4 py-2 text-sm text-green-600 hover:bg-green-50 dark:hover:bg-green-900 flex items-center space-x-2"
+                  className="w-full text-left px-4 py-2 text-sm text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900 flex items-center space-x-2"
                   disabled={!!currentAction}
                 >
                   {currentAction === 'complete' ? <RefreshCw size={16} className="animate-spin" /> : <CheckCircle size={16} />}

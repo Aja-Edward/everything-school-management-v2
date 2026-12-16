@@ -286,15 +286,15 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
             </div>
           </div>
         </div>
-        <div className=" bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+        <div className=" bg-primary-50 dark:bg-primary-900/20 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-600 dark:text-green-400">Total Classes</p>
-              <p className="text-2xl font-bold text-green-700 dark:text-green-300">
+              <p className="text-sm font-medium text-primary-600 dark:text-primary-400">Total Classes</p>
+              <p className="text-2xl font-bold text-primary-700 dark:text-primary-300">
                 {profileData?.classroom_assignments?.length || 0}
               </p>
             </div>
-            <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+            <div className="w-12 h-12 bg-primary-500 rounded-lg flex items-center justify-center">
               <Users className="w-6 h-6 text-white" />
             </div>
           </div>
@@ -302,13 +302,13 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
         <div className=" bg-gray-50 dark:bg-primary-900/20 rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-purple-600 dark:text-purple-400">Total Students</p>
-              <p className="text-2xl font-bold text-purple-700 dark:text-purple-300">
+              <p className="text-sm font-medium text-primary-600 dark:text-primary-400">Total Students</p>
+              <p className="text-2xl font-bold text-primary-700 dark:text-primary-300">
                 {/* {profileData?.classroom_assignments?.reduce((sum: number, assignment: any) => sum + (assignment.student_count || 0), 0) || 0} */}
                  {profileData?.total_students || 0}
               </p>
             </div>
-            <div className="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center">
+            <div className="w-12 h-12 bg-primary-500 rounded-lg flex items-center justify-center">
               <GraduationCap className="w-6 h-6 text-white" />
             </div>
           </div>
@@ -388,7 +388,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
           <h2 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white">Class Assignments</h2>
           <button 
             onClick={handleAddClass}
-            className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
+            className="flex items-center space-x-2 px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors text-sm"
           >
             <Plus className="w-4 h-4" />
             <span>Add Class</span>
@@ -402,7 +402,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="font-medium text-slate-900 dark:text-white">{assignment.classroom_name}</h4>
                   <div className="flex items-center space-x-2">
-                    <span className="text-xs bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400 px-2 py-1 rounded-full">
+                    <span className="text-xs bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400 px-2 py-1 rounded-full">
                       {assignment.student_count || 0} students
                     </span>
                     <button className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
@@ -438,7 +438,7 @@ const AssignmentManagement: React.FC<AssignmentManagementProps> = ({
               <p className="text-slate-500 dark:text-slate-400 mb-4">You haven't been assigned to any classes yet.</p>
               <button 
                 onClick={handleRequestAssignment}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors mx-auto"
+                className="flex items-center space-x-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors mx-auto"
               >
                 <Plus className="w-4 h-4" />
                 <span>Request Assignment</span>

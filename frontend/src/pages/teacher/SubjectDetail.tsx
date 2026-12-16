@@ -228,7 +228,7 @@ const SubjectDetail: React.FC = () => {
                   </span>
                 )}
                 {subject.is_compulsory && (
-                  <span className="px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400 rounded-full text-sm">
+                  <span className="px-3 py-1 bg-primary-100 text-primary-800 dark:bg-primary-900/20 dark:text-primary-400 rounded-full text-sm">
                     Compulsory
                   </span>
                 )}
@@ -254,8 +254,8 @@ const SubjectDetail: React.FC = () => {
 
             <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
-                  <Users className="w-6 h-6 text-green-600 dark:text-green-400" />
+                <div className="p-2 bg-primary-100 dark:bg-primary-900/20 rounded-lg">
+                  <Users className="w-6 h-6 text-primary-600 dark:text-primary-400" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Students</p>
@@ -266,8 +266,8 @@ const SubjectDetail: React.FC = () => {
 
             <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-purple-100 dark:bg-purple-900/20 rounded-lg">
-                  <TrendingUp className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                <div className="p-2 bg-primary-100 dark:bg-primary-900/20 rounded-lg">
+                  <TrendingUp className="w-6 h-6 text-primary-600 dark:text-primary-400" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Avg. Students/Class</p>
@@ -310,8 +310,8 @@ const SubjectDetail: React.FC = () => {
 
             <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
               <div className="flex items-center space-x-3">
-                <div className="p-2 bg-teal-100 dark:bg-teal-900/20 rounded-lg">
-                  <Clock3 className="w-6 h-6 text-teal-600 dark:text-teal-400" />
+                <div className="p-2 bg-primary-100 dark:bg-primary-900/20 rounded-lg">
+                  <Clock3 className="w-6 h-6 text-primary-600 dark:text-primary-400" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Average Periods/Class</p>
@@ -478,7 +478,7 @@ const SubjectDetail: React.FC = () => {
             
             <button
               onClick={() => navigate('/teacher/dashboard')}
-              className="flex items-center justify-center space-x-2 px-4 py-3 bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 rounded-lg hover:bg-green-200 dark:hover:bg-green-900/30 transition-colors"
+              className="flex items-center justify-center space-x-2 px-4 py-3 bg-primary-100 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 rounded-lg hover:bg-primary-200 dark:hover:bg-primary-900/30 transition-colors"
             >
               <BarChart3 className="w-5 h-5" />
               <span>Dashboard</span>

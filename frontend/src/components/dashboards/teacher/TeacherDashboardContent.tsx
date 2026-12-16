@@ -28,9 +28,9 @@ const QUICK_ACTIONS = [
     title: 'Attendance',
     description: 'Track daily attendance',
     icon: CheckSquare,
-    gradient: ' bg-emerald-500 ',
-    bgLight: 'bg-emerald-50 dark:bg-emerald-900/20',
-    textColor: 'text-emerald-600 dark:text-emerald-400',
+    gradient: ' bg-primary-600 ',
+    bgLight: 'bg-primary-50 dark:bg-primary-900/20',
+    textColor: 'text-primary-600 dark:text-primary-400',
     path: '/teacher/classes'
   },
   {
@@ -38,7 +38,7 @@ const QUICK_ACTIONS = [
     title: 'Examinations',
     description: 'Manage tests & exams',
     icon: FileText,
-    gradient: ' bg-primary-500 ',
+    gradient: ' bg-primary-600 ',
     bgLight: 'bg-primary-50 dark:bg-primary-900/20',
     textColor: 'text-primary-600 dark:text-primary-400',
     path: '/teacher/exams'
@@ -48,9 +48,9 @@ const QUICK_ACTIONS = [
     title: 'Results',
     description: 'Enter & view scores',
     icon: Award,
-    gradient: ' bg-primary-500 ',
-    bgLight: 'bg-violet-50 dark:bg-violet-900/20',
-    textColor: 'text-violet-600 dark:text-violet-400',
+    gradient: ' bg-primary-600 ',
+    bgLight: 'bg-primary-50 dark:bg-primary-900/20',
+    textColor: 'text-primary-600 dark:text-primary-400',
     path: '/teacher/results'
   },
   {
@@ -58,9 +58,9 @@ const QUICK_ACTIONS = [
     title: 'Messages',
     description: 'Communication hub',
     icon: MessageSquare,
-    gradient: ' bg-amber-500 ',
-    bgLight: 'bg-amber-50 dark:bg-amber-900/20',
-    textColor: 'text-amber-600 dark:text-amber-400',
+    gradient: ' bg-primary-600 ',
+    bgLight: 'bg-primary-50 dark:bg-primary-900/20',
+    textColor: 'text-primary-600 dark:text-primary-400',
     path: '/'
   },
   {
@@ -68,9 +68,9 @@ const QUICK_ACTIONS = [
     title: 'Schedule',
     description: 'View timetable',
     icon: Calendar,
-    gradient: ' bg-rose-500 ',
-    bgLight: 'bg-rose-50 dark:bg-rose-900/20',
-    textColor: 'text-rose-600 dark:text-rose-400',
+    gradient: ' bg-primary-600 ',
+    bgLight: 'bg-primary-50 dark:bg-primary-900/20',
+    textColor: 'text-primary-600 dark:text-primary-400',
     path: '/teacher/schedule'
   },
   {
@@ -78,9 +78,9 @@ const QUICK_ACTIONS = [
     title: 'Reports',
     description: 'Analytics & insights',
     icon: BarChart3,
-    gradient: ' bg-cyan-500 ',
-    bgLight: 'bg-cyan-50 dark:bg-cyan-900/20',
-    textColor: 'text-cyan-600 dark:text-cyan-400',
+    gradient: ' bg-primary-600 ',
+    bgLight: 'bg-primary-50 dark:bg-primary-900/20',
+    textColor: 'text-primary-600 dark:text-primary-400',
     path: '/teacher/reports'
   }
 ];
@@ -383,7 +383,7 @@ const navigate = useNavigate();
           <Section
             title="Recent Results"
             icon={Award}
-            iconColor="text-violet-500"
+            iconColor="text-primary-500"
             items={dashboardData?.recentResults}
             actionButtons={[
               { label: 'View All', onClick: () => navigate('/teacher/results') }
@@ -391,8 +391,8 @@ const navigate = useNavigate();
             renderItem={(result) => (
               <div className="flex items-center justify-between gap-2 sm:gap-3 p-2.5 sm:p-3 rounded-xl bg-slate-50/80 dark:bg-slate-700/30 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors">
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
-                    <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-violet-600 dark:text-violet-400" />
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
+                    <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-primary-600 dark:text-primary-400" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-white truncate">

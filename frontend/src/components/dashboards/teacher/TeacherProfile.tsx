@@ -16,7 +16,7 @@ import { toast } from "react-toastify";
 const APPRAISAL_STATUS_CFG: Record<AppraisalStatus, { label: string; color: string }> = {
   draft:        { label: 'Draft',                 color: 'bg-slate-100 text-slate-600' },
   submitted:    { label: 'Pending Acknowledgment', color: 'bg-amber-100 text-amber-700' },
-  acknowledged: { label: 'Acknowledged',           color: 'bg-emerald-100 text-emerald-700' },
+  acknowledged: { label: 'Acknowledged',           color: 'bg-primary-100 text-primary-700' },
 };
 
 const NOTE_TYPE_CFG: Record<NoteType, { label: string; positive: boolean; color: string; borderColor: string; icon: React.ElementType }> = {
@@ -31,7 +31,7 @@ const NOTE_TYPE_CFG: Record<NoteType, { label: string; positive: boolean; color:
 const GRADE_COLORS: Record<string, string> = {
   Excellent: 'text-emerald-700 bg-emerald-100',
   'Very Good': 'text-primary-700 bg-primary-100',
-  Good: 'text-violet-700 bg-violet-100',
+  Good: 'text-primary-700 bg-primary-100',
   Average: 'text-amber-700 bg-amber-100',
   'Below Average': 'text-orange-700 bg-orange-100',
   Poor: 'text-red-700 bg-red-100',
@@ -81,9 +81,9 @@ function AppraisalModal({ appraisal, onClose, onAcknowledged }: {
         <div className="p-5 space-y-4">
           {appraisal.overall_score != null && (
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-violet-50 dark:bg-violet-900/30 rounded-xl p-4">
-                <p className="text-xs text-violet-600 dark:text-violet-400 font-semibold uppercase tracking-wider">Overall Score</p>
-                <p className="text-3xl font-bold text-violet-900 dark:text-violet-100 mt-1">{appraisal.overall_score}%</p>
+              <div className="bg-primary-50 dark:bg-primary-900/30 rounded-xl p-4">
+                <p className="text-xs text-primary-600 dark:text-primary-400 font-semibold uppercase tracking-wider">Overall Score</p>
+                <p className="text-3xl font-bold text-primary-900 dark:text-primary-100 mt-1">{appraisal.overall_score}%</p>
               </div>
               <div className={`rounded-xl p-4 flex items-center justify-center ${GRADE_COLORS[appraisal.overall_grade] || 'bg-slate-50 text-slate-600'}`}>
                 <div className="text-center">
@@ -110,9 +110,9 @@ function AppraisalModal({ appraisal, onClose, onAcknowledged }: {
             </div>
           )}
           {appraisal.recommendation && (
-            <div className="bg-violet-50 dark:bg-violet-900/20 rounded-xl p-3">
-              <p className="text-xs font-semibold text-violet-700 dark:text-violet-400 mb-1">Recommendations</p>
-              <p className="text-sm text-violet-900 dark:text-violet-200">{appraisal.recommendation}</p>
+            <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-3">
+              <p className="text-xs font-semibold text-primary-700 dark:text-primary-400 mb-1">Recommendations</p>
+              <p className="text-sm text-primary-900 dark:text-primary-200">{appraisal.recommendation}</p>
             </div>
           )}
           {appraisal.status === 'submitted' && (
@@ -122,15 +122,15 @@ function AppraisalModal({ appraisal, onClose, onAcknowledged }: {
                 placeholder="Optional response…"
                 className="w-full px-3 py-2 border border-amber-300 rounded-lg text-sm resize-none focus:ring-2 focus:ring-amber-400 outline-none bg-white dark:bg-slate-800 dark:text-white dark:border-amber-600" />
               <button onClick={handleAcknowledge} disabled={saving}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-xl text-sm font-medium hover:bg-emerald-700 disabled:opacity-50">
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 disabled:opacity-50">
                 <CheckCircle className="w-4 h-4" /> {saving ? 'Acknowledging…' : 'Acknowledge'}
               </button>
             </div>
           )}
           {appraisal.status === 'acknowledged' && appraisal.teacher_response && (
-            <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3">
-              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1">Your Response</p>
-              <p className="text-sm text-emerald-900 dark:text-emerald-200">{appraisal.teacher_response}</p>
+            <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-3">
+              <p className="text-xs font-semibold text-primary-700 dark:text-primary-400 mb-1">Your Response</p>
+              <p className="text-sm text-primary-900 dark:text-primary-200">{appraisal.teacher_response}</p>
             </div>
           )}
         </div>
@@ -188,9 +188,9 @@ function NoteModal({ note, onClose, onAcknowledged }: {
             </div>
           )}
           {note.is_acknowledged && (
-            <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3">
-              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 mb-1">✓ Acknowledged · {new Date(note.acknowledged_at!).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
-              {note.teacher_comment && <p className="text-sm text-emerald-900 dark:text-emerald-200 italic">"{note.teacher_comment}"</p>}
+            <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-3">
+              <p className="text-xs font-semibold text-primary-700 dark:text-primary-400 mb-1">✓ Acknowledged · {new Date(note.acknowledged_at!).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
+              {note.teacher_comment && <p className="text-sm text-primary-900 dark:text-primary-200 italic">"{note.teacher_comment}"</p>}
             </div>
           )}
         </div>
@@ -652,7 +652,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
 
       {successMessage && (
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 flex items-start gap-3">
+          <div className="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-xl p-4 flex items-start gap-3">
             <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
             <p className="text-green-800 dark:text-green-200 font-medium text-sm sm:text-base break-words">{successMessage}</p>
           </div>
@@ -1013,13 +1013,13 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                   <div className="space-y-2">
                     {pdRecords.map(r => {
                       const TYPE_COLORS: Record<string, string> = {
-                        training: 'bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
-                        workshop: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
-                        certification: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-                        seminar: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-                        conference: 'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300',
-                        course: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300',
-                        degree: 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300',
+                        training: 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
+                        workshop: 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
+                        certification: 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
+                        seminar: 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
+                        conference: 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
+                        course: 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
+                        degree: 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300',
                         other: 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
                       };
                       return (
@@ -1035,7 +1035,7 @@ const TeacherProfile: React.FC<TeacherProfileProps> = ({ onRefresh }) => {
                               </span>
                               {/* Approval status badge */}
                               {r.approval_status === 'approved' && (
-                                <span className="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+                                <span className="text-xs bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
                                   <CheckCircle className="w-3 h-3" /> Approved
                                 </span>
                               )}

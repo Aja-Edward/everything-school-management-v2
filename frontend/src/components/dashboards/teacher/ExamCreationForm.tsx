@@ -1342,7 +1342,7 @@ const submitForApproval = async () => {
                           <div className="mt-2"><SoundClipField value={sectionAudio.theory} onChange={(clip) => setSectionClip('theory', clip)} forWhat="this section" /></div>
                         </div>
                         <div className="flex items-center justify-between">
-                          <button onClick={addTheoryQuestion} className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                          <button onClick={addTheoryQuestion} className="flex items-center space-x-2 px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
                             <Plus className="w-4 h-4" />
                             <span>Add Question</span>
                           </button>
@@ -1449,7 +1449,7 @@ const submitForApproval = async () => {
                           <textarea value={practicalInstructions} onChange={(e) => setPracticalInstructions(e.target.value)} className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-slate-700 dark:text-white" rows={2} placeholder="Enter instructions for this section" />
                         </div>
                         <div className="flex items-center justify-between">
-                          <button onClick={addPracticalQuestion} className="flex items-center space-x-2 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                          <button onClick={addPracticalQuestion} className="flex items-center space-x-2 px-3 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
                             <Plus className="w-4 h-4" />
                             <span>Add Question</span>
                           </button>
@@ -1623,7 +1623,7 @@ const submitForApproval = async () => {
               <button
                 type="button"
                 onClick={() => generateExamWordTemplate(formData.title || 'Examination').catch(console.error)}
-                className="flex items-center justify-center gap-1.5 px-3 py-2 border border-green-400 text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 rounded-l-lg hover:bg-green-100 dark:hover:bg-green-900/40 transition-colors text-sm font-medium"
+                className="flex items-center justify-center gap-1.5 px-3 py-2 border border-primary-400 text-primary-700 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 rounded-l-lg hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors text-sm font-medium"
                 title="Download Word (.docx) template — works with Google Docs and Microsoft Word"
               >
                 <FileDown className="w-4 h-4" />
@@ -1632,7 +1632,7 @@ const submitForApproval = async () => {
               <button
                 type="button"
                 onClick={() => generateExamCsvTemplate(formData.title || 'Examination')}
-                className="flex items-center justify-center gap-1.5 px-3 py-2 border border-green-400 border-l-0 text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 rounded-r-lg hover:bg-green-100 dark:hover:bg-green-900/40 transition-colors text-sm font-medium"
+                className="flex items-center justify-center gap-1.5 px-3 py-2 border border-primary-400 border-l-0 text-primary-700 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 rounded-r-lg hover:bg-primary-100 dark:hover:bg-primary-900/40 transition-colors text-sm font-medium"
                 title="Download CSV template — works with Google Sheets and Excel"
               >
                 <span className="hidden sm:inline">CSV</span>

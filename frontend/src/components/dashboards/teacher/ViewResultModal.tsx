@@ -160,12 +160,12 @@ const ViewResultModal: React.FC<ViewResultModalProps> = ({
                 </p>
               </div>
 
-              <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3">
+              <div className="bg-primary-50 dark:bg-primary-900/20 rounded-lg p-3">
                 <div className="flex items-center mb-1">
-                  <Calendar className="w-4 h-4 mr-1 text-green-600 dark:text-green-400" />
+                  <Calendar className="w-4 h-4 mr-1 text-primary-600 dark:text-primary-400" />
                   <span className="text-xs font-medium text-gray-600 dark:text-gray-400">Session</span>
                 </div>
-                <p className="text-sm font-medium text-green-600 dark:text-green-400 truncate">
+                <p className="text-sm font-medium text-primary-600 dark:text-primary-400 truncate">
                   {result.exam_session.academic_session}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">

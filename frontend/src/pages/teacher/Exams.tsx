@@ -386,8 +386,8 @@ const handleDeleteExam = async (examId: number) => {
 
   const getTypeIcon = (type: string) => {
     const typeConfig = {
-      test: { icon: Target, color: 'text-green-600 dark:text-green-400' },
-      quiz: { icon: CheckSquare, color: 'text-purple-600 dark:text-purple-400' },
+      test: { icon: Target, color: 'text-primary-600 dark:text-primary-400' },
+      quiz: { icon: CheckSquare, color: 'text-primary-600 dark:text-primary-400' },
       mid_term: { icon: Calendar, color: 'text-primary-600 dark:text-primary-400' },
       final_exam: { icon: Award, color: 'text-red-600 dark:text-red-400' },
       practical: { icon: GraduationCap, color: 'text-primary-600 dark:text-primary-400' },
@@ -469,9 +469,9 @@ const handleDeleteExam = async (examId: number) => {
           
           <div className="col-span-2 sm:col-span-1 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4 hover:shadow-md transition-shadow">
             <div className="flex flex-col">
-              <Target className="w-8 h-8 text-purple-600 dark:text-purple-400 mb-2" />
+              <Target className="w-8 h-8 text-primary-600 dark:text-primary-400 mb-2" />
               <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Tests/Quizzes</p>
-              <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{exams.filter(e => e.exam_type === 'test' || e.exam_type === 'quiz').length}</p>
+              <p className="text-2xl font-bold text-primary-600 dark:text-primary-400">{exams.filter(e => e.exam_type === 'test' || e.exam_type === 'quiz').length}</p>
             </div>
           </div>
         </div>
@@ -535,7 +535,7 @@ const handleDeleteExam = async (examId: number) => {
             ) : (
               <button
                 onClick={handleCreateTest}
-                className="w-full lg:w-auto flex items-center justify-center space-x-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium shadow-sm"
+                className="w-full lg:w-auto flex items-center justify-center space-x-2 px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium shadow-sm"
               >
                 <Plus className="w-5 h-5" />
                 <span>Create New Test/Quiz</span>
@@ -700,7 +700,7 @@ const handleDeleteExam = async (examId: number) => {
             ) : (
               <button
                 onClick={handleCreateTest}
-                className="inline-flex items-center space-x-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+                className="inline-flex items-center space-x-2 px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium"
               >
                 <Plus className="w-5 h-5" />
                 <span>Create New Test</span>
@@ -814,7 +814,7 @@ const handleDeleteExam = async (examId: number) => {
                   {(exam.status === 'completed' || exam.status === 'in_progress') && (
                     <button
                       onClick={() => navigate('/teacher/results')}
-                      className="flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 text-sm text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/30 hover:bg-purple-100 dark:hover:bg-purple-900/50 rounded-lg transition-colors"
+                      className="flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 text-sm text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30 hover:bg-primary-100 dark:hover:bg-primary-900/50 rounded-lg transition-colors"
                     >
                       <Award className="w-4 h-4" />
                       <span>Results</span>
@@ -824,7 +824,7 @@ const handleDeleteExam = async (examId: number) => {
                   {(exam.status === 'draft' || exam.status === 'rejected') && (
                     <button
                       onClick={() => handleSubmitForApproval(exam.id)}
-                      className="flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 text-sm text-green-700 dark:text-green-300 bg-green-50 dark:bg-green-900/30 hover:bg-green-100 dark:hover:bg-green-900/50 rounded-lg transition-colors"
+                      className="flex-1 sm:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 text-sm text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30 hover:bg-primary-100 dark:hover:bg-primary-900/50 rounded-lg transition-colors"
                     >
                       <CheckCircle className="w-4 h-4" />
                       <span>Submit</span>
@@ -1009,7 +1009,7 @@ const handleDeleteExam = async (examId: number) => {
                               </div>
                             )}
                             {describeAnswer(q) && (
-                              <div className="mt-2 text-xs text-green-600 dark:text-green-400 font-medium">
+                              <div className="mt-2 text-xs text-primary-600 dark:text-primary-400 font-medium">
                                 Correct: {describeAnswer(q)}
                               </div>
                             )}
@@ -1027,14 +1027,14 @@ const handleDeleteExam = async (examId: number) => {
                   {(selectedExamDetail.theory_questions || []).length > 0 && (
                     <div className="bg-slate-50 dark:bg-slate-900/50 rounded-lg p-4">
                       <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
-                        <BookOpen className="w-5 h-5 mr-2 text-green-600" />
+                        <BookOpen className="w-5 h-5 mr-2 text-primary-600" />
                         Theory Questions ({selectedExamDetail.theory_questions?.length})
                       </h3>
                       <div className="space-y-4">
                         {selectedExamDetail.theory_questions!.map((q: any, i: number) => (
                           <div key={i} className="p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg">
                             <div className="font-medium text-slate-900 dark:text-white mb-3 flex items-start gap-2">
-                              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 text-sm font-semibold flex-shrink-0">
+                              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-sm font-semibold flex-shrink-0">
                                 {i + 1}
                               </span>
                               <div dangerouslySetInnerHTML={{ __html: renderMathInHtml(q.question) }} />
@@ -1046,7 +1046,7 @@ const handleDeleteExam = async (examId: number) => {
                               <div className="overflow-auto mb-3" dangerouslySetInnerHTML={{ __html: q.table }} />
                             )}
                             {(q.subQuestions || []).length > 0 && (
-                              <div className="space-y-3 mt-3 pl-4 border-l-2 border-green-200 dark:border-green-800">
+                              <div className="space-y-3 mt-3 pl-4 border-l-2 border-primary-200 dark:border-primary-800">
                                 {q.subQuestions.map((sq: any, si: number) => (
                                   <div key={si}>
                                     <div className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 flex items-start gap-1">
@@ -1071,7 +1071,7 @@ const handleDeleteExam = async (examId: number) => {
                             )}
                             <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-200 dark:border-slate-600">
                               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                                Total Marks: <span className="text-green-600 dark:text-green-400 font-semibold">{q.marks}</span>
+                                Total Marks: <span className="text-primary-600 dark:text-primary-400 font-semibold">{q.marks}</span>
                               </span>
                             </div>
                           </div>
@@ -1083,14 +1083,14 @@ const handleDeleteExam = async (examId: number) => {
                   {(selectedExamDetail.practical_questions || []).length > 0 && (
                     <div className="bg-slate-50 dark:bg-slate-900/50 rounded-lg p-4">
                       <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
-                        <GraduationCap className="w-5 h-5 mr-2 text-purple-600" />
+                        <GraduationCap className="w-5 h-5 mr-2 text-primary-600" />
                         Practical Questions ({selectedExamDetail.practical_questions?.length})
                       </h3>
                       <div className="space-y-4">
                         {selectedExamDetail.practical_questions!.map((q: any, i: number) => (
                           <div key={i} className="p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg">
                             <div className="font-medium text-slate-900 dark:text-white mb-2 flex items-start gap-2">
-                              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 text-sm font-semibold flex-shrink-0">
+                              <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 text-sm font-semibold flex-shrink-0">
                                 {i + 1}
                               </span>
                               <div dangerouslySetInnerHTML={{ __html: renderMathInHtml(q.question || q.task || '') }} />
@@ -1102,7 +1102,7 @@ const handleDeleteExam = async (examId: number) => {
                             )}
                             <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-600">
                               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                                Marks: <span className="text-purple-600 dark:text-purple-400 font-semibold">{q.marks}</span>
+                                Marks: <span className="text-primary-600 dark:text-primary-400 font-semibold">{q.marks}</span>
                               </span>
                             </div>
                           </div>
@@ -1114,7 +1114,7 @@ const handleDeleteExam = async (examId: number) => {
                   {(selectedExamDetail.custom_sections || []).length > 0 && (
                     <div className="bg-slate-50 dark:bg-slate-900/50 rounded-lg p-4">
                       <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
-                        <GraduationCap className="w-5 h-5 mr-2 text-purple-600" />
+                        <GraduationCap className="w-5 h-5 mr-2 text-primary-600" />
                         Custom Sections ({selectedExamDetail.custom_sections?.length})
                       </h3>
                       <div className="space-y-4">
@@ -1122,13 +1122,13 @@ const handleDeleteExam = async (examId: number) => {
                           <div key={s.id || si} className="p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg">
                             <div className="font-semibold text-slate-900 dark:text-white mb-2">{s.name}</div>
                             {s.instructions && (
-                              <div className="text-sm text-slate-600 dark:text-slate-400 italic mb-3 p-2 bg-purple-50 dark:bg-purple-900/20 rounded">
+                              <div className="text-sm text-slate-600 dark:text-slate-400 italic mb-3 p-2 bg-gray-50 dark:bg-slate-800 rounded">
                                 {s.instructions}
                               </div>
                             )}
                             <div className="space-y-3">
                               {(s.questions || []).map((q: any, qi: number) => (
-                                <div key={q.id || qi} className="pl-4 border-l-2 border-purple-200 dark:border-purple-800">
+                                <div key={q.id || qi} className="pl-4 border-l-2 border-primary-200 dark:border-primary-800">
                                   <div className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2 flex items-start gap-1">
                                     <span className="flex-shrink-0">{qi + 1}.</span>
                                     <div dangerouslySetInnerHTML={{ __html: renderMathInHtml(q.question) }} />

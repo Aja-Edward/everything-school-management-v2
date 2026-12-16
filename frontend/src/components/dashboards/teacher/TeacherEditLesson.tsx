@@ -53,7 +53,7 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
     iconPrimary: isDarkMode ? 'text-primary-400' : 'text-primary-600',
     buttonPrimary: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonSecondary: isDarkMode ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-700',
-    buttonSuccess: isDarkMode ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white',
+    buttonSuccess: isDarkMode ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'bg-primary-600 hover:bg-primary-700 text-white',
     buttonWarning: isDarkMode ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-600 hover:bg-orange-700 text-white',
   };
 
@@ -422,8 +422,8 @@ const EditLessonForm: React.FC<EditLessonFormProps> = ({ lesson, onClose, onSucc
                   {formData.key_concepts && formData.key_concepts.length > 0 && (
                     <div className="space-y-1">
                       {formData.key_concepts.map((concept, index) => (
-                        <div key={index} className="flex items-center justify-between p-2 bg-green-50 rounded">
-                          <span className="text-sm text-green-800">{concept}</span>
+                        <div key={index} className="flex items-center justify-between p-2 bg-primary-50 rounded">
+                          <span className="text-sm text-primary-800">{concept}</span>
                           <button
                             type="button"
                             onClick={() => removeArrayItem('key_concepts', index)}

@@ -727,7 +727,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
     return [
       { label: 'Total',     value: total,     icon: FileText,    color: 'bg-primary-500'   },
       { label: 'Published', value: published, icon: CheckCircle, color: 'bg-green-500'  },
-      { label: 'Average',   value: average,   icon: TrendingUp,  color: 'bg-purple-500' },
+      { label: 'Average',   value: average,   icon: TrendingUp,  color: 'bg-primary-500' },
       { label: 'A Grades',  value: aGrades,   icon: Award,       color: 'bg-amber-500'  },
     ];
   }, [results]);
@@ -919,7 +919,7 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
               {anyTraitSectionEnabled && traitEligibleClassroomCount > 0 && (
                 <button
                   onClick={() => setActiveTab('development')}
-                  className="px-3 md:px-4 py-2 bg-white border border-emerald-300 text-emerald-700 rounded-lg hover:bg-emerald-50 flex items-center gap-1.5 text-sm font-medium transition-colors"
+                  className="px-3 md:px-4 py-2 bg-white border border-primary-300 text-primary-700 rounded-lg hover:bg-primary-50 flex items-center gap-1.5 text-sm font-medium transition-colors"
                   title="Record physical development, affective domain, and psychomotor ratings"
                 >
                   <Users className="w-4 h-4" />
@@ -1096,8 +1096,8 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                         <div className="grid grid-cols-3 gap-2 pt-2 border-t border-gray-100">
                           {[
                             { label: 'CA', value: derivedCa(result), bg: 'bg-primary-50', text: 'text-primary-900' },
-                            { label: 'Exam', value: result.exam_score, bg: 'bg-purple-50', text: 'text-purple-900' },
-                            { label: 'Total', value: result.total_score, bg: 'bg-green-50', text: 'text-green-900' },
+                            { label: 'Exam', value: result.exam_score, bg: 'bg-primary-50', text: 'text-primary-900' },
+                            { label: 'Total', value: result.total_score, bg: 'bg-primary-100', text: 'text-primary-900' },
                           ].map(({ label, value, bg, text }) => (
                             <div key={label} className="text-center">
                               <p className="text-xs text-gray-500 mb-1">{label}</p>
@@ -1154,8 +1154,8 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                           { label: 'Subject', w: 160 },
                           { label: 'Session', w: 180 },
                           { label: 'CA', w: 80, cls: 'text-center bg-primary-50 text-primary-800' },
-                          { label: 'Exam', w: 80, cls: 'text-center bg-purple-50 text-purple-800' },
-                          { label: 'Total', w: 80, cls: 'text-center bg-green-50 text-green-800' },
+                          { label: 'Exam', w: 80, cls: 'text-center bg-primary-50 text-primary-800' },
+                          { label: 'Total', w: 80, cls: 'text-center bg-primary-50 text-primary-800' },
                           { label: 'Grade', w: 70, cls: 'text-center' },
                           { label: 'Status', w: 110, cls: 'text-center' },
                           { label: 'Actions', w: 130, cls: 'text-center' },
@@ -1195,8 +1195,8 @@ const getTermKey = (termStr: string): 'FIRST' | 'SECOND' | 'THIRD' | 'OTHER' => 
                           </td>
                           {[
                             { v: derivedCa(result), bg: 'bg-primary-100',   text: 'text-primary-900'   },
-                            { v: result.exam_score,  bg: 'bg-purple-100', text: 'text-purple-900' },
-                            { v: result.total_score, bg: 'bg-green-100',  text: 'text-green-900'  },
+                            { v: result.exam_score,  bg: 'bg-primary-100', text: 'text-primary-900' },
+                            { v: result.total_score, bg: 'bg-primary-200',  text: 'text-primary-900'  },
                           ].map(({ v, bg, text }, i) => (
                             <td key={i} className="px-3 py-2.5 text-center" style={{ minWidth: 80 }}>
                               <span className={`inline-flex items-center justify-center px-2.5 py-1 rounded-lg ${bg} ${text} font-bold text-xs`}>{v}</span>

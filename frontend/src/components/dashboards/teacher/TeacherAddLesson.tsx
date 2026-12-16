@@ -596,8 +596,8 @@ const [teacherClassrooms, setTeacherClassrooms] = useState<any[]>([]);
                   {formData.key_concepts && formData.key_concepts.length > 0 && (
                     <div className="space-y-1">
                       {Array.isArray(formData.key_concepts) && formData.key_concepts.map((concept, index) => (
-                        <div key={index} className="flex items-center justify-between p-2 bg-green-50 rounded">
-                          <span className="text-sm text-green-800">{concept}</span>
+                        <div key={index} className="flex items-center justify-between p-2 bg-primary-50 rounded">
+                          <span className="text-sm text-primary-800">{concept}</span>
                           <button
                             type="button"
                             onClick={() => removeArrayItem('key_concepts', index)}

@@ -204,7 +204,7 @@ const TeacherSchedulePage: React.FC = () => {
                     <p className={`text-sm font-medium ${themeClasses.textSecondary}`}>Completed</p>
                     <p className={`text-2xl font-bold ${themeClasses.textPrimary}`}>{statistics.completed_lessons}</p>
                   </div>
-                  <div className={`${isDarkMode ? 'bg-green-900' : 'bg-green-100'} p-3 rounded-full`}>
+                  <div className={`${isDarkMode ? 'bg-primary-900' : 'bg-primary-100'} p-3 rounded-full`}>
                     <CheckCircle size={24} className="text-green-600" />
                   </div>
                 </div>
@@ -226,8 +226,8 @@ const TeacherSchedulePage: React.FC = () => {
                     <p className={`text-sm font-medium ${themeClasses.textSecondary}`}>In Progress</p>
                     <p className={`text-2xl font-bold ${themeClasses.textPrimary}`}>{statistics.in_progress_lessons}</p>
                   </div>
-                  <div className={`${isDarkMode ? 'bg-purple-900' : 'bg-purple-100'} p-3 rounded-full`}>
-                    <CalendarDays size={24} className="text-purple-600" />
+                  <div className={`${isDarkMode ? 'bg-primary-900' : 'bg-primary-100'} p-3 rounded-full`}>
+                    <CalendarDays size={24} className="text-primary-600" />
                   </div>
                 </div>
               </div>

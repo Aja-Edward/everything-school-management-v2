@@ -348,9 +348,9 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
               <>
                 {/* On mobile: compact single badge; on desktop: two badges */}
                 <div className="flex items-center gap-1 sm:hidden">
-                  <div className="flex items-center gap-1 bg-emerald-50 rounded-lg px-2 py-1">
+                  <div className="flex items-center gap-1 bg-primary-50 rounded-lg px-2 py-1">
                     <CheckCircle2 size={10} className="text-emerald-600" />
-                    <span className="text-[10px] font-semibold text-emerald-700">
+                    <span className="text-[10px] font-semibold text-primary-700">
                       {completedStudents}/{students.length}
                     </span>
                   </div>
@@ -360,9 +360,9 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                     <Users size={12} className="text-gray-500" />
                     <span className="text-xs font-semibold text-gray-600">{students.length} Students</span>
                   </div>
-                  <div className="flex items-center gap-1.5 bg-emerald-50 rounded-lg px-3 py-1.5">
+                  <div className="flex items-center gap-1.5 bg-primary-50 rounded-lg px-3 py-1.5">
                     <CheckCircle2 size={12} className="text-emerald-600" />
-                    <span className="text-xs font-semibold text-emerald-700">
+                    <span className="text-xs font-semibold text-primary-700">
                       {completedStudents}/{students.length} Complete
                     </span>
                   </div>
@@ -479,7 +479,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                 </span>
               )}
               {selectedSession && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-700 bg-violet-50 border border-violet-100 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700 bg-primary-50 border border-primary-100 px-2 py-0.5 rounded-full">
                   {selectedSession.name}
                 </span>
               )}
@@ -640,7 +640,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                         <td className="hidden sm:table-cell py-2 px-2 text-center">
                           <span className={`text-[11px] font-bold tabular-nums rounded-md px-1.5 py-0.5 ${
                             isFullyComplete
-                              ? 'bg-emerald-100 text-emerald-600'
+                              ? 'bg-primary-100 text-primary-600'
                               : 'bg-gray-100 text-gray-400'
                           }`}>
                             {String(idx + 1).padStart(2, '0')}
@@ -655,7 +655,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                           <div className="flex items-center gap-1.5 sm:gap-2.5">
                             <div className={`flex-shrink-0 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-bold ${
                               isFullyComplete
-                                ? 'bg-emerald-100 text-emerald-700'
+                                ? 'bg-primary-100 text-primary-700'
                                 : 'bg-primary-100 text-primary-600'
                             }`}>
                               {student.full_name.charAt(0).toUpperCase()}
@@ -706,7 +706,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                                           ? 'border-primary-300 bg-primary-50 text-primary-700 focus:ring-primary-400/30 focus:border-primary-500'
                                           : 'border-amber-300 bg-amber-50 text-amber-700 focus:ring-amber-400/30 focus:border-amber-500'
                                         : hasExisting
-                                          ? 'border-emerald-200 bg-emerald-50/60 text-emerald-700 focus:ring-emerald-400/30 focus:border-emerald-400'
+                                          ? 'border-primary-200 bg-primary-50/60 text-primary-700 focus:ring-primary-400/30 focus:border-primary-400'
                                           : 'border-gray-200 bg-white text-gray-700 focus:ring-primary-400/30 focus:border-primary-400'
                                   }`}
                                 />
@@ -716,7 +716,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
                                   </span>
                                 )}
                                 {hasExisting && !isFilled && !hasError && (
-                                  <span className="text-[9px] text-emerald-500 font-semibold leading-none">
+                                  <span className="text-[9px] text-primary-500 font-semibold leading-none">
                                     ✓ {existing}
                                   </span>
                                 )}
@@ -741,7 +741,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
         {saveMsg && (
           <div className={`flex items-center justify-center gap-2 text-xs font-semibold px-3 py-2 rounded-lg mb-2 sm:hidden ${
             saveMsg.ok
-              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+              ? 'bg-primary-50 text-primary-700 border border-primary-200'
               : 'bg-red-50 text-red-600 border border-red-200'
           }`}>
             {saveMsg.ok ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
@@ -762,7 +762,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
               Exam Component
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="w-2 border-l-2 border-emerald-400 h-3 inline-block" />
+              <span className="w-2 border-l-2 border-primary-400 h-3 inline-block" />
               All scores filled
             </span>
           </div>
@@ -772,7 +772,7 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
             {saveMsg && (
               <div className={`inline-flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-lg ${
                 saveMsg.ok
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  ? 'bg-primary-50 text-primary-700 border border-primary-200'
                   : 'bg-red-50 text-red-600 border border-red-200'
               }`}>
                 {saveMsg.ok ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}

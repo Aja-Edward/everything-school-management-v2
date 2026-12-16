@@ -39,7 +39,7 @@ function DynamicField({ def, value, onChange }: {
   value: string | number | undefined;
   onChange: (key: string, val: string | number) => void;
 }) {
-  const base = "w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-400 outline-none";
+  const base = "w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none";
 
   if (def.type === 'textarea') return (
     <textarea rows={3}
@@ -133,7 +133,7 @@ function LogForm({ categories, editLog, onSaved, onCancel }: {
             <select
               value={form.category}
               onChange={e => setForm(f => ({ ...f, category: Number(e.target.value), details: {} }))}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none"
               required
             >
               <option value={0}>— Select activity type —</option>
@@ -152,20 +152,20 @@ function LogForm({ categories, editLog, onSaved, onCancel }: {
               <label className="block text-sm font-medium text-slate-700 mb-1">Date *</label>
               <input type="date" value={form.activity_date}
                 onChange={e => setForm(f => ({ ...f, activity_date: e.target.value }))}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none"
                 required />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Start</label>
               <input type="time" value={form.start_time ?? ''}
                 onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-400 outline-none" />
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none" />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">End</label>
               <input type="time" value={form.end_time ?? ''}
                 onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-400 outline-none" />
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none" />
             </div>
           </div>
 
@@ -175,7 +175,7 @@ function LogForm({ categories, editLog, onSaved, onCancel }: {
             <input type="text" value={form.title}
               onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
               placeholder="e.g. Morning school run — Jikwoyi route"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-400 outline-none"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none"
               required />
           </div>
 
@@ -199,7 +199,7 @@ function LogForm({ categories, editLog, onSaved, onCancel }: {
             <textarea rows={2} value={form.description ?? ''}
               onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
               placeholder="Any extra notes or observations…"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-violet-400 outline-none resize-none" />
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-400 outline-none resize-none" />
           </div>
 
           {/* Actions */}
@@ -209,7 +209,7 @@ function LogForm({ categories, editLog, onSaved, onCancel }: {
               Cancel
             </button>
             <button type="submit" disabled={saving}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-violet-600 text-white rounded-xl text-sm font-medium hover:bg-violet-700 disabled:opacity-50">
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700 disabled:opacity-50">
               <Save className="w-4 h-4" />
               {saving ? 'Saving…' : editLog ? 'Update Log' : 'Submit Log'}
             </button>
@@ -330,7 +330,7 @@ const StaffActivityLogPage: React.FC = () => {
 
   if (loading) return (
     <div className="flex items-center justify-center py-20">
-      <div className="w-10 h-10 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin" />
+      <div className="w-10 h-10 border-4 border-primary-200 border-t-primary-600 rounded-full animate-spin" />
     </div>
   );
 
@@ -341,13 +341,13 @@ const StaffActivityLogPage: React.FC = () => {
         <div>
           <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-primary-600 dark:text-primary-400 mb-1">Account</p>
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
-            <ClipboardList className="w-5 h-5 text-violet-600" /> My Activity Log
+            <ClipboardList className="w-5 h-5 text-primary-600" /> My Activity Log
           </h1>
           <p className="text-slate-500 text-sm mt-0.5">Record and track your daily activities</p>
         </div>
         <button
           onClick={() => { setEditLog(null); setShowForm(true); }}
-          className="flex items-center gap-1.5 px-4 py-2 bg-violet-600 text-white rounded-xl text-sm font-medium hover:bg-violet-700"
+          className="flex items-center gap-1.5 px-4 py-2 bg-primary-600 text-white rounded-xl text-sm font-medium hover:bg-primary-700"
         >
           <Plus className="w-4 h-4" /> Log Activity
         </button>
@@ -363,7 +363,7 @@ const StaffActivityLogPage: React.FC = () => {
           <button
             key={status}
             onClick={() => setFilterStatus(filterStatus === status ? 'all' : status)}
-            className={`p-3 rounded-xl border text-center transition-all ${color} ${filterStatus === status ? 'ring-2 ring-offset-1 ring-violet-400' : ''}`}
+            className={`p-3 rounded-xl border text-center transition-all ${color} ${filterStatus === status ? 'ring-2 ring-offset-1 ring-primary-400' : ''}`}
           >
             <p className={`text-2xl font-bold ${text}`}>{count}</p>
             <p className={`text-xs font-medium ${text}`}>{label}</p>
