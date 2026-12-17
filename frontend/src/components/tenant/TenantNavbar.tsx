@@ -33,10 +33,9 @@ const TenantNavbar: React.FC<TenantNavbarProps> = ({
   const location = useLocation();
 
   useEffect(() => {
-    // App.css gives html and body height: 100% with overflow-x: hidden, which
-    // makes <body> the element that scrolls: window.scrollY stays 0 and the
-    // window gets no scroll event. Listening in the capture phase catches the
-    // scroll of whichever element it is, and reading all three covers both.
+    // The window scrolls the page (App.css). Until Dec 2026 <body> did, which
+    // kept window.scrollY at 0; listening in the capture phase and reading all
+    // three still works if some page ever scrolls inside an element again.
     const handler = () => {
       const y = Math.max(window.scrollY, document.documentElement.scrollTop, document.body.scrollTop);
       setScrolled(y > 20);

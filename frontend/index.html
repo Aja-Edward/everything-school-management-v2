@@ -225,8 +225,8 @@
       downloading at once rather than after the app. It lies over the top of
       #root (absolutely positioned, under the fixed nav's z-50) so the app
       renders underneath it and nothing moves when it goes, which would count
-      as layout shift. The zero-height relative wrapper keeps it inside body,
-      which is what scrolls here (App.css), and as wide as the real hero.
+      as layout shift. The zero-height relative wrapper anchors it to the top
+      of the page, so it scrolls with it, and keeps it as wide as the real hero.
       src/components/home/HeroSection.tsx takes it away when the real hero
       mounts, and src/main.tsx when the visitor navigates elsewhere first.
 

@@ -42,12 +42,25 @@
   color: #888;
 }
 
-/* Global scrollbar fixes */
+/* One scrollbar: the window's.
+   This used to be overflow-x: hidden on both html and body, which turns body
+   into a scroll box of its own inside the window. Anything absolutely
+   positioned with no positioned parent (Tailwind's sr-only labels, for one)
+   is then placed against html instead, and when it sat below the fold html
+   got a second scrollbar beside body's: the homepage showed two. It also kept
+   window.scrollY at 0 and the window's scroll event silent.
+   overflow-x: clip still hides sideways overflow, but creates no scroll box,
+   so body's overflow passes to the window and the window scrolls the page.
+   (A modal setting body's overflow to hidden still locks it, for the same
+   reason.) */
 html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  overflow-x: hidden;
+}
+
+body {
+  overflow-x: clip;
 }
 
 body {
