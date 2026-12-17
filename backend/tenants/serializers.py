@@ -832,12 +832,21 @@ class ClientReviewSubmitSerializer(serializers.ModelSerializer):
 
 
 class ClientReviewAdminSerializer(serializers.ModelSerializer):
-    """A review as the platform admin sees it: only whether it is shown can
-    change, so a school's words are never put in its mouth."""
+    """A review as the platform admin sees it. Whether it is shown can change,
+    and so can the school it is credited to, which comes from the invite we
+    wrote, not from the reviewer (one went out as "Nuventa Cloud"). What the
+    school wrote, its rating and who wrote it stay as sent, so a school's
+    words are never put in its mouth."""
 
     class Meta:
         model = ClientReview
         fields = ['id', 'school_name', 'reviewer_name', 'reviewer_role', 'location',
                   'rating', 'comment', 'is_published', 'tenant', 'created_at']
-        read_only_fields = ['id', 'school_name', 'reviewer_name', 'reviewer_role',
+        read_only_fields = ['id', 'reviewer_name', 'reviewer_role',
                             'location', 'rating', 'comment', 'tenant', 'created_at']
+
+    def validate_school_name(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Enter the school's name.")
+        return value

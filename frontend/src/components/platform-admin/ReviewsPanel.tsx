@@ -3,13 +3,14 @@
  *
  * Make a feedback link for a school, send it by WhatsApp or email (or copy
  * it), and see what came back. Each link takes one review, which goes straight
- * onto the homepage's reviews section; the platform admin can hide one again,
- * but never change what the school wrote.
+ * onto the homepage's reviews section; the platform admin can hide one again
+ * or correct the school it is credited to (that name comes from the link we
+ * made, not from the school), but never change what the school wrote.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Loader2, AlertCircle, Copy, CheckCircle, MessageCircle, Mail, Star, Eye, EyeOff, Trash2, RefreshCw, Link2,
+  Loader2, AlertCircle, Copy, CheckCircle, MessageCircle, Mail, Star, Eye, EyeOff, Trash2, RefreshCw, Link2, Pencil,
 } from 'lucide-react';
 import api from '@/services/api';
 
@@ -127,6 +128,26 @@ const InviteRow: React.FC<{ invite: Invite; onDeleted: (id: number) => void }> =
 const ReviewRow: React.FC<{ review: Review; onSaved: (r: Review) => void }> = ({ review, onSaved }) => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [editingName, setEditingName] = useState(false);
+  const [name, setName] = useState(review.school_name);
+
+  const saveName = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    if (!name.trim()) {
+      setError("Enter the school's name.");
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      onSaved(await api.patch(`/api/tenants/reviews/${review.id}/`, { school_name: name.trim() }));
+      setEditingName(false);
+    } catch (err: any) {
+      setError(err?.response?.data?.school_name?.[0] || err?.message || 'Could not save.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const toggle = async () => {
     setSaving(true);
@@ -144,10 +165,27 @@ const ReviewRow: React.FC<{ review: Review; onSaved: (r: Review) => void }> = ({
     <div className={`bg-white rounded-xl border p-4 ${review.is_published ? 'border-gray-200' : 'border-dashed border-gray-300 opacity-75'}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <p className="text-sm font-bold text-gray-900">{review.school_name}</p>
-            <Stars rating={review.rating} />
-          </div>
+          {editingName ? (
+            // Only the school it is credited to can change, never the review itself.
+            <form onSubmit={saveName} className="flex flex-wrap items-center gap-2">
+              <input className={`${inputCls} max-w-xs py-1.5`} value={name} autoFocus maxLength={200}
+                onChange={(e) => { setName(e.target.value); setError(''); }} aria-label="School name shown on the review" />
+              <button type="submit" disabled={saving} className={smallBtn}>
+                {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save
+              </button>
+              <button type="button" className={`${smallBtn} text-gray-500`}
+                onClick={() => { setEditingName(false); setName(review.school_name); setError(''); }}>Cancel</button>
+            </form>
+          ) : (
+            <div className="flex items-center gap-2">
+              <p className="text-sm font-bold text-gray-900">{review.school_name}</p>
+              <button onClick={() => setEditingName(true)} className="p-1 rounded text-gray-400 hover:text-gray-900"
+                aria-label="Edit the school name shown on this review" title="Edit school name">
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+              <Stars rating={review.rating} />
+            </div>
+          )}
           <p className="text-xs text-gray-500 mt-0.5">
             {[review.reviewer_name, review.reviewer_role, review.location].filter(Boolean).join(' · ')}
             {' · '}{new Date(review.created_at).toLocaleDateString()}

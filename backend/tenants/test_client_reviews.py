@@ -156,6 +156,30 @@ class ReviewAdminTest(APITestCase):
         self.assertEqual(res.data['count'], 0)
         self.assertIsNone(res.data['average'])
 
+    def test_the_school_credited_can_be_corrected_but_not_the_review(self):
+        # One went out credited to "Nuventa Cloud" instead of the school.
+        review = ClientReview.objects.create(
+            tenant=self.school, school_name='Nuventa Cloud', reviewer_name='Ada',
+            rating=4, comment='Good support from the team.')
+        self.client.force_authenticate(self.platform_admin)
+        res = self.client.patch(f'/api/tenants/reviews/{review.pk}/',
+                                {'school_name': '  Alpha Academy ', 'reviewer_name': 'Someone else',
+                                 'comment': 'Perfect'},
+                                format='json', HTTP_HOST='localhost')
+        self.assertEqual(res.status_code, 200, res.content)
+        review.refresh_from_db()
+        self.assertEqual(review.school_name, 'Alpha Academy')
+        self.assertEqual(review.reviewer_name, 'Ada')
+        self.assertEqual(review.comment, 'Good support from the team.')
+
+        res = self.client.patch(f'/api/tenants/reviews/{review.pk}/', {'school_name': '  '},
+                                format='json', HTTP_HOST='localhost')
+        self.assertEqual(res.status_code, 400)
+
+        self.client.force_authenticate(None)
+        res = self.client.get('/api/tenants/public/reviews/', HTTP_HOST='localhost')
+        self.assertEqual(res.data['results'][0]['school_name'], 'Alpha Academy')
+
     def test_a_used_link_cannot_be_deleted(self):
         invite = ReviewInvite.objects.create(school_name='Alpha Academy')
         ClientReview.objects.create(invite=invite, school_name='Alpha Academy',
