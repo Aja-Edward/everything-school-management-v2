@@ -45,7 +45,20 @@ const Card: React.FC<{ review: Review }> = ({ review }) => {
 
   return (
     <figure className="flex flex-col h-full bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
-      <Stars rating={review.rating} />
+      {/* The school first, with its rating under it: who is vouching shows at a glance. */}
+      <div className="flex items-center gap-3">
+        {review.logo ? (
+          <img src={review.logo} alt="" loading="lazy" className="w-11 h-11 shrink-0 rounded-full object-contain bg-white border border-gray-200 dark:border-gray-700 p-0.5" />
+        ) : (
+          <span aria-hidden="true" className="w-11 h-11 shrink-0 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-sm font-semibold flex items-center justify-center">
+            {initials(review.school_name)}
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-gray-900 dark:text-white leading-snug">{review.school_name}</p>
+          <div className="mt-1"><Stars rating={review.rating} /></div>
+        </div>
+      </div>
       <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300 whitespace-pre-line">
         “{text}”
         {long && (
@@ -54,20 +67,9 @@ const Card: React.FC<{ review: Review }> = ({ review }) => {
           </button>
         )}
       </blockquote>
-      <figcaption className="mt-5 flex items-center gap-3">
-        {review.logo ? (
-          <img src={review.logo} alt="" loading="lazy" className="w-10 h-10 rounded-full object-contain bg-white border border-gray-200 dark:border-gray-700 p-0.5" />
-        ) : (
-          <span aria-hidden="true" className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-sm font-semibold flex items-center justify-center">
-            {initials(review.reviewer_name)}
-          </span>
-        )}
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{review.reviewer_name}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-            {review.school_name}{byline && ` · ${byline}`}
-          </p>
-        </div>
+      <figcaption className="mt-5 pt-4 border-t border-gray-100 dark:border-gray-800">
+        <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{review.reviewer_name}</p>
+        {byline && <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{byline}</p>}
       </figcaption>
     </figure>
   );
