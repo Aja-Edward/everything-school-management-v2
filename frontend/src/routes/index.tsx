@@ -143,6 +143,7 @@ const AdminTokenGenerator = lazy(() => import('./../pages/admin/TokenGenerator')
 const AdminRemarksAndSignatureManager = lazy(() => import('./../pages/admin/AdminRemarksAndSignatureManager'));
 
 // Billing pages
+const FeePayments = lazy(() => import('./../pages/admin/FeePayments'));
 const BillingDashboard = lazy(() => import('./../pages/admin/billing/Billing'));
 const GenerateInvoice = lazy(() => import('./../pages/admin/billing/GenerateInvoice'));
 const InvoiceDetail = lazy(() => import('./../pages/admin/billing/InvoiceDetail'));
@@ -838,6 +839,11 @@ export const router = createBrowserRouter([
           //   path: 'student-result-checker',
           //   element: <LazyWrapper><StudentResultChecker onClose={() => {}} /></LazyWrapper>,
           // },
+          // Fees parents paid in cash or by transfer
+          {
+            path: 'fee-payments',
+            element: <LazyWrapper><FeePayments /></LazyWrapper>,
+          },
           // Billing routes
           {
             path: 'billing',

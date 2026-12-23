@@ -1,5 +1,6 @@
 # fee/filters.py
 import django_filters
+from django.db.models import F, Q
 from .models import (
     StudentFee,
     Payment,
@@ -25,6 +26,13 @@ class StudentFeeFilter(django_filters.FilterSet):
     amount_due_max = django_filters.NumberFilter(
         field_name="amount_due", lookup_expr="lte"
     )
+
+    owing = django_filters.BooleanFilter(method="filter_owing")
+
+    def filter_owing(self, queryset, name, value):
+        """Fees with something left to pay, judged by the amounts themselves."""
+        owes = Q(amount_due__gt=F("amount_paid") + F("discount_amount")) & ~Q(status="CANCELLED")
+        return queryset.filter(owes if value else ~owes)
 
     class Meta:
         model = StudentFee

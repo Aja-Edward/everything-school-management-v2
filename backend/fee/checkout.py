@@ -21,6 +21,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from parent.models import ParentProfile
+from tenants.models import Tenant
 
 from .models import Payment, PaymentAttempt, PaymentGatewayConfig, StudentFee
 from .services.paystack_service import PaystackNotConfigured, PaystackService
@@ -98,7 +99,7 @@ def family_bills(parent):
                 seen[ref] = {
                     "reference": ref,
                     "receipt_number": payment.receipt_number,
-                    "paid_at": payment.payment_date,
+                    "paid_at": payment.paid_on or payment.payment_date,
                     "amount": Decimal("0"),
                 }
             seen[ref]["amount"] += payment.amount
@@ -213,12 +214,24 @@ def start(parent, student_id, academic_session_id, term, callback_url):
     }
 
 
-def _next_receipt_number(tenant):
-    year = datetime.now().year
-    prefix = f"RCT{year}"
-    issued = (Payment.objects
-              .filter(tenant=tenant, receipt_number__startswith=prefix)
-              .values("receipt_number").distinct().count())
+def lock_receipts(tenant):
+    """
+    Hold this school's receipt numbers until the transaction ends, so two
+    payments settling at once cannot be given the same one. Taken before any
+    fee is locked, always in that order, so two payments never wait on each
+    other.
+    """
+    Tenant.objects.select_for_update(no_key=True).only("id").get(pk=tenant.pk)
+
+
+def next_receipt_number(tenant):
+    """The number after the highest this school has issued this year."""
+    prefix = f"RCT{datetime.now().year}"
+    last = (Payment.objects
+            .filter(tenant=tenant, receipt_number__regex=rf"^{prefix}[0-9]{{6}}$")
+            .order_by("-receipt_number")
+            .values_list("receipt_number", flat=True).first())
+    issued = int(last[len(prefix):]) if last else 0
     return f"{prefix}{issued + 1:06d}"
 
 
@@ -267,7 +280,8 @@ def settle(tenant, reference, transaction_data):
     customer = transaction_data.get("customer") or {}
     card = transaction_data.get("authorization") or {}
     paid_at = timezone.now()
-    receipt_number = _next_receipt_number(tenant)
+    lock_receipts(tenant)
+    receipt_number = next_receipt_number(tenant)
     payer_name = " ".join(
         part for part in (customer.get("first_name"), customer.get("last_name")) if part)
 
@@ -356,7 +370,7 @@ def receipt(tenant, reference, children=None):
         "student": fee.student.full_name,
         "academic_session": fee.academic_session.name,
         "term": fee.get_term_display(),
-        "paid_at": first.verification_date or first.payment_date,
+        "paid_at": first.paid_on or first.verification_date or first.payment_date,
         "payer_name": first.payer_name,
         "payer_email": first.payer_email,
         "method": first.get_payment_method_display(),

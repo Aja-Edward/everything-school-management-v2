@@ -147,6 +147,53 @@ export interface StudentDiscount {
   reason?: string;
 }
 
+/** One student's bill for one fee, as the student-fees list returns it. */
+export interface OwedFee {
+  id: number;
+  student_name: string;
+  registration_number: string | null;
+  student_class: string | null;
+  fee_name: string;
+  amount_due: string;
+  amount_paid: string;
+  discount_amount: string;
+  balance: string;
+  due_date: string;
+  is_overdue: boolean;
+  term_display: string;
+  academic_session_name: string;
+}
+
+export type ManualPaymentMethod = 'CASH' | 'BANK_TRANSFER';
+
+/** The receipt for a payment the school entered by hand. */
+export interface ManualPaymentReceipt {
+  receipt_number: string;
+  school: string;
+  student: string;
+  academic_session: string;
+  term: string;
+  paid_at: string;
+  method: string;
+  lines: Array<{ name: string; amount: string }>;
+  total: string;
+  recorded_by: string | null;
+  balance: string;
+}
+
+export interface RecordedPayment {
+  id: string;
+  receipt_number: string;
+  student_name: string;
+  fee_name: string;
+  amount: string;
+  payment_method_display: string;
+  paid_on: string | null;
+  note: string | null;
+  recorded_by: string | null;
+  created_at: string;
+}
+
 /** What issuing a fee to students did. */
 export interface IssueFeesResult {
   billed: number;
@@ -322,6 +369,26 @@ export const StudentFeeService = {
 // ============================================================================
 
 export const PaymentService = {
+  /**
+   * Record a fee paid in cash or by transfer to the school's own account.
+   * Sending the same request_id again returns the first receipt.
+   */
+  record: (data: {
+    student_fee_id: number;
+    amount: string;
+    payment_method: ManualPaymentMethod;
+    paid_on: string;
+    note: string;
+    request_id: string;
+  }): Promise<ManualPaymentReceipt> =>
+    api.post('/api/fee/payments/record/', data),
+
+  /**
+   * Payments the school entered by hand, newest first
+   */
+  recorded: (params?: Record<string, any>) =>
+    api.get('/api/fee/payments/recorded/', params),
+
   /**
    * Get all payments
    */

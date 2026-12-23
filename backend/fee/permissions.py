@@ -78,3 +78,12 @@ class FamiliesReadOnly(permissions.BasePermission):
         if request.method in permissions.SAFE_METHODS:
             return True
         return getattr(request.user, "role", None) not in ("student", "parent")
+
+
+class FamiliesStayOut(permissions.BasePermission):
+    """Not for students or parents at all, whatever role they have been given."""
+
+    message = "Students and parents cannot see this."
+
+    def has_permission(self, request, view):
+        return getattr(request.user, "role", None) not in ("student", "parent")

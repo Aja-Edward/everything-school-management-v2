@@ -27,7 +27,9 @@ FAMILY = "/api/fee/family-fees/"
 SECRET = "sk_test_school_9876"
 
 
-class FamilyCheckoutTest(APITestCase):
+class FeeFixtures:
+    """A school, its fees and a family who owe them; fee.tests_manual uses it too."""
+
     def setUp(self):
         self.school = self.make_school("Kebi Academy", "kebi-academy")
         self.session = AcademicSession.objects.create(
@@ -122,6 +124,8 @@ class FamilyCheckoutTest(APITestCase):
             f"/api/fee/paystack/webhook/{(school or self.school).id}/", raw,
             content_type="application/json", HTTP_X_PAYSTACK_SIGNATURE=signature)
 
+
+class FamilyCheckoutTest(FeeFixtures, APITestCase):
     # ── What a parent sees ────────────────────────────────────────────────────
 
     def test_a_parent_sees_one_bill_per_child_per_term(self):

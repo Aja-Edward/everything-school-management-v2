@@ -28,6 +28,7 @@ const PATH_LABELS: Record<string, string> = {
   '/teacher/dashboard':  'Teacher Dashboard',
   '/admin/dashboard':    'Admin Dashboard',
   '/admin/settings':     'Settings',
+  '/admin/fee-payments': 'Fee Payments',
 };
 
 function getLabelForPath(pathname: string): string {

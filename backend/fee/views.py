@@ -42,6 +42,8 @@ from .serializers import (
     PaymentSerializer,
     PaymentCreateSerializer,  # NEW: Use create serializer
     PaymentInitiationSerializer,
+    ManualPaymentSerializer,
+    RecordedPaymentSerializer,
     PaymentVerificationSerializer,
     StudentDashboardSerializer,
     FeeDiscountSerializer,
@@ -58,11 +60,11 @@ from .serializers import (
     PaymentWebhookSerializer,
 )
 from .filters import StudentFeeFilter, PaymentFilter
-from .permissions import FamiliesReadOnly, IsAdminOrReadOnly, IsOwnerOrAdmin
+from .permissions import FamiliesReadOnly, FamiliesStayOut, IsAdminOrReadOnly, IsOwnerOrAdmin
 from .services.services import PaymentService, FeeService, ReportService
 from .services.paystack_service import PaystackNotConfigured, PaystackService
-from . import billing, checkout, reminders
-from schoolSettings.permissions import HasFinancePermission
+from . import billing, checkout, manual, reminders
+from schoolSettings.permissions import HasFinancePermission, HasFinancePermissionOrReadOnly
 from students.models import Student
 from academics.models import EducationLevel
 from classroom.models import Class as StudentClass
@@ -207,7 +209,10 @@ class StudentFeeViewSet(TenantFilterMixin, viewsets.ModelViewSet):
     """
 
     queryset = StudentFee.objects.all().order_by("-created_at")
-    permission_classes = [permissions.IsAuthenticated, FamiliesReadOnly]
+    # Changing what a student owes takes finance access: FamiliesReadOnly
+    # alone let any teacher do it.
+    permission_classes = [
+        permissions.IsAuthenticated, FamiliesReadOnly, HasFinancePermissionOrReadOnly]
     pagination_class = LargeResultsPagination
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_class = StudentFeeFilter
@@ -532,7 +537,8 @@ class PaymentViewSet(TenantFilterMixin, viewsets.ModelViewSet):
 
     queryset = Payment.objects.all().order_by("-created_at")
     serializer_class = PaymentSerializer
-    permission_classes = [permissions.IsAuthenticated, FamiliesReadOnly]
+    permission_classes = [
+        permissions.IsAuthenticated, FamiliesReadOnly, HasFinancePermissionOrReadOnly]
     pagination_class = LargeResultsPagination
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
     filterset_class = PaymentFilter
@@ -580,6 +586,54 @@ class PaymentViewSet(TenantFilterMixin, viewsets.ModelViewSet):
         if self.action == "create":
             return PaymentCreateSerializer
         return PaymentSerializer
+
+    def _refuse_if_counted(self, payment):
+        # Its amount was checked against the balance and a receipt was issued.
+        if payment.verified:
+            raise PermissionDenied("A payment with a receipt cannot be changed or deleted.")
+
+    def perform_update(self, serializer):
+        self._refuse_if_counted(serializer.instance)
+        serializer.save()
+
+    def perform_destroy(self, instance):
+        self._refuse_if_counted(instance)
+        instance.delete()
+
+    @action(detail=False, methods=["post"],
+            permission_classes=[permissions.IsAuthenticated, FamiliesReadOnly,
+                                HasFinancePermission])
+    def record(self, request):
+        """
+        Record a fee paid in cash or by transfer to the school's own account
+        (fee.manual), and return its receipt.
+        """
+        tenant = getattr(request, "tenant", None)
+        if tenant is None:
+            return Response({"error": "Name the school."}, status=status.HTTP_400_BAD_REQUEST)
+        serializer = ManualPaymentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        try:
+            receipt = manual.record(
+                tenant, request.user,
+                student_fee_id=data["student_fee_id"], amount=data["amount"],
+                method=data["payment_method"], paid_on=data["paid_on"],
+                note=data.get("note", ""), request_id=data.get("request_id"))
+        except manual.ManualPaymentError as error:
+            return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(receipt, status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=["get"],
+            permission_classes=[permissions.IsAuthenticated, FamiliesStayOut,
+                                HasFinancePermission])
+    def recorded(self, request):
+        """The payments this school entered by hand, newest first, and by whom."""
+        payments = (self.filter_queryset(self.get_queryset())
+                    .filter(payment_gateway="MANUAL", verified=True)
+                    .select_related("recorded_by"))
+        page = self.paginate_queryset(payments)
+        return self.get_paginated_response(RecordedPaymentSerializer(page, many=True).data)
 
     @action(detail=False, methods=["post"])
     def initiate(self, request):

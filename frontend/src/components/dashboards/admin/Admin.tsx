@@ -28,6 +28,7 @@ import {
   CreditCard,
   Monitor,
   Wallet,
+  Banknote,
 } from 'lucide-react';
 // import StudentResultChecker from './StudentResultChecker';
 import TokenGenerator from '@/pages/admin/TokenGenerator';
@@ -104,6 +105,7 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
     canViewSettings,
     canViewAdminList,
     canAccessPasswordRecovery,
+    canManageFinance,
     isSuperAdmin,
     isSectionAdmin
   } = usePermissions();
@@ -180,6 +182,12 @@ const AdminDashboard: React.FC<AdminDashboardProps> = ({
       items.push({ name: 'Token Generator', icon: Key, path: '/admin/token-generator' });
     }
     items.push({ name: 'Messages', icon: MessageSquare, path: '/admin/messages' });
+
+    // Money parents hand in or transfer. The server asks for the same finance
+    // access: the school's owner, or an admin given a role that has it.
+    if (canManageFinance() && user?.tenant_id) {
+      items.push({ name: 'Fee Payments', icon: Banknote, path: '/admin/fee-payments' });
+    }
 
     if (canViewSettings()) {
       items.push({ name: 'Settings', icon: Settings, path: '/admin/classroom-management/settings' });

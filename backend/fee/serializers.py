@@ -15,7 +15,9 @@ from .models import (
     FeeDiscount,
     StudentDiscount,
     PaymentReminder,
+    PAYMENT_METHOD_CHOICES,
 )
+from .manual import METHODS as MANUAL_METHODS
 from academics.models import Term, AcademicSession
 from students.models import Student
 from academics.models import EducationLevel
@@ -441,6 +443,53 @@ class PaymentCreateSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class ManualPaymentSerializer(serializers.Serializer):
+    """Money the school took itself, as typed in (fee.manual.record)."""
+
+    student_fee_id = serializers.IntegerField()
+    amount = serializers.DecimalField(max_digits=10, decimal_places=2)
+    payment_method = serializers.ChoiceField(
+        choices=[c for c in PAYMENT_METHOD_CHOICES if c[0] in MANUAL_METHODS]
+    )
+    paid_on = serializers.DateField()
+    note = serializers.CharField(max_length=500, required=False, allow_blank=True)
+    request_id = serializers.UUIDField(required=False)
+
+
+class RecordedPaymentSerializer(serializers.ModelSerializer):
+    """
+    A payment as finance staff see it. The note and who entered it are left
+    out of PaymentSerializer, which parents can read.
+    """
+
+    student_name = serializers.CharField(
+        source="student_fee.student.full_name", read_only=True
+    )
+    fee_name = serializers.CharField(
+        source="student_fee.fee_structure.name", read_only=True
+    )
+    payment_method_display = serializers.CharField(
+        source="get_payment_method_display", read_only=True
+    )
+    recorded_by = serializers.CharField(source="recorded_by_name", read_only=True)
+    note = serializers.CharField(source="notes", read_only=True)
+
+    class Meta:
+        model = Payment
+        fields = [
+            "id",
+            "receipt_number",
+            "student_name",
+            "fee_name",
+            "amount",
+            "payment_method_display",
+            "paid_on",
+            "note",
+            "recorded_by",
+            "created_at",
+        ]
+
+
 # ---------------------------------------------------------------------------
 # PaymentWebhook
 # ---------------------------------------------------------------------------
@@ -489,6 +538,12 @@ class StudentFeeListSerializer(serializers.ModelSerializer):
         source="fee_structure.get_fee_type_display", read_only=True
     )
     fee_name = serializers.CharField(source="fee_structure.name", read_only=True)
+    registration_number = serializers.CharField(
+        source="student.registration_number", read_only=True, allow_null=True
+    )
+    academic_session_name = serializers.CharField(
+        source="academic_session.name", read_only=True
+    )
     balance = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
     payment_percentage = serializers.DecimalField(
         max_digits=5, decimal_places=2, read_only=True
@@ -504,6 +559,7 @@ class StudentFeeListSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "student_name",
+            "registration_number",
             "student_class",
             "student_class_id",
             "fee_type",
@@ -520,6 +576,7 @@ class StudentFeeListSerializer(serializers.ModelSerializer):
             "is_overdue",
             "term",
             "term_display",
+            "academic_session_name",
             "remarks",
             "payment_methods_used",
             "has_payment_plan",
@@ -568,6 +625,8 @@ class StudentFeeSerializer(serializers.ModelSerializer):
     class Meta:
         model = StudentFee
         fields = "__all__"
+        # Worked out from the payments recorded against the fee, never typed in.
+        read_only_fields = ["amount_paid", "status", "is_overdue"]
 
     def get_available_gateways(self, obj):
         active_gateways = PaymentGatewayConfig.objects.filter(

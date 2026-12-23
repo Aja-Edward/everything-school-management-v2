@@ -218,10 +218,10 @@ class StudentFee(TenantMixin, models.Model):
         else:
             self.status = "PENDING"
 
-        if self.due_date < date.today() and self.status != "PAID":
-            self.is_overdue = True
-            if self.status == "PENDING":
-                self.status = "OVERDUE"
+        # Cleared as well as set: a fee paid late is no longer overdue.
+        self.is_overdue = self.due_date < date.today() and self.status != "PAID"
+        if self.is_overdue and self.status == "PENDING":
+            self.status = "OVERDUE"
 
         self.save()
 
@@ -431,6 +431,15 @@ class Payment(TenantMixin, models.Model):
     notes = models.TextField(blank=True, null=True)
     metadata = models.JSONField(blank=True, null=True)
 
+    # For money the school took itself (fee.manual); payment_date is when the
+    # row was entered, which can be days after the money came in.
+    paid_on = models.DateField(
+        blank=True, null=True, help_text="The day the school received the money.")
+    recorded_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, blank=True, null=True,
+        related_name="recorded_fee_payments",
+        help_text="Who entered a payment made in cash or by bank transfer.")
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -482,6 +491,12 @@ class Payment(TenantMixin, models.Model):
     @property
     def is_successful(self):
         return self.verified and self.gateway_status == "SUCCESS"
+
+    @property
+    def recorded_by_name(self):
+        if self.recorded_by:
+            return self.recorded_by.get_full_name() or self.recorded_by.username
+        return (self.metadata or {}).get("recorded_by")
 
     @property
     def gateway_display_name(self):
