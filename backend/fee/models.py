@@ -207,6 +207,15 @@ class StudentFee(TenantMixin, models.Model):
         total_paid = self.amount_paid + self.discount_amount
         return (total_paid / self.amount_due) * 100
 
+    def count_payments(self):
+        """Set what has been paid from the payments that count."""
+        self.amount_paid = (
+            self.payments.filter(verified=True).aggregate(
+                total=models.Sum("amount")
+            )["total"]
+            or 0
+        )
+
     def update_status(self):
         """Update payment status based on amounts"""
         total_paid = self.amount_paid + self.discount_amount
@@ -440,6 +449,15 @@ class Payment(TenantMixin, models.Model):
         related_name="recorded_fee_payments",
         help_text="Who entered a payment made in cash or by bank transfer.")
 
+    # A payment entered by mistake (fee.manual.cancel). It keeps its row and
+    # receipt number but stops being verified, which is what every total
+    # counts.
+    cancelled_at = models.DateTimeField(blank=True, null=True)
+    cancelled_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, blank=True, null=True,
+        related_name="cancelled_fee_payments")
+    cancel_reason = models.TextField(blank=True, null=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -459,6 +477,13 @@ class Payment(TenantMixin, models.Model):
             models.Index(fields=["tenant", "student_fee", "verified"]),
             models.Index(fields=["tenant", "receipt_number"]),
             models.Index(fields=["tenant", "verified"]),
+        ]
+        constraints = [
+            # Nothing can bring a cancelled payment back, Django admin included.
+            models.CheckConstraint(
+                condition=models.Q(cancelled_at__isnull=True) | models.Q(verified=False),
+                name="fee_payment_cancelled_never_counts",
+                violation_error_message="A cancelled payment cannot be verified again."),
         ]
 
     def __str__(self):
@@ -480,12 +505,7 @@ class Payment(TenantMixin, models.Model):
 
         # Update student fee payment status after saving
         if self.verified:
-            self.student_fee.amount_paid = (
-                self.student_fee.payments.filter(verified=True).aggregate(
-                    total=models.Sum("amount")
-                )["total"]
-                or 0
-            )
+            self.student_fee.count_payments()
             self.student_fee.update_status()
 
     @property
@@ -497,6 +517,12 @@ class Payment(TenantMixin, models.Model):
         if self.recorded_by:
             return self.recorded_by.get_full_name() or self.recorded_by.username
         return (self.metadata or {}).get("recorded_by")
+
+    @property
+    def cancelled_by_name(self):
+        if self.cancelled_by:
+            return self.cancelled_by.get_full_name() or self.cancelled_by.username
+        return (self.metadata or {}).get("cancelled_by")
 
     @property
     def gateway_display_name(self):

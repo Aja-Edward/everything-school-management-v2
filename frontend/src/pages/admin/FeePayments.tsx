@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Banknote, CheckCircle, Loader2, Printer, Search } from 'lucide-react';
+import { Ban, Banknote, CheckCircle, Loader2, Printer, Search } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { EmptyState, Modal, Page, PageHeader, Pagination, ui } from '@/components/ui/page';
 import { formatCurrency } from '@/services/BillingService';
@@ -57,6 +57,8 @@ const printReceipt = (receipt: ManualPaymentReceipt) => {
     <style>body{font-family:system-ui,sans-serif;margin:40px;color:#111}table{width:100%;border-collapse:collapse}
     td{padding:8px 0;border-bottom:1px solid #ddd}h1{font-size:20px;margin:0}p{margin:4px 0 24px;color:#444}</style>
     <h1>${escapeHtml(receipt.school)}</h1><p>Payment receipt ${escapeHtml(receipt.receipt_number)}</p>
+    ${receipt.cancelled_at ? `<div style="border:2px solid #b91c1c;color:#b91c1c;padding:12px;margin-bottom:16px">
+      <b style="font-size:20px">CANCELLED</b><br>Cancelled on ${formatDate(receipt.cancelled_at)}. This is not proof of payment.</div>` : ''}
     <table>
     ${row('Student', receipt.student)}
     ${row('Term', `${receipt.term}, ${receipt.academic_session}`)}
@@ -64,7 +66,7 @@ const printReceipt = (receipt: ManualPaymentReceipt) => {
     ${row('Paid on', formatDate(receipt.paid_at))}
     ${row('Paid by', receipt.method)}
     ${receipt.recorded_by ? row('Received by', receipt.recorded_by) : ''}
-    ${row('Amount paid', formatCurrency(receipt.total))}
+    ${row(receipt.cancelled_at ? 'Amount (cancelled)' : 'Amount paid', formatCurrency(receipt.total))}
     ${row('Still owed on this fee', formatCurrency(receipt.balance))}
     </table>`);
   page.document.close();
@@ -168,6 +170,64 @@ const RecordForm = ({ fee, onClose, onRecorded }: {
   );
 };
 
+const CancelForm = ({ payment, onClose, onCancelled }: {
+  payment: RecordedPayment;
+  onClose: () => void;
+  onCancelled: (receipt: ManualPaymentReceipt) => void;
+}) => {
+  const [why, setWhy] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSaving(true);
+    setError(null);
+    try {
+      onCancelled(await PaymentService.cancel(payment.id, why.trim()));
+    } catch (err) {
+      setError(reason(err, 'Could not cancel the payment. Check the connection and try again.'));
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal
+      title="Cancel this payment?"
+      subtitle={`Receipt ${payment.receipt_number}`}
+      onClose={() => { if (!saving) onClose(); }}
+      width="max-w-lg"
+      footer={
+        <>
+          <button type="button" onClick={onClose} disabled={saving} className={ui.btnSecondary}>Keep payment</button>
+          <button type="submit" form="cancel-payment" disabled={saving || !why.trim()} className={ui.btnDanger}>
+            {saving && <Loader2 size={14} className="animate-spin" />}
+            Cancel {formatCurrency(payment.amount)} payment
+          </button>
+        </>
+      }
+    >
+      <form id="cancel-payment" onSubmit={save} className="space-y-4">
+        <p className="text-sm text-gray-700 dark:text-gray-200">
+          {payment.student_name} will owe {formatCurrency(payment.amount)} more for {payment.fee_name}, and
+          the parent will see this receipt marked as cancelled. This can't be undone.
+        </p>
+        <label className="block">
+          <span className={ui.label}>Reason</span>
+          <input
+            required autoFocus maxLength={500} value={why} onChange={e => setWhy(e.target.value)}
+            className={ui.input} placeholder="Such as wrong student or wrong amount"
+          />
+          <span className="block mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+            Kept with your name. Parents don't see the reason.
+          </span>
+        </label>
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      </form>
+    </Modal>
+  );
+};
+
 const FeePayments = () => {
   const [typed, setTyped] = useState('');
   const [search, setSearch] = useState('');
@@ -179,7 +239,9 @@ const FeePayments = () => {
   const [recordedTotal, setRecordedTotal] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
   const [recording, setRecording] = useState<OwedFee | null>(null);
+  const [cancelling, setCancelling] = useState<RecordedPayment | null>(null);
   const [receipt, setReceipt] = useState<ManualPaymentReceipt | null>(null);
+  const [justRecorded, setJustRecorded] = useState(false);
   const latest = useRef(0);
 
   useEffect(() => {
@@ -227,12 +289,30 @@ const FeePayments = () => {
 
   const done = (paid: ManualPaymentReceipt) => {
     setRecording(null);
+    setJustRecorded(true);
     setReceipt(paid);
     // Paying off the only fee on the last page would leave that page empty.
     if (fees?.length === 1 && page > 1) setPage(page - 1);
     else loadFees();
     if (recordedPage === 1) loadRecorded();
     else setRecordedPage(1);
+  };
+
+  const cancelled = (receiptNow: ManualPaymentReceipt) => {
+    setCancelling(null);
+    toast.success(`Receipt ${receiptNow.receipt_number} cancelled.`);
+    loadFees();
+    loadRecorded();
+  };
+
+  const openReceipt = async (payment: RecordedPayment) => {
+    try {
+      const found = await PaymentService.recordedReceipt(payment.id);
+      setJustRecorded(false);
+      setReceipt(found);
+    } catch (err) {
+      toast.error(reason(err, 'Could not load the receipt.'));
+    }
   };
 
   const header = (
@@ -310,24 +390,41 @@ const FeePayments = () => {
             <table className="w-full text-sm text-gray-700 dark:text-gray-200">
               <thead className="border-b border-gray-100 dark:border-gray-700">
                 <tr>
-                  {['Receipt', 'Student', 'Amount', 'Received', 'Entered by', 'Note'].map(h => <th key={h} className={ui.th}>{h}</th>)}
+                  {['Receipt', 'Student', 'Amount', 'Received', 'Details'].map(h => <th key={h} className={ui.th}>{h}</th>)}
+                  <th className={ui.th}><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                 {recorded.map(p => (
                   <tr key={p.id} className={ui.row}>
-                    <td className={`${ui.td} whitespace-nowrap font-medium`}>{p.receipt_number}</td>
+                    <td className={`${ui.td} whitespace-nowrap font-medium`}>
+                      {p.receipt_number}
+                      {p.cancelled_at && <span className="block text-xs font-bold text-red-600">Cancelled</span>}
+                    </td>
                     <td className={ui.td}>
                       {p.student_name}
                       <span className="block text-xs text-gray-500 dark:text-gray-400">{p.fee_name}</span>
                     </td>
-                    <td className={`${ui.td} whitespace-nowrap tabular-nums`}>{formatCurrency(p.amount)}</td>
+                    <td className={`${ui.td} whitespace-nowrap tabular-nums ${p.cancelled_at ? 'line-through text-gray-400' : ''}`}>{formatCurrency(p.amount)}</td>
                     <td className={`${ui.td} whitespace-nowrap`}>
                       {formatDate(p.paid_on ?? p.created_at)}
                       <span className="block text-xs text-gray-500 dark:text-gray-400">{p.payment_method_display}</span>
                     </td>
-                    <td className={ui.td}>{p.recorded_by}</td>
-                    <td className={ui.td}>{p.note}</td>
+                    <td className={`${ui.td} min-w-[11rem]`}>
+                      Entered by {p.recorded_by}
+                      {p.note && <span className="block text-gray-500 dark:text-gray-400">{p.note}</span>}
+                      {p.cancelled_at && (
+                        <span className="block text-red-600">
+                          Cancelled {formatDate(p.cancelled_at)} by {p.cancelled_by}: {p.cancel_reason}
+                        </span>
+                      )}
+                    </td>
+                    <td className={`${ui.td} text-right`}>
+                      <button onClick={() => openReceipt(p)} className={ui.link}>Receipt</button>
+                      {!p.cancelled_at && (
+                        <button onClick={() => setCancelling(p)} className="block ml-auto mt-1.5 font-semibold text-red-600 hover:text-red-700">Cancel</button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -340,9 +437,13 @@ const FeePayments = () => {
 
       {recording && <RecordForm fee={recording} onClose={() => setRecording(null)} onRecorded={done} />}
 
+      {cancelling && <CancelForm payment={cancelling} onClose={() => setCancelling(null)} onCancelled={cancelled} />}
+
       {receipt && (
         <Modal
-          title={<span className="flex items-center gap-2"><CheckCircle size={18} className="text-emerald-600" /> Payment recorded</span>}
+          title={receipt.cancelled_at
+            ? <span className="flex items-center gap-2 text-red-600"><Ban size={18} /> Payment cancelled</span>
+            : <span className="flex items-center gap-2"><CheckCircle size={18} className="text-emerald-600" /> {justRecorded ? 'Payment recorded' : 'Payment receipt'}</span>}
           subtitle={`Receipt ${receipt.receipt_number}`}
           onClose={() => setReceipt(null)}
           width="max-w-md"
@@ -358,7 +459,11 @@ const FeePayments = () => {
               ['Student', receipt.student],
               ['For', `${receipt.lines.map(l => l.name).join(', ')}, ${receipt.term} ${receipt.academic_session}`],
               ['Received', `${formatDate(receipt.paid_at)}, ${receipt.method}`],
-              ['Amount paid', formatCurrency(receipt.total)],
+              [receipt.cancelled_at ? 'Amount (cancelled)' : 'Amount paid', formatCurrency(receipt.total)],
+              ...(receipt.cancelled_at ? [
+                ['Cancelled', `${formatDate(receipt.cancelled_at)} by ${receipt.cancelled_by}`],
+                ['Reason', receipt.cancel_reason ?? ''],
+              ] : []),
               ['Still owed on this fee', formatCurrency(receipt.balance)],
             ].map(([label, text]) => (
               <div key={label} className="flex justify-between gap-4">

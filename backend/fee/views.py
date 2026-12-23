@@ -43,6 +43,7 @@ from .serializers import (
     PaymentCreateSerializer,  # NEW: Use create serializer
     PaymentInitiationSerializer,
     ManualPaymentSerializer,
+    CancelPaymentSerializer,
     RecordedPaymentSerializer,
     PaymentVerificationSerializer,
     StudentDashboardSerializer,
@@ -589,7 +590,7 @@ class PaymentViewSet(TenantFilterMixin, viewsets.ModelViewSet):
 
     def _refuse_if_counted(self, payment):
         # Its amount was checked against the balance and a receipt was issued.
-        if payment.verified:
+        if payment.verified or payment.cancelled_at:
             raise PermissionDenied("A payment with a receipt cannot be changed or deleted.")
 
     def perform_update(self, serializer):
@@ -630,10 +631,35 @@ class PaymentViewSet(TenantFilterMixin, viewsets.ModelViewSet):
     def recorded(self, request):
         """The payments this school entered by hand, newest first, and by whom."""
         payments = (self.filter_queryset(self.get_queryset())
-                    .filter(payment_gateway="MANUAL", verified=True)
-                    .select_related("recorded_by"))
+                    .filter(checkout.RECEIPTED, payment_gateway="MANUAL")
+                    .select_related("recorded_by", "cancelled_by"))
         page = self.paginate_queryset(payments)
         return self.get_paginated_response(RecordedPaymentSerializer(page, many=True).data)
+
+    @action(detail=True, methods=["post"],
+            permission_classes=[permissions.IsAuthenticated, FamiliesReadOnly,
+                                HasFinancePermission])
+    def cancel(self, request, pk=None):
+        """Take back a payment the school recorded by mistake (fee.manual.cancel)."""
+        payment = self.get_object()
+        serializer = CancelPaymentSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            return Response(manual.cancel(
+                payment.tenant, request.user, payment.pk, serializer.validated_data["reason"]))
+        except manual.ManualPaymentError as error:
+            return Response({"error": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=["get"],
+            permission_classes=[permissions.IsAuthenticated, FamiliesStayOut,
+                                HasFinancePermission])
+    def recorded_receipt(self, request, pk=None):
+        """The receipt of a payment the school recorded, to print again."""
+        payment = self.get_object()
+        if payment.payment_gateway != "MANUAL" or not (payment.verified or payment.cancelled_at):
+            return Response({"error": "The school did not record that payment."},
+                            status=status.HTTP_404_NOT_FOUND)
+        return Response(manual.receipt(payment))
 
     @action(detail=False, methods=["post"])
     def initiate(self, request):
@@ -755,7 +781,7 @@ class PaymentViewSet(TenantFilterMixin, viewsets.ModelViewSet):
     @action(detail=False, methods=["get"])
     def statistics(self, request):
         """Get payment statistics"""
-        queryset = self.get_queryset()
+        queryset = self.get_queryset().filter(cancelled_at__isnull=True)
 
         overall_stats = queryset.aggregate(
             total_payments=Count("id"),

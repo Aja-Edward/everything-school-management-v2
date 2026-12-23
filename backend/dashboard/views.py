@@ -1096,7 +1096,9 @@ def admin_dashboard_enhanced_stats(request):
             total=Sum('amount_due')
         )['total'] or 0
 
-        payment_stats = Payment.objects.filter(tenant=tenant).aggregate(
+        # A cancelled payment is neither collected nor pending.
+        payment_stats = Payment.objects.filter(
+            tenant=tenant, cancelled_at__isnull=True).aggregate(
             total_collected=Sum('amount', filter=Q(verified=True)),
             total_pending=Sum('amount', filter=Q(
                 verified=False, status='PENDING')),

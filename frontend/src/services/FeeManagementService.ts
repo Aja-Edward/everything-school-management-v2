@@ -179,6 +179,9 @@ export interface ManualPaymentReceipt {
   total: string;
   recorded_by: string | null;
   balance: string;
+  cancelled_at: string | null;
+  cancelled_by: string | null;
+  cancel_reason: string | null;
 }
 
 export interface RecordedPayment {
@@ -192,6 +195,9 @@ export interface RecordedPayment {
   note: string | null;
   recorded_by: string | null;
   created_at: string;
+  cancelled_at: string | null;
+  cancelled_by: string | null;
+  cancel_reason: string | null;
 }
 
 /** What issuing a fee to students did. */
@@ -388,6 +394,18 @@ export const PaymentService = {
    */
   recorded: (params?: Record<string, any>) =>
     api.get('/api/fee/payments/recorded/', params),
+
+  /**
+   * Take back a payment the school recorded by mistake. It cannot be undone.
+   */
+  cancel: (id: string, reason: string): Promise<ManualPaymentReceipt> =>
+    api.post(`/api/fee/payments/${id}/cancel/`, { reason }),
+
+  /**
+   * The receipt of a payment the school recorded, to look at or print again
+   */
+  recordedReceipt: (id: string): Promise<ManualPaymentReceipt> =>
+    api.get(`/api/fee/payments/${id}/recorded_receipt/`),
 
   /**
    * Get all payments

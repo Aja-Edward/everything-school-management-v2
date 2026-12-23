@@ -456,6 +456,15 @@ class ManualPaymentSerializer(serializers.Serializer):
     request_id = serializers.UUIDField(required=False)
 
 
+class CancelPaymentSerializer(serializers.Serializer):
+    """Why a recorded payment is being taken back (fee.manual.cancel)."""
+
+    reason = serializers.CharField(
+        max_length=500,
+        error_messages={key: "Say why this payment is being cancelled."
+                        for key in ("required", "blank", "null")})
+
+
 class RecordedPaymentSerializer(serializers.ModelSerializer):
     """
     A payment as finance staff see it. The note and who entered it are left
@@ -472,6 +481,7 @@ class RecordedPaymentSerializer(serializers.ModelSerializer):
         source="get_payment_method_display", read_only=True
     )
     recorded_by = serializers.CharField(source="recorded_by_name", read_only=True)
+    cancelled_by = serializers.CharField(source="cancelled_by_name", read_only=True)
     note = serializers.CharField(source="notes", read_only=True)
 
     class Meta:
@@ -487,6 +497,9 @@ class RecordedPaymentSerializer(serializers.ModelSerializer):
             "note",
             "recorded_by",
             "created_at",
+            "cancelled_at",
+            "cancelled_by",
+            "cancel_reason",
         ]
 
 

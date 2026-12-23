@@ -25,6 +25,7 @@ interface PaidReceipt {
   receipt_number: string;
   paid_at: string;
   amount: string;
+  cancelled: boolean;
 }
 
 interface TermBill {
@@ -68,6 +69,7 @@ interface ReceiptDetail {
   card_last_four: string | null;
   lines: Array<{ name: string; amount: string }>;
   total: string;
+  cancelled_at: string | null;
 }
 
 const FAMILY_FEES = '/api/fee/family-fees/';
@@ -92,12 +94,14 @@ const printReceipt = (receipt: ReceiptDetail) => {
     td{padding:8px 0;border-bottom:1px solid #ddd}h1{font-size:20px;margin:0}p{margin:4px 0;color:#444}
     .total td{font-weight:700;border-bottom:none}</style>
     <h1>${receipt.school}</h1><p>Payment receipt ${receipt.receipt_number}</p><br>
+    ${receipt.cancelled_at ? `<div style="border:2px solid #b91c1c;color:#b91c1c;padding:12px;margin-bottom:16px">
+      <b style="font-size:20px">CANCELLED</b><br>Cancelled by the school on ${formatDate(receipt.cancelled_at)}. This is not proof of payment.</div>` : ''}
     <p><b>Student:</b> ${receipt.student}</p>
     <p><b>Term:</b> ${receipt.term}, ${receipt.academic_session}</p>
     <p><b>Paid:</b> ${formatDate(receipt.paid_at)} by ${receipt.method}${receipt.card_last_four ? ` ending ${receipt.card_last_four}` : ''}</p>
     ${receipt.payer_name ? `<p><b>Paid by:</b> ${receipt.payer_name}</p>` : ''}
     <p><b>Reference:</b> ${receipt.reference}</p><br>
-    <table>${rows}<tr class="total"><td>Total paid</td><td style="text-align:right">${formatCurrency(receipt.total)}</td></tr></table>`);
+    <table>${rows}<tr class="total"><td>${receipt.cancelled_at ? 'Total (cancelled)' : 'Total paid'}</td><td style="text-align:right">${formatCurrency(receipt.total)}</td></tr></table>`);
   page.document.close();
   page.focus();
   page.print();
@@ -296,7 +300,7 @@ const FamilyFees = ({ studentId }: FamilyFeesProps) => {
                   {bill.receipts.map(r => (
                     <Button key={r.reference} variant="outline" size="sm" onClick={() => openReceipt(r.reference)}>
                       <Receipt className="w-4 h-4 mr-1" />
-                      {r.receipt_number} · {formatCurrency(r.amount)}
+                      {r.receipt_number} · {r.cancelled ? <span className="ml-1 text-red-600">Cancelled</span> : formatCurrency(r.amount)}
                     </Button>
                   ))}
                 </div>
@@ -319,7 +323,9 @@ const FamilyFees = ({ studentId }: FamilyFeesProps) => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    <CheckCircle className="w-5 h-5 text-green-600" /> Payment received
+                    {receipt.cancelled_at
+                      ? <><AlertTriangle className="w-5 h-5 text-red-600" /> Payment cancelled</>
+                      : <><CheckCircle className="w-5 h-5 text-green-600" /> Payment received</>}
                   </CardTitle>
                   <CardDescription>Receipt {receipt.receipt_number}</CardDescription>
                 </div>
@@ -329,6 +335,12 @@ const FamilyFees = ({ studentId }: FamilyFeesProps) => {
               </div>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
+              {receipt.cancelled_at && (
+                <p className="text-red-600">
+                  The school cancelled this payment on {formatDate(receipt.cancelled_at)}, so it no longer
+                  counts towards the fees. Ask the school if you think that is wrong.
+                </p>
+              )}
               <div className="space-y-1 text-gray-600 dark:text-gray-400">
                 <p><span className="text-gray-900 dark:text-white font-medium">{receipt.student}</span></p>
                 <p>{receipt.term}, {receipt.academic_session}</p>
@@ -345,7 +357,7 @@ const FamilyFees = ({ studentId }: FamilyFeesProps) => {
                   </div>
                 ))}
                 <div className="flex justify-between py-2 font-semibold text-gray-900 dark:text-white">
-                  <span>Total paid</span>
+                  <span>{receipt.cancelled_at ? 'Total (cancelled)' : 'Total paid'}</span>
                   <span className="tabular-nums">{formatCurrency(receipt.total)}</span>
                 </div>
               </div>

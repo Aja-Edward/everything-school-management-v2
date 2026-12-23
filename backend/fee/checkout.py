@@ -18,6 +18,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from parent.models import ParentProfile
@@ -25,6 +26,9 @@ from tenants.models import Tenant
 
 from .models import Payment, PaymentAttempt, PaymentGatewayConfig, StudentFee
 from .services.paystack_service import PaystackNotConfigured, PaystackService
+
+# Payments a receipt was issued for: those that count, and those cancelled since.
+RECEIPTED = Q(verified=True) | Q(cancelled_at__isnull=False)
 
 TERM_ORDER = {"FIRST": 1, "SECOND": 2, "THIRD": 3}
 
@@ -85,7 +89,7 @@ def family_bills(parent):
 
     receipts = {}
     for payment in (Payment.objects
-                    .filter(tenant=tenant, verified=True,
+                    .filter(RECEIPTED, tenant=tenant,
                             student_fee__student__in=children)
                     .exclude(receipt_number__isnull=True)
                     .select_related("student_fee")
@@ -101,6 +105,9 @@ def family_bills(parent):
                     "receipt_number": payment.receipt_number,
                     "paid_at": payment.paid_on or payment.payment_date,
                     "amount": Decimal("0"),
+                    # Shown so a family holding the receipt knows it no
+                    # longer stands; it is not in what they have paid.
+                    "cancelled": payment.cancelled_at is not None,
                 }
             seen[ref]["amount"] += payment.amount
 
@@ -351,7 +358,7 @@ def verify(parent, reference):
 def receipt(tenant, reference, children=None):
     """One checkout's receipt: what was paid for which child, and when."""
     payments = (Payment.objects
-                .filter(tenant=tenant, verified=True, gateway_reference=reference)
+                .filter(RECEIPTED, tenant=tenant, gateway_reference=reference)
                 .select_related("student_fee__student__user", "student_fee__fee_structure",
                                 "student_fee__academic_session")
                 .order_by("reference"))
@@ -378,4 +385,5 @@ def receipt(tenant, reference, children=None):
         "lines": [{"name": p.student_fee.fee_structure.name, "amount": _money(p.amount)}
                   for p in payments],
         "total": _money(sum((p.amount for p in payments), Decimal("0"))),
+        "cancelled_at": first.cancelled_at,
     }
