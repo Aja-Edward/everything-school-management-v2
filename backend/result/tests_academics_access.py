@@ -229,3 +229,14 @@ class AcademicsAccessTest(APITestCase):
         response = self.get(other_user, f"/api/dashboard/parent/{self.parent.id}/summary/")
 
         self.assertEqual(response.status_code, 403, response.content)
+
+    def test_a_students_own_dashboard_lists_only_published_results(self):
+        self.make_subject_results()
+        url = f"/api/dashboard/student/{self.student.id}/extended/"
+        admin = User.objects.create_user(
+            username="acad_admin", email="admin@acad.example.com", first_name="Admin",
+            last_name="Test", role="admin", password=None, is_active=True, tenant=self.tenant)
+
+        own = self.get(self.student_user, url).json()["all_results"]
+        self.assertEqual([float(r["percentage"]) for r in own], [80.0])
+        self.assertEqual(len(self.get(admin, url).json()["all_results"]), 3)

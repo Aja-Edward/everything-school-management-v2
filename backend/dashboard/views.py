@@ -18,6 +18,7 @@ from classroom.models import Classroom
 from exam.models import Exam, exam_paper_fields
 from result.models import StudentResult
 from result.family_access import (
+    PUBLISHED,
     academics_released,
     family_result_summary,
     family_visible_results,
@@ -29,6 +30,7 @@ from functools import wraps
 
 from common.admin_access import IsAnyAdminOfSchool
 
+from .access import may_see_student, may_see_teacher
 from .figures import growth, upcoming_events
 
 
@@ -274,6 +276,8 @@ def teacher_dashboard_summary(request, teacher_id=None):
             teacher_id = get_teacher_id_from_user(request.user)
             if not teacher_id:
                 return Response({"error": "Teacher profile not found"}, status=404)
+        if not may_see_teacher(request.user, request.tenant, teacher_id):
+            return _refused("teacher")
 
         # ============================================
         # 🚀 OPTIMIZED QUERY: Single query with prefetch
@@ -613,6 +617,8 @@ def student_dashboard_summary(request, student_id=None):
             student_id = get_student_id_from_user(request.user)
             if not student_id:
                 return Response({"error": "Student profile not found"}, status=404)
+        if not may_see_student(request.user, request.tenant, student_id):
+            return _refused("student")
 
         # ============================================
         # 🚀 OPTIMIZED QUERY
@@ -673,7 +679,7 @@ def student_dashboard_summary(request, student_id=None):
         # ============================================
 
         recent_results = (
-            StudentResult.objects.filter(tenant=tenant, student=student)
+            _results_shown_to(request.user, tenant, student_id)
             .select_related("exam_session__subject")
             .order_by("-exam_session__exam_date")
             .values(
@@ -689,7 +695,7 @@ def student_dashboard_summary(request, student_id=None):
 
         # Calculate average
         avg_score = (
-            StudentResult.objects.filter(tenant=tenant, student=student).aggregate(
+            _results_shown_to(request.user, tenant, student_id).aggregate(
                 avg=Avg("total_score")
             )["avg"]
             or 0
@@ -820,6 +826,8 @@ def teacher_dashboard_extended(request, teacher_id=None):
             teacher_id = get_teacher_id_from_user(request.user)
             if not teacher_id:
                 return Response({"error": "Teacher profile not found"}, status=404)
+        if not may_see_teacher(request.user, request.tenant, teacher_id):
+            return _refused("teacher")
 
         today = timezone.now().date()
         thirty_days_ago = today - timedelta(days=30)
@@ -957,6 +965,8 @@ def student_dashboard_extended(request, student_id=None):
             student_id = get_student_id_from_user(request.user)
             if not student_id:
                 return Response({"error": "Student profile not found"}, status=404)
+        if not may_see_student(request.user, request.tenant, student_id):
+            return _refused("student")
 
         # Full attendance history (last 60 days)
         tenant = request.tenant
@@ -971,7 +981,7 @@ def student_dashboard_extended(request, student_id=None):
         # All results this term
         tenant = request.tenant
         all_results = (
-            StudentResult.objects.filter(tenant=tenant, student_id=student_id)
+            _results_shown_to(request.user, tenant, student_id)
             .select_related("subject", "exam_session")
             .order_by("-created_at")
             .values(
@@ -1556,13 +1566,23 @@ def get_user_role(user):
     return "unknown"
 
 
+def _results_shown_to(user, tenant, student_id):
+    """The student's results; the student sees only the published ones."""
+    results = StudentResult.objects.filter(tenant=tenant, student_id=student_id)
+    if results.filter(student__user=user).exists():
+        return results.filter(status=PUBLISHED)
+    return results
+
+
+def _refused(whose):
+    return Response(
+        {"error": f"You do not have access to this {whose}'s dashboard."}, status=403)
+
+
 def get_teacher_id_from_user(user):
     """Get teacher ID from user object"""
-    tenant = request.tenant  # Assuming tenant is available in the request context
-    if hasattr(user, "teacher_profile"):
-        return user.teacher_profile.id
-
-    teacher = Teacher.objects.filter(tenant=tenant, user=user).first()
+    # As in get_parent_id_from_user: "request" is not the request here.
+    teacher = Teacher.objects.filter(user=user).first()
     return teacher.id if teacher else None
 
 
@@ -1599,11 +1619,7 @@ def _parent_id_for(request, parent_id):
 
 def get_student_id_from_user(user):
     """Get student ID from user object"""
-    tenant = request.tenant  # Assuming tenant is available in the request context
-    if hasattr(user, "student_profile"):
-        return user.student_profile.id
-
-    student = Student.objects.filter(tenant=tenant, user=user).first()
+    student = Student.objects.filter(user=user).first()
     return student.id if student else None
 
 
