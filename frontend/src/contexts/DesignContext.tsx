@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, useCallback } from 'react';
 import api, { getTenantSlug } from '@/services/api';
+import { isSchoolSite, useTenant } from '@/contexts/TenantContext';
+import { readSchoolDesign, rememberSchoolDesign } from '@/utils/schoolBrand';
 import { ALL_THEME_VARS, themeById, themeOutput } from '@/theme/themes';
 
 // ============================================================================
@@ -94,7 +96,10 @@ export const useDesign = () => {
 // ============================================================================
 
 export const DesignProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [settings, setSettings] = useState<DesignSettings | null>(null);
+  const { tenant, settings: publicSettings, isLoading: tenantLoading } = useTenant();
+  // Starts from the last visit's theme, so the first paint has the right colours.
+  const [fetched, setFetched] = useState<DesignSettings | null>(() => readSchoolDesign<DesignSettings>());
+  const [unavailable, setUnavailable] = useState(false);
 
   // ✅ Takes settings as a parameter — no stale closure risk
   const applyDesignSettings = useCallback((s: DesignSettings) => {
@@ -163,19 +168,32 @@ export const DesignProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     root.style.setProperty('--shadow-style', s.shadow_style);
   }, []);
 
-  // Fetch settings on mount
+  // Fetch the school's theme as soon as the school is known. On a school's own
+  // domain that takes a lookup (TenantContext), so fetching once on mount asked
+  // with no school, settled on the default blue and kept it through login until
+  // the page was refreshed.
+  const schoolSlug = tenant?.slug ?? getTenantSlug();
+  const waitingForSchool = !schoolSlug && tenantLoading;
+
   useEffect(() => {
-    const fetchSettings = async () => {
-      // On the main domain an anonymous visitor has no school, so the backend
-      // can only answer 400 "No tenant found". Use the defaults instead.
-      if (!getTenantSlug() && !localStorage.getItem('userData')) {
-        setSettings(DEFAULT_SETTINGS);
-        return;
-      }
-      try {
-        // ✅ Routes through api.ts — credentials + CSRF handled automatically
-        const data = await api.get('/school-settings/school-settings/');
-        const resolved: DesignSettings = {
+    if (waitingForSchool) return;
+
+    // On the main domain an anonymous visitor has no school, so the backend
+    // can only answer 400 "No tenant found". Use the defaults instead.
+    if (!schoolSlug && !localStorage.getItem('userData')) {
+      // (On a school's own domain it means the lookup failed: not a theme.)
+      if (isSchoolSite()) setUnavailable(true);
+      else setFetched(DEFAULT_SETTINGS);
+      return;
+    }
+
+    let current = true;
+    // Don't hold a first visit on the loading screen for a slow answer.
+    const giveUp = setTimeout(() => setUnavailable(true), 5000);
+    api.get('/school-settings/school-settings/')
+      .then((data) => {
+        if (!current) return;
+        setFetched({
           primary_color: data.primary_color || DEFAULT_SETTINGS.primary_color,
           secondary_color: data.secondary_color || DEFAULT_SETTINGS.secondary_color,
           theme: data.theme || DEFAULT_SETTINGS.theme,
@@ -184,24 +202,40 @@ export const DesignProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           typography: data.typography || DEFAULT_SETTINGS.typography,
           border_radius: data.border_radius || DEFAULT_SETTINGS.border_radius,
           shadow_style: data.shadow_style || DEFAULT_SETTINGS.shadow_style,
-        };
-        setSettings(resolved);
-      } catch {
-        // API unavailable — fall back to defaults silently
-        setSettings(DEFAULT_SETTINGS);
-      }
+        });
+      })
+      .catch(() => { if (current) setUnavailable(true); })
+      .finally(() => clearTimeout(giveUp));
+
+    return () => {
+      current = false;
+      clearTimeout(giveUp);
     };
+  }, [schoolSlug, waitingForSchool]);
 
-    fetchSettings();
-  }, []);
+  // Theme not to be had: keep the remembered one, else the school's colours
+  // from its public info. The platform's blue is only for the platform.
+  const settings = useMemo<DesignSettings | null>(() => {
+    if (fetched) return fetched;
+    if (!unavailable) return null;
+    return {
+      ...DEFAULT_SETTINGS,
+      primary_color: publicSettings?.primary_color || DEFAULT_SETTINGS.primary_color,
+      secondary_color: publicSettings?.secondary_color || DEFAULT_SETTINGS.secondary_color,
+    };
+  }, [fetched, unavailable, publicSettings]);
 
-  // Apply whenever settings change
   useEffect(() => {
+    if (fetched && isSchoolSite()) rememberSchoolDesign(fetched);
+  }, [fetched]);
+
+  // Apply whenever settings change, before the browser paints
+  useLayoutEffect(() => {
     if (settings) applyDesignSettings(settings);
   }, [settings, applyDesignSettings]);
 
   const updateSettings = useCallback((newSettings: DesignSettings) => {
-    setSettings(newSettings);
+    setFetched(newSettings);
   }, []);
 
   return (

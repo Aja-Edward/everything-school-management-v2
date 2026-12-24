@@ -7,10 +7,10 @@ import ErrorBoundary from './../components/ErrorBoundary';
 import { AuthProvider } from './../hooks/useAuth';
 import { AuthLostProvider } from './../components/common/AuthLostProvider';
 import { GlobalThemeProvider } from '@/contexts/GlobalThemeContext';
-import { TenantProvider, useTenant } from '@/contexts/TenantContext';
+import { isSchoolSite, TenantProvider, useTenant } from '@/contexts/TenantContext';
 import { PromotionThresholdProvider } from "@/contexts/PromotionThresholdContext";
 import { SettingsProvider } from '@/contexts/SettingsContext';
-import { DesignProvider } from '@/contexts/DesignContext';
+import { DesignProvider, useDesign } from '@/contexts/DesignContext';
 import ThemeProvider from '@/components/ThemeProvider';
 import FaviconUpdater from '@/components/FaviconUpdater';
 import TitleManager from '@/components/TitleManager';
@@ -191,6 +191,13 @@ const LazyWrapper = ({ children }: { children: React.ReactNode }) => (
   </Suspense>
 );
 
+// On a first visit to a school's site, waits for its theme rather than showing
+// the page in the platform's blue. Later visits start from the remembered one.
+const SchoolThemeGate = ({ children }: { children: React.ReactNode }) => {
+  const { settings } = useDesign();
+  return !settings && isSchoolSite() ? <PageLoader /> : <>{children}</>;
+};
+
 // Root layout with providers
 const RootLayout = () => {
   useEffect(() => {
@@ -205,9 +212,9 @@ const RootLayout = () => {
     return () => window.removeEventListener('auth:notification', handleNotification);
   }, []); 
   return (
-  <DesignProvider>              {/* ← must be OUTSIDE GlobalThemeProvider */}
-    <GlobalThemeProvider>       {/* ← calls useDesign(), so needs DesignProvider above */}
-      <TenantProvider>
+  <TenantProvider>              {/* ← DesignProvider needs to know the school */}
+    <DesignProvider>            {/* ← must be OUTSIDE GlobalThemeProvider */}
+      <GlobalThemeProvider>     {/* ← calls useDesign(), so needs DesignProvider above */}
         <AuthProvider>
           <SettingsProvider>
             <AuthLostProvider>
@@ -218,15 +225,17 @@ const RootLayout = () => {
                 <MetaPixel />
                 <ClarityGuard />
                 <ErrorBoundary>
-                  <Outlet />
+                  <SchoolThemeGate>
+                    <Outlet />
+                  </SchoolThemeGate>
                 </ErrorBoundary>
               </ThemeProvider>
             </AuthLostProvider>
           </SettingsProvider>
         </AuthProvider>
-      </TenantProvider>
-    </GlobalThemeProvider>
-  </DesignProvider>
+      </GlobalThemeProvider>
+    </DesignProvider>
+  </TenantProvider>
 );
 }
 // Main domain layout with Navbar and Footer (for marketing pages). A school's

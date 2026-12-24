@@ -1,9 +1,11 @@
 import React from 'react';
+import { isSchoolSite } from '@/contexts/TenantContext';
 import { readSchoolBrand } from '@/utils/schoolBrand';
 
 /**
  * Full-page loading screen: the school's logo over a spinner in its colour, or
- * just the spinner where no school is remembered. index.html draws the same
+ * just the spinner where no school is remembered (grey on a school's site,
+ * whose colour is not known yet). index.html draws the same
  * thing before the app starts, so keep the two alike.
  */
 const SchoolLoader: React.FC<{ label?: string }> = ({ label }) => {
@@ -20,7 +22,7 @@ const SchoolLoader: React.FC<{ label?: string }> = ({ label }) => {
       )}
       <div
         className="w-8 h-8 border-2 border-blue-600 rounded-full animate-spin"
-        style={{ borderColor: brand?.color || undefined, borderTopColor: 'transparent' }}
+        style={{ borderColor: brand?.color || (isSchoolSite() ? '#9ca3af' : undefined), borderTopColor: 'transparent' }}
       />
       {label && <p className="text-sm text-gray-600 dark:text-gray-400">{label}</p>}
     </div>

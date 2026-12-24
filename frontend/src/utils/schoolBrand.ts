@@ -19,19 +19,35 @@ const KEY = 'schoolBrand';
 // Plain localhost can be any school (?tenant=), so nothing is kept there.
 const isSharedHost = () => ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
-export function readSchoolBrand(): SchoolBrand | null {
+function read(key: string) {
   if (isSharedHost()) return null;
   try {
-    const brand = JSON.parse(localStorage.getItem(KEY) || 'null');
-    return brand && brand.name ? brand : null;
+    return JSON.parse(localStorage.getItem(key) || 'null');
   } catch {
     return null;
   }
 }
 
-export function rememberSchoolBrand(brand: SchoolBrand): void {
+function write(key: string, value: unknown): void {
   if (isSharedHost()) return;
   try {
-    localStorage.setItem(KEY, JSON.stringify(brand));
+    localStorage.setItem(key, JSON.stringify(value));
   } catch { /* storage blocked: the next visit just starts unbranded */ }
 }
+
+export function readSchoolBrand(): SchoolBrand | null {
+  const brand = read(KEY);
+  return brand?.name ? brand : null;
+}
+
+export const rememberSchoolBrand = (brand: SchoolBrand): void => write(KEY, brand);
+
+/** The school's theme (DesignContext's settings), remembered the same way. */
+const DESIGN_KEY = 'schoolDesign';
+
+export function readSchoolDesign<T extends { primary_color: string; theme: string }>(): T | null {
+  const design = read(DESIGN_KEY);
+  return design?.primary_color && design.theme && design.typography ? design : null;
+}
+
+export const rememberSchoolDesign = (design: unknown): void => write(DESIGN_KEY, design);
