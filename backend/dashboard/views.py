@@ -27,6 +27,8 @@ from classroom.models import ClassroomTeacherAssignment
 from fee.models import Payment, FeeStructure, StudentFee
 from functools import wraps
 
+from .figures import growth, upcoming_events
+
 
 logger = logging.getLogger(__name__)
 
@@ -1490,6 +1492,8 @@ def admin_dashboard_enhanced_stats(request):
             "grade_distribution": grade_data,
             "recent_activities": activities[:20],
             "alerts": alerts,
+            "growth": growth(tenant, timezone.now()),
+            "upcoming_events": upcoming_events(tenant, timezone.localdate()),
             "summary": {
                 "total_students": Student.objects.filter(tenant=tenant, is_active=True).count(),
                 "total_teachers": Teacher.objects.filter(tenant=tenant, is_active=True).count(),

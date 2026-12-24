@@ -122,12 +122,28 @@ export interface Alert {
   action_url: string;
 }
 
+export interface HeadcountGrowth {
+  added: number;
+  /** Null when there was nobody to compare with (a school that just joined). */
+  percent: number | null;
+}
+
+export interface UpcomingEvent {
+  title: string;
+  type: string;
+  start_date: string; // YYYY-MM-DD
+  end_date: string | null;
+}
+
 export interface EnhancedDashboardStats {
   payment_statistics: PaymentStatistics;
   attendance_trends: AttendanceTrends;
   grade_distribution: GradeDistributionData;
   recent_activities: ActivityItem[];
   alerts: Alert[];
+  /** Gained over the last `days` days. Absent from an older backend. */
+  growth?: { days: number } & Record<'students' | 'teachers' | 'parents' | 'classrooms', HeadcountGrowth>;
+  upcoming_events?: UpcomingEvent[];
   summary: {
     total_students: number;
     total_teachers: number;

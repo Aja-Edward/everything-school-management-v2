@@ -5,9 +5,6 @@ import {
   UserCheck,
   BookOpen,
   TrendingUp,
-  TrendingDown,
-  ArrowUpRight,
-  Calendar,
   Clock,
   RefreshCw,
   ChevronRight,
@@ -63,12 +60,14 @@ const QUICK_ACTIONS = [
   { label: 'Send Announcement', icon: Zap, color: 'amber' }
 ];
 
-const UPCOMING_EVENTS = [
-  { title: 'Parent-Teacher Meeting', date: 'Jan 25', type: 'Meeting', color: 'blue' },
-  { title: 'Annual Sports Day', date: 'Jan 30', type: 'Event', color: 'emerald' },
-  { title: 'Mid-term Examinations', date: 'Feb 5', type: 'Exam', color: 'violet' },
-  { title: 'School Anniversary', date: 'Feb 12', type: 'Event', color: 'amber' }
-];
+// Dates come as YYYY-MM-DD. new Date() would read that as UTC midnight, which
+// is the day before in some time zones.
+const localDate = (iso: string) => {
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+const shortDate = (iso: string) =>
+  localDate(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
   dashboardStats: _dashboardStats,
@@ -192,8 +191,7 @@ const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
     {
       title: 'Total Students',
       value: totalStudents,
-      change: '+12%',
-      trend: 'up',
+      growth: enhancedStats?.growth?.students,
       icon: Users,
       color: 'blue',
       subtitle: `${activeStudents} active`
@@ -201,8 +199,7 @@ const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
     {
       title: 'Total Teachers',
       value: totalTeachers,
-      change: '+5%',
-      trend: 'up',
+      growth: enhancedStats?.growth?.teachers,
       icon: GraduationCap,
       color: 'violet',
       subtitle: `${activeTeachers} active`
@@ -210,8 +207,7 @@ const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
     {
       title: 'Total Parents',
       value: totalParents,
-      change: '+8%',
-      trend: 'up',
+      growth: enhancedStats?.growth?.parents,
       icon: UserCheck,
       color: 'amber',
       subtitle: 'Registered'
@@ -219,13 +215,14 @@ const EnhancedDashboard: React.FC<EnhancedDashboardProps> = ({
     {
       title: 'Classrooms',
       value: totalClasses,
-      change: '0%',
-      trend: 'stable',
+      growth: enhancedStats?.growth?.classrooms,
       icon: BookOpen,
       color: 'emerald',
       subtitle: 'All levels'
     }
-  ], [totalStudents, totalTeachers, totalParents, totalClasses, activeStudents, activeTeachers]);
+  ], [totalStudents, totalTeachers, totalParents, totalClasses, activeStudents, activeTeachers, enhancedStats]);
+
+  const upcomingEvents = enhancedStats?.upcoming_events ?? [];
 
 // Add this ABOVE the return statement, inside the component body
 useEffect(() => {
@@ -292,20 +289,25 @@ useEffect(() => {
               <div className={`w-10 h-10 ${COLOR_MAP[stat.color].light} rounded-lg flex items-center justify-center`}>
                 <stat.icon className={`w-5 h-5 ${COLOR_MAP[stat.color].text}`} />
               </div>
-              <div className={`flex items-center gap-1 text-xs font-medium ${
-                stat.trend === 'up' ? 'text-emerald-600' : stat.trend === 'down' ? 'text-red-600' : 'text-gray-500'
-              }`}>
-                {stat.trend === 'up' && <TrendingUp className="w-3 h-3" />}
-                {stat.trend === 'down' && <TrendingDown className="w-3 h-3" />}
-                {stat.change}
-              </div>
+              {/* Shown only when the school actually grew. */}
+              {!!stat.growth?.added && stat.growth.percent !== null && (
+                <div className="flex items-center gap-1 text-xs font-medium text-emerald-600">
+                  <TrendingUp className="w-3 h-3" />
+                  +{stat.growth.percent}%
+                </div>
+              )}
             </div>
             <div>
               <p className="text-2xl font-semibold text-gray-900">{stat.value.toLocaleString()}</p>
               <p className="text-sm text-gray-500 mt-0.5">{stat.title}</p>
             </div>
             <div className="mt-3 pt-3 border-t border-gray-100">
-              <span className="text-xs text-gray-400">{stat.subtitle}</span>
+              <p className="text-xs text-gray-400">{stat.subtitle}</p>
+              {!!stat.growth?.added && (
+                <p className="text-xs text-gray-500 mt-0.5">
+                  {stat.growth.added.toLocaleString()} new in {enhancedStats?.growth?.days} days
+                </p>
+              )}
             </div>
           </div>
         ))}
@@ -465,37 +467,33 @@ useEffect(() => {
       </div>
 
       {/* ── Row 5: Upcoming Events ─────────────────────────────────────────── */}
-      <div className={`transition-all duration-700 delay-500 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-        <div className="bg-white rounded-xl border border-gray-200 p-5">
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-sm font-semibold text-gray-900">Upcoming Events</h3>
-            <button className="text-xs text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1">
-              Calendar
-              <ArrowUpRight className="w-3 h-3" />
-            </button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-            {UPCOMING_EVENTS.map((event, index) => (
-              <div
-                key={index}
-                className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <div className="flex flex-col items-center justify-center w-12 h-12 bg-white rounded-lg border border-gray-200">
-                  <span className="text-xs text-gray-500">{event.date.split(' ')[0]}</span>
-                  <span className="text-sm font-semibold text-gray-900">{event.date.split(' ')[1]}</span>
+      {upcomingEvents.length > 0 && (
+        <div className={`transition-all duration-700 delay-500 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+          <div className="bg-white rounded-xl border border-gray-200 p-5">
+            <h3 className="text-sm font-semibold text-gray-900 mb-5">Upcoming Events</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+              {upcomingEvents.map((event) => (
+                <div
+                  key={`${event.title}-${event.start_date}`}
+                  className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg"
+                >
+                  <div className="flex flex-col items-center justify-center w-12 h-12 shrink-0 bg-white rounded-lg border border-gray-200">
+                    <span className="text-xs text-gray-500">{localDate(event.start_date).toLocaleDateString('en-GB', { month: 'short' })}</span>
+                    <span className="text-sm font-semibold text-gray-900">{localDate(event.start_date).getDate()}</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900">{event.title}</p>
+                    <p className="text-xs text-gray-500">
+                      {event.type}
+                      {event.end_date && event.end_date !== event.start_date && `, until ${shortDate(event.end_date)}`}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{event.title}</p>
-                  <span className={`inline-block px-2 py-0.5 text-xs rounded ${COLOR_MAP[event.color].light} ${COLOR_MAP[event.color].text}`}>
-                    {event.type}
-                  </span>
-                </div>
-                <Calendar className="w-4 h-4 text-gray-400" />
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
