@@ -72,8 +72,8 @@
     <!-- School branding before the app starts -->
     <!--
       Every school gets this same page, so on a school's site the platform's
-      icon is swapped at once for the one remembered from the last visit
-      (src/utils/schoolBrand.ts), or a plain grey one on a first visit.
+      icon and title are swapped at once for those remembered from the last visit
+      (src/utils/schoolBrand.ts), or plain ones on a first visit.
       Which hosts count as a school follows detectHostname() in
       src/contexts/TenantContext.tsx; keep them in step.
     -->
@@ -86,6 +86,7 @@
         var brand = null;
         try { brand = JSON.parse(localStorage.getItem('schoolBrand') || 'null'); } catch (e) { /* storage blocked or bad data */ }
         window.__schoolBrand = brand;
+        document.title = (brand && brand.name) || 'Loading…'; // until TitleManager.tsx sets it
 
         var icon = (brand && (brand.favicon || brand.logo)) ||
           "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239ca3af'/%3E%3C/svg%3E";

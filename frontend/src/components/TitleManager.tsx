@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useTenant } from '@/contexts/TenantContext';
+import { isSchoolSite, useTenant } from '@/contexts/TenantContext';
+import { readSchoolBrand } from '@/utils/schoolBrand';
 
 const PLATFORM_NAME = 'Nuventa Cloud';
 // The marketing homepage's title, for search results. Never on a school's own
@@ -56,9 +57,12 @@ const TitleManager: React.FC = () => {
   const { tenant, isSubdomain } = useTenant();
 
   useEffect(() => {
-    const base = isSubdomain && tenant?.name ? tenant.name : PLATFORM_NAME;
-    const label = pathname === '/' && !isSubdomain ? PLATFORM_HOME_LABEL : getLabelForPath(pathname);
-    document.title = label ? `${label} | ${base}` : base;
+    // A school's site never shows the platform's name, not even while the
+    // school is loading: use the remembered name, or the page's label alone.
+    const onSchoolSite = isSubdomain || isSchoolSite();
+    const base = onSchoolSite ? (tenant?.name ?? readSchoolBrand()?.name) : PLATFORM_NAME;
+    const label = pathname === '/' && !onSchoolSite ? PLATFORM_HOME_LABEL : getLabelForPath(pathname);
+    document.title = [label, base].filter(Boolean).join(' | ') || 'Loading…';
   }, [pathname, tenant, isSubdomain]);
 
   return null;
