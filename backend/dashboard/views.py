@@ -27,6 +27,8 @@ from classroom.models import ClassroomTeacherAssignment
 from fee.models import Payment, FeeStructure, StudentFee
 from functools import wraps
 
+from common.admin_access import IsAnyAdminOfSchool
+
 from .figures import growth, upcoming_events
 
 
@@ -95,7 +97,7 @@ def dashboard_summary(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAnyAdminOfSchool])
 def admin_dashboard_summary(request):
     """
     ⚡ OPTIMIZED: Admin dashboard with school-wide statistics
@@ -1001,7 +1003,7 @@ def student_dashboard_extended(request, student_id=None):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAnyAdminOfSchool])
 def admin_dashboard_extended(request):
     """
     📊 ADMIN EXTENDED DATA
@@ -1062,7 +1064,7 @@ def admin_dashboard_extended(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAnyAdminOfSchool])
 def admin_dashboard_enhanced_stats(request):
     """
     📊 ENHANCED ADMIN DASHBOARD STATISTICS
@@ -1610,7 +1612,7 @@ def get_student_id_from_user(user):
 # ============================================================================
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAnyAdminOfSchool])
 def admin_dashboard_optimized(request):
     """
     🚀 OPTIMIZED ADMIN DASHBOARD - Single API Call

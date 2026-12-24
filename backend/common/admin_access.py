@@ -161,6 +161,19 @@ def admin_level_access(user, tenant):
     return []
 
 
+class IsAnyAdminOfSchool(BasePermission):
+    """
+    Admins of the request's school, whole-school or section, and platform
+    staff. Goes by role alone, as the admin pages do, so an account's staff
+    flag neither lets a teacher in nor is needed by an admin.
+    """
+
+    message = "Admin access required."
+
+    def has_permission(self, request, view):
+        return admin_level_access(request.user, getattr(request, "tenant", None)) != []
+
+
 def can_manage_level(access, education_level):
     return access is None or education_level.level_type in access
 

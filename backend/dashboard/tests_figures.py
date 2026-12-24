@@ -15,7 +15,7 @@ User = get_user_model()
 URL = "/api/dashboard/admin/enhanced-stats/"
 
 
-class DashboardFiguresTest(APITestCase):
+class SchoolSetup:
     def setUp(self):
         self.today = timezone.localdate()
         self.school = self.make_school("figures-one")
@@ -32,6 +32,8 @@ class DashboardFiguresTest(APITestCase):
             email=f"{name}@example.com", username=name, password=None, role=role,
             first_name=name, last_name="Test", tenant=school, is_active=True)
 
+
+class DashboardFiguresTest(SchoolSetup, APITestCase):
     def add_teachers(self, school, days_ago):
         for i, days in enumerate(days_ago):
             name = f"{school.slug}-t{i}"
@@ -129,3 +131,42 @@ class DashboardFiguresTest(APITestCase):
             Student.objects.get_or_create(user=user, defaults={
                 "tenant": self.school, "gender": "F", "date_of_birth": "2015-01-01"})
         self.assertEqual(self.stats()["growth"]["students"], {"added": 1, "percent": 50.0})
+
+
+class AdminStatisticsAccessTest(SchoolSetup, APITestCase):
+    """School-wide statistics, fees and people lists are for its admins."""
+
+    URLS = [f"/api/dashboard/admin/{name}/"
+            for name in ("summary", "extended", "enhanced-stats", "optimized")]
+
+    def statuses(self, user):
+        self.client.force_authenticate(user)
+        return [self.client.get(url, HTTP_X_TENANT_SLUG=self.school.slug).status_code
+                for url in self.URLS]
+
+    def test_every_kind_of_admin_gets_in(self):
+        for role in ("superadmin", "admin", "secondary_admin", "senior_secondary_admin",
+                     "junior_secondary_admin", "primary_admin", "nursery_admin"):
+            with self.subTest(role=role):
+                summary, extended, stats, optimized = self.statuses(
+                    self.make_user(f"in-{role}", role, self.school))
+                self.assertEqual([summary, stats, optimized], [200] * 3)
+                # Unused by the app, and fails on a field Student no longer
+                # has; what matters here is that an admin is not refused.
+                self.assertNotEqual(extended, 403)
+
+    def test_everyone_else_is_refused(self):
+        for role in ("student", "parent", "teacher"):
+            with self.subTest(role=role):
+                user = self.make_user(f"out-{role}", role, self.school)
+                self.assertEqual(self.statuses(user), [403] * 4)
+                User.objects.filter(pk=user.pk).update(is_staff=True)
+                user.refresh_from_db()
+                self.assertEqual(self.statuses(user), [403] * 4)
+
+    def test_another_schools_admin_is_refused(self):
+        outsider = self.make_user("out-admin", "superadmin", self.other)
+        self.assertEqual(self.statuses(outsider), [403] * 4)
+
+    def test_signed_out_is_refused(self):
+        self.assertTrue(all(code in (401, 403) for code in self.statuses(None)))
