@@ -240,3 +240,21 @@ class AcademicsAccessTest(APITestCase):
         own = self.get(self.student_user, url).json()["all_results"]
         self.assertEqual([float(r["percentage"]) for r in own], [80.0])
         self.assertEqual(len(self.get(admin, url).json()["all_results"]), 3)
+
+    def test_the_student_dashboard_uses_only_published_results(self):
+        url = "/api/students/students/dashboard/"
+        self.make_subject_results()
+
+        data = self.get(self.student_user, url).json()
+        shown = [a["description"] for a in data["recent_activities"] if a["type"] == "result"]
+        self.assertEqual(len(shown), 1)
+        self.assertIn("80.00%", shown[0])
+        self.assertEqual(data["statistics"]["performance"]["average_score"], 80.0)
+        self.assertEqual(data["quick_stats"]["total_results"], 1)
+
+        StudentResult.objects.filter(status="PUBLISHED").update(status="APPROVED")
+        data = self.get(self.student_user, url).json()
+        self.assertEqual(data["recent_activities"], [])
+        self.assertEqual(data["statistics"]["performance"]["average_score"], 0)
+        self.assertEqual(data["statistics"]["subjects"]["count"], 0)
+        self.assertEqual(data["quick_stats"]["total_results"], 0)

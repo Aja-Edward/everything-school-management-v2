@@ -6,6 +6,7 @@ import string
 from academics.models import AcademicCalendar, Term
 from events.models import Event
 from schoolSettings.models import SchoolAnnouncement
+from result.family_access import PUBLISHED
 from result.models import StudentResult
 from attendance.models import Attendance
 from .serializers import (
@@ -1562,8 +1563,9 @@ class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
             student=student, date__gte=thirty_days_ago
         ).order_by("-date")[:10]
 
-        # Get academic performance
-        results = StudentResult.objects.filter(student=student)
+        # Published results only, as on the results pages: this used to show a
+        # student their drafts, and average them in, before the school's release.
+        results = StudentResult.objects.filter(student=student, status=PUBLISHED)
         total_subjects = results.values("subject").distinct().count()
 
         if results.exists():
