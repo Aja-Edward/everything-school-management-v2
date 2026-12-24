@@ -1667,7 +1667,7 @@ class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
         # Get academic calendar
         academic_calendar = AcademicCalendar.objects.filter(
             tenant=tenant, is_active=True, start_date__gte=today
-        ).order_by("start_date")[:10]
+        ).select_related("event_type").order_by("start_date")[:10]
 
         calendar_data = []
         for event in academic_calendar:
@@ -1676,7 +1676,7 @@ class StudentViewSet(TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelVi
                     "id": event.id,
                     "title": event.title,
                     "description": event.description,
-                    "type": event.event_type,
+                    "type": event.event_type.name,
                     "start_date": event.start_date.strftime("%Y-%m-%d"),
                     "end_date": (
                         event.end_date.strftime(
