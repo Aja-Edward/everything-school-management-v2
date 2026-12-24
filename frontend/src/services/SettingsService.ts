@@ -88,7 +88,12 @@ export interface ClassroomCapacityResult {
 }
 class SettingsService {
 
-  async getSettings(): Promise<SchoolSettings> {
+  /**
+   * `fallback` is what is already known about the school. When the settings
+   * cannot be loaded (an expired session, say) it goes over the built-in
+   * defaults, which carry the platform's name and colours.
+   */
+  async getSettings(fallback: Partial<SchoolSettings> = {}): Promise<SchoolSettings> {
     try {
       const hostname = window.location.hostname;
       const isPlatform = hostname === 'localhost' || hostname === '127.0.0.1';
@@ -98,13 +103,13 @@ class SettingsService {
       const response = await api.get(`${endpoint}?_=${cacheBuster}`);
 
       if (typeof response === 'string' && response.includes('<!DOCTYPE html>')) {
-        return this.getDefaultSettings();
+        return { ...this.getDefaultSettings(), ...fallback };
       }
 
       return this.transformBackendToFrontend(response);
     } catch (error) {
       console.error('❌ Error fetching settings:', error);
-      return this.getDefaultSettings();
+      return { ...this.getDefaultSettings(), ...fallback };
     }
   }
 

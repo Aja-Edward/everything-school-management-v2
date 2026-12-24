@@ -65,9 +65,37 @@
     <title>School Management Software for Nigerian Schools | Nuventa Cloud</title>
     <meta name="description" content="School management software for Nigerian schools: student records, exams, results and report cards, CBT, attendance, fees and parent access in one cloud platform." />
 
-    <!-- Favicon (overridden at runtime by FaviconUpdater) -->
+    <!-- Favicon (a school's site swaps it just below, then FaviconUpdater keeps it current) -->
     <link rel="icon" type="image/png" href="/images/nuventa-favicon.png" />
     <link rel="apple-touch-icon" href="/images/nuventa-favicon.png" />
+
+    <!-- School branding before the app starts -->
+    <!--
+      Every school gets this same page, so on a school's site the platform's
+      icon is swapped at once for the one remembered from the last visit
+      (src/utils/schoolBrand.ts), or a plain grey one on a first visit.
+      Which hosts count as a school follows detectHostname() in
+      src/contexts/TenantContext.tsx; keep them in step.
+    -->
+    <script>
+      (function () {
+        var host = window.location.hostname.toLowerCase();
+        if (/^(localhost|[\d.]+|(.+\.)?(vercel\.app|onrender\.com|netlify\.app|herokuapp\.com|railway\.app))$/.test(host)) return;
+        if (/^((www|api|admin|app|dashboard|mail|staging|dev)\.)?(nuventacloud\.com|localhost)$/.test(host)) return;
+
+        var brand = null;
+        try { brand = JSON.parse(localStorage.getItem('schoolBrand') || 'null'); } catch (e) { /* storage blocked or bad data */ }
+        window.__schoolBrand = brand;
+
+        var icon = (brand && (brand.favicon || brand.logo)) ||
+          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239ca3af'/%3E%3C/svg%3E";
+        var links = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+        for (var i = 0; i < links.length; i++) {
+          links[i].removeAttribute('type');
+          links[i].setAttribute('href', icon);
+        }
+      })();
+    </script>
 
     <!-- Open Graph (overridden at runtime by MetaTagManager for tenant domains) -->
     <meta property="og:type" content="website" />
@@ -209,12 +237,42 @@
         font-size: 18px;
         letter-spacing: 1px;
       }
+      /* A returning visitor to a school: same look as SchoolLoader.tsx */
+      #loader.school { flex-direction: column; gap: 20px; background: #fff; }
+      #loader.school img { width: 64px; height: 64px; object-fit: contain; }
+      #loader.school div {
+        box-sizing: border-box;
+        width: 32px;
+        height: 32px;
+        border: 2px solid #2563eb;
+        border-radius: 50%;
+        animation: school-spin 1s linear infinite;
+      }
+      @keyframes school-spin { to { transform: rotate(360deg); } }
     </style>
   </head>
   <body>
     <div id="root">
       <div id="loader">Loading…</div>
     </div>
+    <script>
+      (function () {
+        var brand = window.__schoolBrand;
+        if (!brand || !brand.logo) return;
+        var loader = document.getElementById('loader');
+        loader.className = 'school';
+        loader.textContent = '';
+        var img = document.createElement('img');
+        img.alt = brand.name || '';
+        img.onerror = function () { img.style.display = 'none'; };
+        img.src = brand.logo;
+        var spinner = document.createElement('div');
+        if (brand.color) spinner.style.borderColor = brand.color;
+        spinner.style.borderTopColor = 'transparent';
+        loader.appendChild(img);
+        loader.appendChild(spinner);
+      })();
+    </script>
 
     <!-- Static copy of the homepage hero -->
     <!--

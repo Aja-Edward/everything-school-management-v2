@@ -1,30 +1,20 @@
 import { useEffect } from 'react';
 
-interface UseFaviconProps {
-  faviconUrl?: string;
-  fallbackUrl?: string;
-}
-
-export const useFavicon = ({ faviconUrl, fallbackUrl }: UseFaviconProps) => {
-  const effectiveUrl = faviconUrl || fallbackUrl;
-
+/** Points the tab icon at `url`. Does nothing while there is no url. */
+export const useFavicon = (url?: string) => {
   useEffect(() => {
-    if (!effectiveUrl) return;
+    if (!url) return;
 
-    const existingLinks = document.querySelectorAll('link[rel*="icon"]');
-    existingLinks.forEach(link => link.remove());
+    // Already showing it (index.html sets the remembered icon): leave it alone.
+    const current = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (current?.getAttribute('href') === url) return;
 
-    const urlWithCacheBust = faviconUrl ? `${effectiveUrl}?t=${Date.now()}` : effectiveUrl;
-
-    const link = document.createElement('link');
-    link.rel = 'icon';
-    link.type = 'image/png';
-    link.href = urlWithCacheBust;
-    document.head.appendChild(link);
-
-    const linkApple = document.createElement('link');
-    linkApple.rel = 'apple-touch-icon';
-    linkApple.href = urlWithCacheBust;
-    document.head.appendChild(linkApple);
-  }, [effectiveUrl]);
+    document.querySelectorAll('link[rel*="icon"]').forEach(link => link.remove());
+    for (const rel of ['icon', 'apple-touch-icon']) {
+      const link = document.createElement('link');
+      link.rel = rel;
+      link.href = url;
+      document.head.appendChild(link);
+    }
+  }, [url]);
 };

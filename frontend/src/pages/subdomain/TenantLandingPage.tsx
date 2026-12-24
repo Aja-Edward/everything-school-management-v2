@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTenant } from '@/contexts/TenantContext';
 import LandingPageService, { TenantLandingPage as LandingData, statDisplayValue } from '@/services/LandingPageService';
+import SchoolLoader from '@/components/common/SchoolLoader';
 import RibbonBanner from '@/components/tenant/RibbonBanner';
 import TenantNavbar from '@/components/tenant/TenantNavbar';
 import HeroSection from '@/components/tenant/HeroSection';
@@ -14,14 +15,7 @@ import {
   ChevronRight, GraduationCap, Star, ArrowRight,
 } from 'lucide-react';
 
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-white">
-    <div className="flex flex-col items-center gap-4">
-      <div className="w-10 h-10 border-2 border-gray-300 border-t-transparent rounded-full animate-spin" />
-      <p className="text-sm text-gray-500">Loading school portal…</p>
-    </div>
-  </div>
-);
+const PageLoader = () => <SchoolLoader label="Loading school portal…" />;
 
 interface CarouselImage { id: number; image: string; title?: string; description?: string; }
 type EventItem = SchoolEvent;

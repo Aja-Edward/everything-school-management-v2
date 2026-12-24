@@ -93,6 +93,12 @@ function detectHostname(): HostnameResult {
   return { slug: null, customDomain: null };
 }
 
+/** True on a school's own site, even before the school itself has loaded. */
+export function isSchoolSite(): boolean {
+  const { slug, customDomain } = detectHostname();
+  return !!(slug || customDomain);
+}
+
 interface TenantProviderProps {
   children: ReactNode;
 }

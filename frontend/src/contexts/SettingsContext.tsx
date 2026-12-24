@@ -49,6 +49,8 @@ export const useSettings = (): SettingsContextType => {
 export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   
  
+  const { tenant, settings: publicSettings, isLoading: tenantLoading } = useTenant();
+
   // ── School settings state ─────────────────────────────────────────────────
   const [settings, setSettings] = useState<SchoolSettings | null>(null);
   const [loading, setLoading] = useState(true);
@@ -65,14 +67,22 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
     try {
       setLoading(true);
       setError(null);
-      const data = await SettingsService.getSettings();
+      const data = await SettingsService.getSettings(tenant ? {
+        school_name: tenant.name,
+        site_name: tenant.name,
+        logo: publicSettings?.logo ?? '',
+        favicon: publicSettings?.favicon ?? '',
+        motto: publicSettings?.school_motto ?? '',
+        ...(publicSettings?.primary_color && { primaryColor: publicSettings.primary_color }),
+        ...(publicSettings?.secondary_color && { secondaryColor: publicSettings.secondary_color }),
+      } : undefined);
       setSettings(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch settings');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tenant, publicSettings]);
 
   // ── Update school settings ────────────────────────────────────────────────
   const updateSettings = useCallback(async (newSettings: Partial<SchoolSettings>) => {
@@ -125,7 +135,6 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   // ── Bootstrap ─────────────────────────────────────────────────────────────
   const { user, isLoading: authLoading } = useAuth();
-  const { tenant, isLoading: tenantLoading } = useTenant();
 
 
   useEffect(() => {

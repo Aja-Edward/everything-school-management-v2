@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { Eye, EyeOff, ArrowLeft, ArrowRight, GraduationCap, BookOpen, Users, Shield, Loader2 } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import SchoolLoader from '@/components/common/SchoolLoader';
 import { useTenant } from '@/contexts/TenantContext';
 import { useAuth } from '@/hooks/useAuth';
 import type { LoginCredentials, UserRole } from '@/types/types';
@@ -117,11 +118,7 @@ const SubdomainLoginPage: React.FC = () => {
   };
 
   if (tenantLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="w-6 h-6 border-2 border-gray-200 border-t-gray-600 rounded-full animate-spin" />
-      </div>
-    );
+    return <SchoolLoader />;
   }
 
   if (tenantError || !tenant) {

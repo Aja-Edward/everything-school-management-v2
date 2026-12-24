@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogIn, X, Clock } from 'lucide-react';
-import { useTenant } from '@/contexts/TenantContext';
+import { isSchoolSite } from '@/contexts/TenantContext';
 
 
 interface AuthLostModalProps {
@@ -36,17 +36,19 @@ const AuthLostModal: React.FC<AuthLostModalProps> = ({
 }) => {
   const navigate = useNavigate();
 
-  const { tenant } = useTenant();
-
   const [hovered, setHovered] = useState(false);
 
   const primaryColor =
     customPrimaryColor || DEFAULT_COLOR;
   const hoverColor   = darkenHex(primaryColor, 12);
 
-  // Tenant-aware branding — falls back to platform defaults when no tenant
- const resolvedLogo = logoUrl || PLATFORM_LOGO;
-  const resolvedName = schoolName || tenant?.name || PLATFORM_NAME;
+  // The platform's own logo and name belong on the platform's site only. A
+  // school without a logo, or whose logo fails to load, gets its initial.
+  const [failedLogo, setFailedLogo] = useState<string>();
+  const onSchoolSite = isSchoolSite();
+  const resolvedName = schoolName || (onSchoolSite ? '' : PLATFORM_NAME);
+  const candidateLogo = logoUrl || (onSchoolSite ? undefined : PLATFORM_LOGO);
+  const resolvedLogo = candidateLogo === failedLogo ? undefined : candidateLogo;
 
   const handleReLogin = () => {
     if (onClose) onClose();
@@ -85,12 +87,22 @@ const AuthLostModal: React.FC<AuthLostModalProps> = ({
 
           {/* Tenant logo + name */}
           <div className="flex flex-col items-center mb-5">
-            <img
-              src={resolvedLogo}
-              alt={resolvedName}
-              className="w-14 h-14 object-contain rounded-xl mb-2"
-              onError={e => { (e.target as HTMLImageElement).src = PLATFORM_LOGO; }}
-            />
+            {resolvedLogo ? (
+              <img
+                src={resolvedLogo}
+                alt={resolvedName}
+                className="w-14 h-14 object-contain rounded-xl mb-2"
+                onError={() => setFailedLogo(resolvedLogo)}
+              />
+            ) : resolvedName && (
+              <div
+                className="w-14 h-14 rounded-xl mb-2 flex items-center justify-center text-white text-xl font-semibold"
+                style={{ backgroundColor: primaryColor }}
+                aria-hidden="true"
+              >
+                {resolvedName.charAt(0)}
+              </div>
+            )}
             <span className="text-sm font-semibold text-gray-700 dark:text-gray-300 text-center">
               {resolvedName}
             </span>

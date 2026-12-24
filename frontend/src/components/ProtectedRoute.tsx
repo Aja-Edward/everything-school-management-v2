@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import SchoolLoader from '@/components/common/SchoolLoader';
 import { UserRole } from '@/types/types';
 
 interface ProtectedRouteProps {
@@ -14,24 +15,7 @@ const ProtectedRoute = ({ children, allowedRoles, loginPath = '/login' }: Protec
   const location = useLocation();
 
   // Show loading state while checking authentication
-  if (isLoading) {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-      <div className="text-center">
-        <div className="relative">
-          {/* Outer ring */}
-          <div className="absolute inset-0 rounded-full h-20 w-20 border-4 border-slate-200 mx-auto"></div>
-          {/* Animated spinner */}
-          <div className="animate-spin rounded-full h-20 w-20 border-4 border-slate-200 border-t-slate-700 mx-auto"></div>
-        </div>
-        <p className="text-slate-700 text-lg font-medium mt-8 tracking-wide">
-          Verifying access
-          <span className="animate-pulse">...</span>
-        </p>
-      </div>
-    </div>
-  );
-}
+  if (isLoading) return <SchoolLoader label="Verifying access…" />;
 
   // If not authenticated, redirect to login page
   if (!isAuthenticated || !user) {

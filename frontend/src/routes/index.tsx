@@ -15,6 +15,7 @@ import ThemeProvider from '@/components/ThemeProvider';
 import FaviconUpdater from '@/components/FaviconUpdater';
 import TitleManager from '@/components/TitleManager';
 import MetaTagManager from '@/components/MetaTagManager';
+import SchoolLoader from '@/components/common/SchoolLoader';
 import MetaPixel from '@/components/MetaPixel';
 import ClarityGuard from '@/components/ClarityGuard';
 import { lazy, Suspense } from 'react';
@@ -27,11 +28,7 @@ import StationService from '@/services/StationService';
 
 
 // Loading component
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-white dark:bg-gray-950">
-    <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-  </div>
-);
+const PageLoader = () => <SchoolLoader />;
 
 // Pages that call useTranslation() — i18next is only downloaded and
 // initialised when one of them is opened, keeping it off the marketing pages.

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useTenant } from '../contexts/TenantContext';
 import { useSettings } from '../contexts/SettingsContext';
-import { getAbsoluteUrl } from '../utils/urlUtils';
+import { useSchoolBrand } from '../hooks/useSchoolBrand';
 
 const PLATFORM_NAME = 'Nuventa Cloud';
 const PLATFORM_DESCRIPTION =
@@ -24,8 +24,9 @@ function setMeta(property: string, content: string) {
 }
 
 const MetaTagManager: React.FC = () => {
-  const { tenant, isSubdomain } = useTenant();
+  const { tenant, isSubdomain, settings: publicSettings } = useTenant();
   const { settings } = useSettings();
+  const brand = useSchoolBrand();
 
   useEffect(() => {
     // A tenant host is one where tenant data resolved. TenantContext sets the
@@ -39,11 +40,11 @@ const MetaTagManager: React.FC = () => {
     const title = isTenantDomain ? (tenant.name ?? PLATFORM_NAME) : PLATFORM_NAME;
 
     const description = isTenantDomain
-      ? (settings?.motto ?? PLATFORM_DESCRIPTION)
+      ? (settings?.motto || publicSettings?.school_motto || title)
       : PLATFORM_DESCRIPTION;
 
-    const image = isTenantDomain && settings?.logo
-      ? getAbsoluteUrl(settings.logo)
+    const image = isTenantDomain && brand?.logo
+      ? brand.logo
       : PLATFORM_LOGO;
 
     const url = isTenantDomain ? window.location.origin + '/' : PLATFORM_URL;
@@ -61,7 +62,7 @@ const MetaTagManager: React.FC = () => {
     setMeta('twitter:description', description);
     setMeta('twitter:image', image);
     setMeta('description', description);
-  }, [tenant, settings, isSubdomain]);
+  }, [tenant, settings, publicSettings, brand, isSubdomain]);
 
   return null;
 };

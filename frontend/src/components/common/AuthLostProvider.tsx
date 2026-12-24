@@ -1,8 +1,8 @@
 import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import { useAuthLost } from '@/hooks/useAuthLost';
 import AuthLostModal from './AuthLostModal';
-import { useSettings } from '@/contexts/SettingsContext'; 
-import { getAbsoluteUrl } from '@/utils/urlUtils';
+import { useSchoolBrand } from '@/hooks/useSchoolBrand';
+import { readSchoolBrand } from '@/utils/schoolBrand';
 
 interface AuthLostContextType {
   showAuthLost: (message?: string) => void;
@@ -28,7 +28,10 @@ export const AuthLostProvider: React.FC<AuthLostProviderProps> = ({ children }) 
 
   const { isAuthLost, authLostMessage, showAuthLost, hideAuthLost, handleAuthLost } = useAuthLost();
 
-  const { settings } = useSettings();
+  // Not from the settings alone: they need a login, which is just what is
+  // missing when this popup shows.
+  const currentBrand = useSchoolBrand();
+  const brand = currentBrand ?? readSchoolBrand();
 
   useEffect(() => {
     const onSessionTimeout = (e: CustomEvent) => {
@@ -37,12 +40,6 @@ export const AuthLostProvider: React.FC<AuthLostProviderProps> = ({ children }) 
     window.addEventListener('session:timeout' as any, onSessionTimeout);
     return () => window.removeEventListener('session:timeout' as any, onSessionTimeout);
   }, [handleAuthLost]);
-
-  const rawLogo = settings?.logo || '';
-  const logoUrl = rawLogo ? getAbsoluteUrl(rawLogo) || undefined : undefined;
-  const schoolName = settings?.school_name || undefined;
-
-   console.log('AuthLostProvider logoUrl:', logoUrl, '| schoolName:', schoolName);
 
   const contextValue: AuthLostContextType = {
     showAuthLost,
@@ -57,9 +54,9 @@ export const AuthLostProvider: React.FC<AuthLostProviderProps> = ({ children }) 
         isOpen={isAuthLost} 
         onClose={hideAuthLost}
         message={authLostMessage}
-        logoUrl={logoUrl}
-        schoolName={schoolName}
-       primaryColor={settings?.primaryColor}
+        logoUrl={brand?.logo || undefined}
+        schoolName={brand?.name}
+        primaryColor={brand?.color || undefined}
       />
     </AuthLostContext.Provider>
   );
