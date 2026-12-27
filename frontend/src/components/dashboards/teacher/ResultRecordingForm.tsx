@@ -1131,6 +1131,66 @@ const ResultRecordingForm = ({
         } catch { /* backend will use default */ }
       }
 
+      // An approved mark is locked, but the development details stay
+      // open until the report card is published, so a refused mark must not
+      // stop them being saved.
+      let markLocked: any = null;
+      const saveMark = async (save: () => Promise<unknown>, done: string) => {
+        try {
+          await save();
+          toast.success(done);
+        } catch (err: any) {
+          if (err?.response?.status !== 403) throw err;
+          markLocked = err;
+        }
+      };
+
+      const saveDevelopmentDetails = async () => {
+        // ── Save Development & Conduct + Height & Weight to the term report ──
+        // These fields live on the term report (not the subject result), so they
+        // need a separate API call. We upsert by student+exam_session.
+        const termReportData: Record<string, unknown> = {};
+        if (physicalDevelopment.physical_development !== undefined && physicalDevelopment.physical_development !== '')
+          termReportData.physical_development = physicalDevelopment.physical_development;
+        if (physicalDevelopment.health !== undefined && physicalDevelopment.health !== '')
+          termReportData.health = physicalDevelopment.health;
+        if (physicalDevelopment.cleanliness !== undefined && physicalDevelopment.cleanliness !== '')
+          termReportData.cleanliness = physicalDevelopment.cleanliness;
+        if (physicalDevelopment.general_conduct !== undefined && physicalDevelopment.general_conduct !== '')
+          termReportData.general_conduct = physicalDevelopment.general_conduct;
+        if (physicalDevelopment.physical_development_comment !== undefined)
+          termReportData.physical_development_comment = physicalDevelopment.physical_development_comment;
+        if (physicalDevelopment.height_beginning)
+          termReportData.height_beginning = physicalDevelopment.height_beginning;
+        if (physicalDevelopment.height_end)
+          termReportData.height_end = physicalDevelopment.height_end;
+        if (physicalDevelopment.weight_beginning)
+          termReportData.weight_beginning = physicalDevelopment.weight_beginning;
+        if (physicalDevelopment.weight_end)
+          termReportData.weight_end = physicalDevelopment.weight_end;
+
+        const hasDetails = Object.keys(termReportData).length > 0
+          && !!formData.student && !!formData.exam_session;
+        if (markLocked && !hasDetails) throw markLocked;
+
+        if (hasDetails) {
+          try {
+            const report = await ResultService.getOrCreateTermReport(
+              level, formData.student, formData.exam_session);
+            await ResultService.upsertTermReportPhysicalDevelopment(level, report.id, termReportData);
+            if (markLocked) {
+              toast.info(`Development details saved. The mark was not changed: ${markLocked.message}`,
+                { autoClose: 10000 });
+            }
+          } catch (trErr) {
+            if (markLocked) throw trErr; // nothing was saved
+            // Non-fatal: academic result is already saved; show a warning rather than failing.
+            console.error('Failed to save term report fields:', trErr);
+            toast.error('Academic result saved, but development/height data could not be saved. Please try again.');
+          }
+        }
+      };
+
       // ── PATH A: Component-based scoring (teacher chose component mode) ─────────
       if (scoringMode === 'component' && assessmentComponents.length > 0) {
         // When the CA is already saved, the form shows a separate Exam Score
@@ -1177,8 +1237,10 @@ const ResultRecordingForm = ({
           scores,
         };
 
-        await ResultService.bulkRecordComponentScores(level, [entry]);
-        toast.success(editResult ? 'Result updated successfully!' : 'Result recorded successfully!');
+        await saveMark(
+          () => ResultService.bulkRecordComponentScores(level, [entry]),
+          editResult ? 'Result updated successfully!' : 'Result recorded successfully!');
+        await saveDevelopmentDetails();
         onResultCreated();
         onClose();
         return;
@@ -1201,72 +1263,37 @@ const ResultRecordingForm = ({
         ...(gsId != null ? { grading_system: gsId } : {}),
       };
 
-      // Resolve the student ID for the term-report upsert below.
-      const studentIdForTermReport = formData.student;
-      const examSessionIdForTermReport = formData.exam_session;
-
       if (editResult) {
         const candidates = [editResult?.id, editResult?.pk, editResult?.result_id, editResult?.result?.id];
-        const finalId = candidates.map(v => (v != null ? Number(v) : NaN)).find(n => Number.isFinite(n) && n > 0);
+        // Result ids are UUIDs; reading them as numbers refused every edit here.
+        const finalId = candidates.find(v => v != null && v !== '');
         if (!finalId) {
           toast.error('Cannot update: missing result ID. Please refresh and try again.');
           setSaving(false);
           return;
         }
-        await ResultService.updateSubjectResult(level, String(finalId), nurseryPayload);
-        toast.success('Result updated successfully!');
+        await saveMark(
+          () => ResultService.updateSubjectResult(level, String(finalId), nurseryPayload),
+          'Result updated successfully!');
       } else {
         const existing = existingResultsByStudentId[formData.student];
         if (existing?.id) {
-          await ResultService.updateSubjectResult(level, String(existing.id), nurseryPayload);
-          toast.success('Result updated successfully!');
+          await saveMark(
+            () => ResultService.updateSubjectResult(level, String(existing.id), nurseryPayload),
+            'Result updated successfully!');
         } else {
-          await ResultService.createSubjectResult(level, {
-            ...nurseryPayload,
-            student: formData.student,
-            subject: formData.subject,
-            exam_session: formData.exam_session,
-          });
-          toast.success('Result recorded successfully!');
+          await saveMark(
+            () => ResultService.createSubjectResult(level, {
+              ...nurseryPayload,
+              student: formData.student,
+              subject: formData.subject,
+              exam_session: formData.exam_session,
+            }),
+            'Result recorded successfully!');
         }
       }
 
-      // ── Save Development & Conduct + Height & Weight to the term report ──
-      // These fields live on NurseryTermReport (not NurseryResult), so they need
-      // a separate API call. We upsert by student+exam_session.
-      const termReportData: Record<string, unknown> = {};
-      if (physicalDevelopment.physical_development !== undefined && physicalDevelopment.physical_development !== '')
-        termReportData.physical_development = physicalDevelopment.physical_development;
-      if (physicalDevelopment.health !== undefined && physicalDevelopment.health !== '')
-        termReportData.health = physicalDevelopment.health;
-      if (physicalDevelopment.cleanliness !== undefined && physicalDevelopment.cleanliness !== '')
-        termReportData.cleanliness = physicalDevelopment.cleanliness;
-      if (physicalDevelopment.general_conduct !== undefined && physicalDevelopment.general_conduct !== '')
-        termReportData.general_conduct = physicalDevelopment.general_conduct;
-      if (physicalDevelopment.physical_development_comment !== undefined)
-        termReportData.physical_development_comment = physicalDevelopment.physical_development_comment;
-      if (physicalDevelopment.height_beginning)
-        termReportData.height_beginning = physicalDevelopment.height_beginning;
-      if (physicalDevelopment.height_end)
-        termReportData.height_end = physicalDevelopment.height_end;
-      if (physicalDevelopment.weight_beginning)
-        termReportData.weight_beginning = physicalDevelopment.weight_beginning;
-      if (physicalDevelopment.weight_end)
-        termReportData.weight_end = physicalDevelopment.weight_end;
-
-      if (Object.keys(termReportData).length > 0 && studentIdForTermReport && examSessionIdForTermReport) {
-        try {
-          await ResultService.upsertNurseryTermReportFields(
-            studentIdForTermReport,
-            examSessionIdForTermReport,
-            termReportData
-          );
-        } catch (trErr) {
-          // Non-fatal: academic result is already saved; show a warning rather than failing.
-          console.error('Failed to save term report fields:', trErr);
-          toast.error('Academic result saved, but development/height data could not be saved. Please try again.');
-        }
-      }
+      await saveDevelopmentDetails();
 
       onResultCreated();
       onClose();

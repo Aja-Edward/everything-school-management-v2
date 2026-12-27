@@ -107,6 +107,33 @@ class PublishLockTest(Fixture):
                 self.assertEqual(self.call(user, "post", f"{path}/results/bulk-record-scores/", {
                     "results": [self.body(level, "APPROVED", score="6")]}).status_code, 200)
 
+    def test_nursery_development_details_save_after_the_mark_is_approved(self):
+        """The Nursery form saves both; only the mark is locked by approval."""
+        details = {"health": "Very Good", "height_beginning": 98, "weight_end": "16.5"}
+        for status, expected in (("APPROVED", 200), ("PUBLISHED", 403)):
+            with self.subTest(status=status):
+                mark = self.results["NURSERY"][status]
+                report = self.reports["NURSERY"][status]
+                self.assertEqual(self.call(self.teacher.user, "patch", f"nursery/results/{mark.pk}/", {
+                    "mark_obtained": 50}).status_code, 403)
+                response = self.call(
+                    self.teacher.user, "patch", f"nursery/term-reports/{report.pk}/", details)
+                self.assertEqual(response.status_code, expected, response.content)
+                report.refresh_from_db()
+                self.assertEqual(report.health == "Very Good", expected == 200)
+
+    def test_families_see_published_results_exactly_as_before(self):
+        """The locks stop changes only: opening a report card is untouched."""
+        for level, (*_, path) in LEVELS.items():
+            report = self.reports[level]["PUBLISHED"]
+            for user in self.people[level][1:]:
+                with self.subTest(level=level, role=user.role):
+                    self.assertTrue(self.opens(user, level, report))
+                    for kind in ("results", "term-reports"):
+                        rows = self.call(user, "get", f"{path}/{kind}/").json()
+                        rows = rows["results"] if isinstance(rows, dict) else rows
+                        self.assertEqual([r["status"] for r in rows], ["PUBLISHED"])
+
     def test_a_teacher_cannot_change_published_scores_by_any_route(self):
         user = self.teacher.user
         for level, (_, _, Result, path) in LEVELS.items():
