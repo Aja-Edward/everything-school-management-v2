@@ -266,10 +266,16 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
 
       const response = await ProfessionalAssignmentService.applySignatureToReports(requestData);
 
-      setSuccessMessage(`Signature applied to ${response.updated_count} report(s)`);
+      if (response.updated_count > 0) {
+        setSuccessMessage(`Signature applied to ${response.updated_count} report(s)`);
+      }
       setSelectedReportsForSignature([]);
       setShowBulkSignatureModal(false);
       loadStudents();
+      // After loadStudents(), which clears the last error as it starts.
+      if (response.errors?.length) {
+        setError(`${response.errors.length} report(s) not signed: ${response.errors[0].error}`);
+      }
 
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err: any) {
@@ -302,7 +308,11 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
         education_level: selectedStudent.education_level,
       };
 
-      await ProfessionalAssignmentService.applySignatureToReports(requestData);
+      const response = await ProfessionalAssignmentService.applySignatureToReports(requestData);
+      if (response.errors?.length) {
+        setError(response.errors[0].error);
+        return;
+      }
 
       setSuccessMessage(`Signature applied to ${selectedStudent.full_name}'s report`);
       loadStudents();
@@ -357,7 +367,7 @@ const SignatureRemarksManagement: React.FC<SignatureRemarksManagementProps> = ({
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err: any) {
       console.error('Error saving remark:', err);
-      setError(err.response?.data?.error || 'Failed to save remark');
+      setError(err.message || 'Failed to save remark');
     } finally {
       setIsLoading(false);
     }

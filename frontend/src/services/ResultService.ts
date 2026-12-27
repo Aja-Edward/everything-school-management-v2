@@ -728,7 +728,8 @@ class ResultService {
   async bulkRecordComponentScores(
     level: EducationLevelType,
     entries: BulkComponentScoreEntry[]
-  ): Promise<unknown> {
+    // skipped_published: pupils a teacher can't change, their report card is out.
+  ): Promise<{ count: number; skipped_published?: string[] }> {
     return api.post(`${this.resultEndpoint(level)}bulk-record-scores/`, { results: entries });
   }
 

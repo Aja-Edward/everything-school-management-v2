@@ -77,6 +77,9 @@ from .models import (
     _user_role,
 )
 from .permissions import IsResultsAdmin, IsResultsStaff, ResultsReadOrStaffWrite
+from .publish_lock import (
+    LOCKED, PublishedLockMixin, ResultLockMixin, is_locked_for, locked_results,
+)
 from .report_generation import get_report_generator
 from .serializers import (
     TraitFieldSerializer,
@@ -807,12 +810,9 @@ class TraitRatingsRecordView(APIView):
     Permission: admin roles always allowed. Otherwise the requesting user
     must be the class/subject teacher for this report's student — the same
     check ProfessionalAssignmentViewSet._can_teacher_edit_remark() uses for
-    remarks. Deliberately does NOT gate on report.status (unlike
-    report.can_edit()) — trait ratings, like remarks, are entered by
-    teachers as part of report preparation and can lag behind an admin's
-    approve/publish action. Locking ratings to DRAFT-only would strand
-    teachers whenever admin staff approve/publish before ratings are
-    entered.
+    remarks. Trait ratings, like remarks, can lag behind an admin's
+    approval, so an approved report still takes them. A published one does
+    not: the admin unpublishes it first (publish_lock.py).
     """
     permission_classes = [ResultsReadOrStaffWrite]
 
@@ -889,6 +889,8 @@ class TraitRatingsRecordView(APIView):
             raise PermissionDenied(
                 "You are not allowed to record ratings on this report."
             )
+        if is_locked_for(request.user, report):
+            return Response({"detail": LOCKED}, status=403)
 
         # context carries term_report so TraitRatingInputSerializer.validate()
         # can cross-check each trait_field's education_level against this
@@ -1310,7 +1312,7 @@ class TermSessionParamsMixin:
         return queryset
 
 
-class BaseResultViewSetMixin:
+class BaseResultViewSetMixin(ResultLockMixin):
     """
     Shared helpers for all education-level result viewsets.
     Does NOT define get_queryset() — each viewset owns its own.
@@ -1796,6 +1798,20 @@ class BaseResultViewSetMixin:
 
         tenant = getattr(request, "tenant", None)
 
+        # A teacher saves a whole class at once: pupils whose result or
+        # report card is published are left as they are, and named, so the
+        # rest of the class can still be saved.
+        locked = locked_results(
+            request.user, ModelClass, tenant, [v[:3] for v in validated])
+        skipped = []
+        if locked:
+            if len(locked) == len(validated):
+                return Response({"detail": LOCKED}, status=403)
+            skipped = [s.full_name for s in Student.objects.filter(
+                tenant=tenant, pk__in={validated[i][0] for i in locked}
+            ).select_related("user")]
+            validated = [v for i, v in enumerate(validated) if i not in locked]
+
         # Grading systems (with their grades) for every entry, loaded once:
         # grading each result and picking its remark read them per result.
         from result.models import GradingSystem as GS
@@ -1951,7 +1967,8 @@ class BaseResultViewSetMixin:
 
             return Response(
                 {"message":
-                    f"Scores recorded for {count} result(s)", "count": count}
+                    f"Scores recorded for {count} result(s)", "count": count,
+                 "skipped_published": skipped}
             )
         except Exception as exc:
             logger.error("bulk_record_component_scores failed: %s",
@@ -2130,6 +2147,13 @@ class BaseResultViewSetMixin:
                 _calculate_nursery_scores(instance)
             validated_instances.append((instance, scores_data))
 
+        if not errors:
+            for i in sorted(locked_results(request.user, ModelClass, tenant, [
+                (inst.student_id, inst.subject_id, inst.exam_session_id)
+                for inst, _ in validated_instances
+            ])):
+                errors.append({"index": i, "errors": LOCKED})
+
         if errors:
             return _error_response("Validation failed. No results were saved.", errors)
 
@@ -2305,6 +2329,12 @@ class BaseResultViewSetMixin:
         ModelClass = self.get_queryset().model
         try:
             qs = self._scoped(ModelClass, result_ids)
+            found = list(qs.values_list(
+                "pk", "student_id", "subject_id", "exam_session_id"))
+            locked = locked_results(
+                request.user, ModelClass, request.tenant, [f[1:] for f in found])
+            if locked:
+                qs = qs.exclude(pk__in=[found[i][0] for i in locked])
             rows = self._snapshot(qs)
             with transaction.atomic():
                 # Count result rows only: delete() also counts the
@@ -2452,7 +2482,7 @@ class SeniorSecondaryResultViewSet(
 # ── Senior Secondary Term Report ──────────────────────────────────────────────
 
 
-class TermReportUnpublishMixin:
+class TermReportUnpublishMixin(PublishedLockMixin):
     """
     ``unpublish`` / ``bulk-unpublish`` on a term-report viewset: send approved
     or published reports, and every subject result on them, back to draft so
@@ -2811,6 +2841,7 @@ class SeniorSecondaryTermReportViewSet(
 
 
 class SeniorSecondarySessionReportViewSet(
+    PublishedLockMixin,
     TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = SeniorSecondarySessionReport.objects.all().order_by("-created_at")
@@ -3219,6 +3250,7 @@ class JuniorSecondaryTermReportViewSet(
 
 
 class JuniorSecondarySessionReportViewSet(
+    PublishedLockMixin,
     TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = JuniorSecondarySessionReport.objects.all().order_by("-created_at")
@@ -3605,6 +3637,7 @@ class PrimaryTermReportViewSet(
 
 
 class PrimarySessionReportViewSet(
+    PublishedLockMixin,
     TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = PrimarySessionReport.objects.all().order_by("-created_at")
@@ -4077,6 +4110,7 @@ class NurseryTermReportViewSet(
 
 
 class NurserySessionReportViewSet(
+    PublishedLockMixin,
     TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = NurserySessionReport.objects.all().order_by("-created_at")
@@ -4450,7 +4484,7 @@ class UnifiedTermReportViewSet(viewsets.ViewSet):
 
 
 class StudentResultViewSet(
-    TenantFilterMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
+    PublishedLockMixin, TenantFilterMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     # TenantFilterMixin first, as everywhere else in this file. Without it the
     # queryset spanned every school: a school admin listed, approved and
@@ -4599,7 +4633,7 @@ class StudentResultViewSet(
 
 
 class StudentTermResultViewSet(
-    TenantFilterMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
+    PublishedLockMixin, TenantFilterMixin, TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     # TenantFilterMixin first, as everywhere else in this file. Without it the
     # queryset spanned every school: a school admin listed, approved and
@@ -4802,7 +4836,7 @@ class ResultSheetViewSet(
 
 
 class AssessmentScoreViewSet(
-    TenantFilterMixin, AutoSectionFilterMixin, TeacherPortalCheckMixin, viewsets.ModelViewSet
+    PublishedLockMixin, TenantFilterMixin, AutoSectionFilterMixin, TeacherPortalCheckMixin, viewsets.ModelViewSet
 ):
     # TenantFilterMixin first, as everywhere else in this file. Without it the
     # queryset spanned every school: a school admin listed, approved and
@@ -4817,6 +4851,15 @@ class AssessmentScoreViewSet(
         return (
             super().get_queryset().select_related("student_result", "assessment_type")
         )
+
+    def is_locked(self, request, record):
+        if record is not None and is_locked_for(request.user, record.student_result):
+            return True
+        data = request.data if hasattr(request.data, "get") else {}
+        target = str(data.get("student_result") or "")
+        return StudentResult.objects.filter(
+            tenant=request.tenant, status=PUBLISHED,
+            pk__in=[target] if target.isdigit() else []).exists()
 
 
 class ResultCommentViewSet(
@@ -5493,6 +5536,8 @@ class ProfessionalAssignmentViewSet(
             report = model.objects.get(id=report_id, tenant=request.tenant)
             if not self._can_teacher_edit_remark(request.user, report):
                 return Response({"error": "Permission denied"}, status=403)
+            if is_locked_for(request.user, report):
+                return Response({"error": LOCKED}, status=403)
             report.class_teacher_remark = serializer.validated_data[
                 "class_teacher_remark"
             ]
@@ -5575,6 +5620,9 @@ class ProfessionalAssignmentViewSet(
                                 {"report_id": str(
                                     rid), "error": "Permission denied"}
                             )
+                            continue
+                        if is_locked_for(request.user, report):
+                            errors.append({"report_id": str(rid), "error": LOCKED})
                             continue
                         report.class_teacher_signature = url
                         report.class_teacher_signed_at = timezone.now()

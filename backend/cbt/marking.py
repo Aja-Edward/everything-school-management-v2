@@ -478,6 +478,10 @@ def _push_one(paper, attempt, model, grading, session, component, actor):
     if not attempt.max_score:
         return "No marks on the paper"
     score = (attempt.total_score / attempt.max_score * component.max_score).quantize(TWO_PLACES, ROUND_HALF_UP)
+    Report = model._meta.get_field("term_report").related_model
+    if Report.objects.filter(tenant=paper.tenant, student=student,
+                             exam_session=session, status="PUBLISHED").exists():
+        return "Report card already published"
     with transaction.atomic():
         defaults = {"grading_system": grading, "entered_by": actor}
         if hasattr(model, "stream"):

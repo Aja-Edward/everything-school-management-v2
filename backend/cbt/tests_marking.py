@@ -14,7 +14,7 @@ from academics.models import AcademicSession, EducationLevel
 from cbt.models import CBTAnswer, CBTAnswerKeyChange, CBTAttempt, CBTPaper
 from cbt.tests import EXAM_DAY, User, objective
 from cbt.tests_engine import ATTEMPTS, MY_EXAMS, EngineTest
-from result.models import AssessmentComponent, ComponentScore, ExamSession, ExamType, GradingSystem, PrimaryResult
+from result.models import AssessmentComponent, ComponentScore, ExamSession, ExamType, GradingSystem, PrimaryResult, PrimaryTermReport
 from teacher.models import Teacher
 
 PAPERS = "/api/cbt/papers/"
@@ -220,6 +220,19 @@ class ResultsTest(MarkingTest):
 
         self.assertEqual(response.data["pushed"], 0)
         self.assertEqual(response.data["skipped"][0]["reason"], "Result already approved")
+
+    def test_a_published_report_card_takes_no_new_scores(self):
+        self.sit(self.student, {1: {"selected_option": "B"}})
+        self.as_staff(self.admin)
+        self.choose_column()
+        PrimaryTermReport.objects.create(
+            tenant=self.school, student=self.student, exam_session=self.session, status="PUBLISHED")
+
+        response = self.staff("post", "results/push/")
+
+        self.assertEqual(response.data["pushed"], 0)
+        self.assertEqual(response.data["skipped"][0]["reason"], "Report card already published")
+        self.assertFalse(PrimaryResult.objects.filter(student=self.student).exists())
 
     def make_quiz(self):
         """The exam as a quiz: no column is the obvious one for a quiz."""

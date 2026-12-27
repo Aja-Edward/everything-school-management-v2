@@ -93,9 +93,9 @@ const useResultActionsManager = (onDataRefresh: () => void): ResultActionsManage
       await ResultService.deleteStudentResult(resultId, effectiveEducationLevel);
       toast.success('Result deleted successfully');
       await onDataRefresh();
-    } catch (err) {
+    } catch (err: any) {
       console.error('Error deleting result:', err);
-      toast.error('Failed to delete result');
+      toast.error(err?.response?.data?.detail || 'Failed to delete result');
     }
   };
 
