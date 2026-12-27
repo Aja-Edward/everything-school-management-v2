@@ -21,11 +21,10 @@ from rest_framework import filters, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, MultiPartParser
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django.shortcuts import get_object_or_404
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from academics.models import AcademicSession, EducationLevel, Term
 from classroom.models import Class as StudentClass
 from classroom.models import Stream, StudentEnrollment
@@ -74,8 +73,10 @@ from .models import (
     # Permission helpers — single source of truth from models.py
     _is_admin,
     _is_results_admin,
+    _limit_to_admin_levels,
     _user_role,
 )
+from .permissions import IsResultsAdmin, IsResultsStaff, ResultsReadOrStaffWrite
 from .report_generation import get_report_generator
 from .serializers import (
     TraitFieldSerializer,
@@ -694,7 +695,7 @@ def _apply_report_role_filter(queryset, viewset, user):
 
 class GradingSystemViewSet(TenantFilterMixin, viewsets.ModelViewSet):
     queryset = GradingSystem.objects.all()
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["grading_type", "is_active"]
     search_fields = ["name", "description"]
@@ -725,7 +726,7 @@ class GradingSystemViewSet(TenantFilterMixin, viewsets.ModelViewSet):
 class GradeViewSet(TenantFilterMixin, viewsets.ModelViewSet):
     queryset = Grade.objects.all()
     serializer_class = GradeSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["grading_system", "is_passing"]
 
@@ -741,7 +742,7 @@ class TraitFieldViewSet(TenantFilterMixin, viewsets.ModelViewSet):
     """
     /api/result/trait-fields/?category=AFFECTIVE&education_level=<id>
 
-    Mirrors AssessmentComponentViewSet exactly: IsAuthenticated only, no
+    Mirrors AssessmentComponentViewSet exactly: staff change, all read, no
     extra admin gate at the permission-class level (consistent with how
     AssessmentComponentViewSet / ExamTypeViewSet / ScoringConfigurationViewSet
     already work in this file — if you want a stricter gate on any of these
@@ -750,7 +751,7 @@ class TraitFieldViewSet(TenantFilterMixin, viewsets.ModelViewSet):
     """
     queryset = TraitField.objects.all().order_by(
         "category", "display_order", "name")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["category", "education_level", "is_active"]
     search_fields = ["name"]
@@ -813,7 +814,7 @@ class TraitRatingsRecordView(APIView):
     teachers whenever admin staff approve/publish before ratings are
     entered.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
 
     def _can_teacher_rate(self, user, term_report):
         """Same class/subject-teacher check as remarks — no status gate."""
@@ -918,7 +919,7 @@ class TeacherTermReportGetOrCreateView(APIView):
     Only allows this for a student the requesting teacher can legitimately
     see — same class/subject-teacher check as trait ratings and remarks.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
 
     def _teacher_can_access_student(self, user, student):
         try:
@@ -1049,7 +1050,7 @@ class TeacherTermReportGetOrCreateView(APIView):
 
 class AssessmentComponentViewSet(TenantFilterMixin, viewsets.ModelViewSet):
     queryset = AssessmentComponent.objects.all().order_by("display_order", "name")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = [
         "education_level",
@@ -1096,7 +1097,7 @@ class AssessmentTypeViewSet(
     TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = AssessmentType.objects.all()
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["education_level", "is_active"]
     search_fields = ["name", "code"]
@@ -1115,7 +1116,7 @@ class AssessmentTypeViewSet(
 
 class ExamTypeViewSet(TenantFilterMixin, viewsets.ModelViewSet):
     queryset = ExamType.objects.all().order_by("display_order", "name")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["category", "is_active"]
     search_fields = ["name", "code"]
@@ -1153,7 +1154,7 @@ class ExamSessionViewSet(
     TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = ExamSession.objects.all()
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = [
         "exam_type",
@@ -1212,7 +1213,7 @@ class ScoringConfigurationViewSet(
     TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = ScoringConfiguration.objects.all().order_by("education_level", "name")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["education_level",
                         "result_type", "is_active", "is_default"]
@@ -2379,7 +2380,7 @@ class SeniorSecondaryResultViewSet(
 ):
     pagination_class = StandardResultsPagination
     queryset = SeniorSecondaryResult.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = [
         "student",
@@ -2584,7 +2585,7 @@ class SeniorSecondaryTermReportViewSet(
 ):
     pagination_class = StandardResultsPagination
     queryset = SeniorSecondaryTermReport.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     # exam_session__term lets the student Academics tab filter by term:
     # it sends ?term=<id>, and DjangoFilterBackend silently ignores
@@ -2813,7 +2814,7 @@ class SeniorSecondarySessionReportViewSet(
     TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = SeniorSecondarySessionReport.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = [
         "student",
@@ -2917,7 +2918,7 @@ class JuniorSecondaryResultViewSet(
 ):
     pagination_class = StandardResultsPagination
     queryset = JuniorSecondaryResult.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["student", "subject",
                         "exam_session", "status", "is_passed"]
@@ -3004,7 +3005,7 @@ class JuniorSecondaryTermReportViewSet(
 ):
     pagination_class = StandardResultsPagination
     queryset = JuniorSecondaryTermReport.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     # exam_session__term lets the student Academics tab filter by term:
     # it sends ?term=<id>, and DjangoFilterBackend silently ignores
@@ -3221,7 +3222,7 @@ class JuniorSecondarySessionReportViewSet(
     TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = JuniorSecondarySessionReport.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["student",
                         "academic_session", "status", "is_published"]
@@ -3298,7 +3299,7 @@ class PrimaryResultViewSet(
 ):
     pagination_class = StandardResultsPagination
     queryset = PrimaryResult.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["student", "subject",
                         "exam_session", "status", "is_passed"]
@@ -3393,7 +3394,7 @@ class PrimaryTermReportViewSet(
 ):
     pagination_class = StandardResultsPagination
     queryset = PrimaryTermReport.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     # exam_session__term lets the student Academics tab filter by term:
     # it sends ?term=<id>, and DjangoFilterBackend silently ignores
@@ -3607,7 +3608,7 @@ class PrimarySessionReportViewSet(
     TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = PrimarySessionReport.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["student",
                         "academic_session", "status", "is_published"]
@@ -3683,7 +3684,7 @@ class NurseryResultViewSet(
 ):
     pagination_class = StandardResultsPagination
     queryset = NurseryResult.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["student", "subject",
                         "exam_session", "status", "is_passed"]
@@ -3842,7 +3843,7 @@ class NurseryTermReportViewSet(
 ):
     pagination_class = StandardResultsPagination
     queryset = NurseryTermReport.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     # exam_session__term lets the student Academics tab filter by term:
     # it sends ?term=<id>, and DjangoFilterBackend silently ignores
@@ -4079,7 +4080,7 @@ class NurserySessionReportViewSet(
     TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = NurserySessionReport.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ["student",
                         "academic_session", "status", "is_published"]
@@ -4152,7 +4153,7 @@ class UnifiedSubjectResultViewSet(TenantFilterMixin, viewsets.ViewSet):
     Supports filtering by status, level, search, term_name, session_name.
     Used by the admin dashboard Subject Results tab.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
 
     def list(self, request):
         # ── Query params ──────────────────────────────────────────────────────
@@ -4356,7 +4357,7 @@ class UnifiedTermReportViewSet(viewsets.ViewSet):
     student__student_class, summary=1, ...) behave as on that level's list.
     Extra params: level, has_head_remark=yes|no, page, page_size.
     """
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
 
     LEVEL_ORDER = ["NURSERY", "PRIMARY", "JUNIOR_SECONDARY", "SENIOR_SECONDARY"]
     ORDERING = (
@@ -4456,7 +4457,7 @@ class StudentResultViewSet(
     # published other schools' rows by id.
     queryset = StudentResult.objects.all()
     serializer_class = StudentResultSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = [
         "student",
@@ -4604,7 +4605,7 @@ class StudentTermResultViewSet(
     # queryset spanned every school: a school admin listed, approved and
     # published other schools' rows by id.
     queryset = StudentTermResult.objects.all()
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_class = StudentTermResultFilter
     search_fields = ["student__full_name"]
@@ -4630,7 +4631,8 @@ class StudentTermResultViewSet(
         )
         user = self.request.user
         if _user_role(user) == "STUDENT":
-            return qs.filter(student__user=user)
+            # As on every other results list: not until it is published.
+            return qs.filter(student__user=user, status=PUBLISHED)
         # See StudentResultViewSet: the method called here never existed.
         education_levels = self.get_user_education_level_access()
         if not education_levels:
@@ -4704,7 +4706,7 @@ class ResultSheetViewSet(
     # published other schools' rows by id.
     queryset = ResultSheet.objects.all()
     serializer_class = ResultSheetSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["exam_session", "student_class", "status"]
 
@@ -4807,7 +4809,7 @@ class AssessmentScoreViewSet(
     # published other schools' rows by id.
     queryset = AssessmentScore.objects.all()
     serializer_class = AssessmentScoreSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["student_result", "assessment_type"]
 
@@ -4824,7 +4826,7 @@ class ResultCommentViewSet(
     # queryset spanned every school: a school admin listed, approved and
     # published other schools' rows by id.
     queryset = ResultComment.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["student_result",
                         "term_result", "comment_type", "commented_by"]
@@ -4849,7 +4851,7 @@ class ResultTemplateViewSet(
     TenantFilterMixin, AutoSectionFilterMixin, viewsets.ModelViewSet
 ):
     queryset = ResultTemplate.objects.all().order_by("-created_at")
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["template_type", "education_level", "is_active"]
 
@@ -4885,7 +4887,7 @@ class BulkResultOperationsViewSet(TenantFilterMixin, viewsets.ViewSet):
     analytics summary, etc.
     """
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsResultsAdmin]
 
     @action(detail=False, methods=["post"])
     def bulk_approve(self, request):
@@ -5010,7 +5012,7 @@ class BulkResultOperationsViewSet(TenantFilterMixin, viewsets.ViewSet):
 
 
 class ResultAnalyticsViewSet(TenantFilterMixin, viewsets.ViewSet):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsResultsStaff]
 
     @action(detail=False, methods=["get"])
     def subject_performance(self, request):
@@ -5020,9 +5022,10 @@ class ResultAnalyticsViewSet(TenantFilterMixin, viewsets.ViewSet):
             return Response({"error": "exam_session_id is required"}, status=400)
         model = _RESULT_MODEL_MAP.get(level, SeniorSecondaryResult)
         results = (
-            model.objects.filter(
+            _limit_to_admin_levels(model.objects.filter(
+                tenant=request.tenant,
                 exam_session_id=es_id, status__in=(APPROVED, PUBLISHED)
-            )
+            ), request.user)
             .values("subject__id", "subject__name", "subject__code")
             .annotate(
                 total_students=Count("student", distinct=True),
@@ -5070,7 +5073,9 @@ class ResultAnalyticsViewSet(TenantFilterMixin, viewsets.ViewSet):
         }
         total_passed = 0
         for model in _RESULT_MODEL_MAP.values():
-            qs = model.objects.filter(exam_session_id=es_id)
+            qs = _limit_to_admin_levels(
+                model.objects.filter(tenant=request.tenant, exam_session_id=es_id),
+                request.user)
             summary["total_results"] += qs.count()
             summary["published_results"] += qs.filter(status=PUBLISHED).count()
             summary["approved_results"] += qs.filter(status=APPROVED).count()
@@ -5091,7 +5096,7 @@ class ResultAnalyticsViewSet(TenantFilterMixin, viewsets.ViewSet):
 
 
 class ResultImportExportViewSet(TenantFilterMixin, viewsets.ViewSet):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsResultsAdmin]
 
     @action(detail=False, methods=["post"])
     def import_results(self, request):
@@ -5110,8 +5115,10 @@ class ResultImportExportViewSet(TenantFilterMixin, viewsets.ViewSet):
         with transaction.atomic():
             for row_num, row in enumerate(reader, start=2):
                 try:
-                    student = Student.objects.get(id=row["student_id"])
-                    subject = Subject.objects.get(id=row["subject_id"])
+                    student = Student.objects.get(tenant=request.tenant, id=row["student_id"])
+                    subject = Subject.objects.get(tenant=request.tenant, id=row["subject_id"])
+                    if not _is_results_admin(request.user, student):
+                        raise PermissionDenied("Not a student in your section.")
                     model.objects.update_or_create(
                         student=student,
                         subject=subject,
@@ -5136,9 +5143,10 @@ class ResultImportExportViewSet(TenantFilterMixin, viewsets.ViewSet):
         model = _RESULT_MODEL_MAP.get(level)
         if not model:
             return Response({"error": "Invalid education level"}, status=400)
-        qs = model.objects.filter(exam_session_id=es_id).select_related(
-            "student", "subject", "student__student_class"
-        )
+        qs = _limit_to_admin_levels(
+            model.objects.filter(tenant=request.tenant, exam_session_id=es_id),
+            request.user,
+        ).select_related("student", "subject", "student__student_class")
         if sc_id:
             qs = qs.filter(student__student_class_id=sc_id)
         response = HttpResponse(content_type="text/csv")
@@ -5173,28 +5181,56 @@ class ResultImportExportViewSet(TenantFilterMixin, viewsets.ViewSet):
 # ── Report Generation ─────────────────────────────────────────────────────────
 
 
+def _reports_open_to(request, level, session=False):
+    """
+    The report cards of `level` this request may open: exactly the ones on
+    that level's own list, so a download can't reach what the list hides.
+    None for an unknown level.
+    """
+    viewsets_by_level = {
+        SENIOR_SECONDARY: (SeniorSecondaryTermReportViewSet, SeniorSecondarySessionReportViewSet),
+        JUNIOR_SECONDARY: (JuniorSecondaryTermReportViewSet, JuniorSecondarySessionReportViewSet),
+        PRIMARY: (PrimaryTermReportViewSet, PrimarySessionReportViewSet),
+        NURSERY: (NurseryTermReportViewSet, NurserySessionReportViewSet),
+    }.get((level or "").upper())
+    if viewsets_by_level is None:
+        return None
+    view = viewsets_by_level[1 if session else 0](
+        request=request, args=(), kwargs={}, action="retrieve", format_kwarg=None)
+    return view.get_queryset()
+
+
+def _open_report(request, level, report_id, session=False):
+    """That report if this request may open it, else None (also for a bad id)."""
+    reports = _reports_open_to(request, level, session)
+    if reports is None:
+        return None
+    try:
+        return reports.prefetch_related(None).filter(pk=report_id).first()
+    except (ValueError, ValidationError):
+        return None
+
+
 class ReportGenerationViewSet(TenantFilterMixin, viewsets.ViewSet):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [ResultsReadOrStaffWrite]
 
     @action(detail=False, methods=["get"], url_path="verify-report")
     def verify_report_exists(self, request):
         report_id = request.query_params.get("report_id")
         level = request.query_params.get("education_level", "").upper()
-        model = _TERM_REPORT_MODEL_MAP.get(level)
-        if not model:
+        if level not in _TERM_REPORT_MODEL_MAP:
             return Response({"error": "Invalid education level"}, status=400)
-        try:
-            report = model.objects.get(id=report_id)
-            return Response(
-                {
-                    "exists": True,
-                    "report_id": str(report.id),
-                    "student": getattr(report.student, "full_name", "Unknown"),
-                    "status": report.status,
-                }
-            )
-        except model.DoesNotExist:
+        report = _open_report(request, level, report_id)
+        if report is None:
             return Response({"exists": False, "error": "Not found"}, status=404)
+        return Response(
+            {
+                "exists": True,
+                "report_id": str(report.id),
+                "student": getattr(report.student, "full_name", "Unknown"),
+                "status": report.status,
+            }
+        )
 
     @action(detail=False, methods=["get"], url_path="preview-term-report")
     def preview_term_report(self, request):
@@ -5210,8 +5246,9 @@ class ReportGenerationViewSet(TenantFilterMixin, viewsets.ViewSet):
             return Response({"error": "Choose Nursery, Primary, Junior Secondary or Senior Secondary."},
                             status=400)
         report = (
-            model.objects.filter(tenant=getattr(request, "tenant", None),
-                                 subject_results__isnull=False)
+            _limit_to_admin_levels(
+                model.objects.filter(tenant=getattr(request, "tenant", None),
+                                     subject_results__isnull=False), request.user)
             .order_by("-updated_at").values_list("pk", flat=True).first()
         )
         if not report:
@@ -5232,6 +5269,8 @@ class ReportGenerationViewSet(TenantFilterMixin, viewsets.ViewSet):
             return Response(
                 {"error": "report_id and education_level are required"}, status=400
             )
+        if _open_report(request, education_level, report_id) is None:
+            return Response({"error": "Report not found"}, status=404)
         try:
             generator = get_report_generator(education_level, request)
             return generator.generate_term_report(report_id)
@@ -5249,6 +5288,8 @@ class ReportGenerationViewSet(TenantFilterMixin, viewsets.ViewSet):
         ).upper()
         if not report_id:
             return Response({"error": "report_id is required"}, status=400)
+        if _open_report(request, education_level, report_id, session=True) is None:
+            return Response({"error": "Report not found"}, status=404)
         try:
             return get_report_generator(
                 education_level, request
@@ -5265,7 +5306,7 @@ class ReportGenerationViewSet(TenantFilterMixin, viewsets.ViewSet):
 class ProfessionalAssignmentViewSet(
     TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ViewSet
 ):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsResultsStaff]
     parser_classes = (MultiPartParser, FormParser)
 
     def _get_report_model(self, education_level):
@@ -5307,12 +5348,12 @@ class ProfessionalAssignmentViewSet(
         exam_session = (
             ExamSession.objects.select_related(
                 "academic_session", "term", "term__term_type"
-            ).get(id=es_id)
+            ).filter(id=es_id, tenant=request.tenant).first()
             if es_id
             else ExamSession.objects.select_related(
                 "academic_session", "term", "term__term_type"
             )
-            .filter(is_active=True)
+            .filter(is_active=True, tenant=request.tenant)
             .order_by("-created_at")
             .first()
         )
@@ -5449,7 +5490,7 @@ class ProfessionalAssignmentViewSet(
             return Response(serializer.errors, status=400)
         try:
             model = self._get_report_model(level)
-            report = model.objects.get(id=report_id)
+            report = model.objects.get(id=report_id, tenant=request.tenant)
             if not self._can_teacher_edit_remark(request.user, report):
                 return Response({"error": "Permission denied"}, status=403)
             report.class_teacher_remark = serializer.validated_data[
@@ -5528,7 +5569,7 @@ class ProfessionalAssignmentViewSet(
             with transaction.atomic():
                 for rid in ids:
                     try:
-                        report = model.objects.get(id=rid)
+                        report = model.objects.get(id=rid, tenant=request.tenant)
                         if not self._can_teacher_edit_remark(request.user, report):
                             errors.append(
                                 {"report_id": str(
@@ -5624,7 +5665,7 @@ class ProfessionalAssignmentViewSet(
 class HeadTeacherAssignmentViewSet(
     TeacherPortalCheckMixin, SectionFilterMixin, viewsets.ViewSet
 ):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsResultsAdmin]
     parser_classes = (MultiPartParser, FormParser)
 
     @action(detail=False, methods=["get"], url_path="pending-reviews")
@@ -5634,12 +5675,12 @@ class HeadTeacherAssignmentViewSet(
         exam_session = (
             ExamSession.objects.select_related(
                 "academic_session", "term", "term__term_type"
-            ).get(id=es_id)
+            ).filter(id=es_id, tenant=request.tenant).first()
             if es_id
             else ExamSession.objects.select_related(
                 "academic_session", "term", "term__term_type"
             )
-            .filter(is_active=True)
+            .filter(is_active=True, tenant=request.tenant)
             .order_by("-created_at")
             .first()
         )
@@ -5648,7 +5689,7 @@ class HeadTeacherAssignmentViewSet(
 
         pending = []
         for level, model in _TERM_REPORT_MODEL_MAP.items():
-            for report in model.objects.filter(
+            for report in _reports_open_to(request, level).prefetch_related(None).filter(
                 exam_session=exam_session, status=APPROVED
             ).select_related("student", "student__user", "student__student_class"):
                 pending.append(
@@ -5698,7 +5739,7 @@ class HeadTeacherAssignmentViewSet(
         if not model:
             return Response({"error": "Invalid education level"}, status=400)
         try:
-            report = model.objects.get(id=report_id)
+            report = model.objects.get(id=report_id, tenant=request.tenant)
             if not report.can_edit_head_teacher_remark(request.user):
                 return Response({"error": "Permission denied"}, status=403)
             report.head_teacher_remark = serializer.validated_data[
@@ -5786,7 +5827,7 @@ class HeadTeacherAssignmentViewSet(
         with transaction.atomic():
             for rid in ids:
                 try:
-                    report = model.objects.get(id=rid)
+                    report = model.objects.get(id=rid, tenant=request.tenant)
                     if not report.can_edit_head_teacher_remark(request.user):
                         errors.append(
                             {"report_id": str(
