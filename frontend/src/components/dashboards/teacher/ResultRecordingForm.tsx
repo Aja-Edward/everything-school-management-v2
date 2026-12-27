@@ -455,12 +455,37 @@ const ResultRecordingForm = ({
     }
   }, [editResult]);
 
+  // The level of one of the teacher's classes: its own, or read from its name
+  // when the classroom has no level set. '' when neither tells.
+  const levelOfAssignment = (a?: TeacherAssignment): string => {
+    const own = normalizeEducationLevelForApi(a?.education_level || '');
+    if (VALID_LEVELS.has(own)) return own;
+    return inferLevelFromName(a?.classroom_name || '')
+      || inferLevelFromName(a?.grade_level_name || '')
+      || inferLevelFromName(a?.section_name || '');
+  };
+
+  // The one level these classes share. A teacher can take the same subject at
+  // two levels, and then only the class picked says which: '' until it is.
+  const sharedLevel = (assignments: TeacherAssignment[]): string => {
+    const levels = new Set(assignments.map(levelOfAssignment));
+    return levels.size === 1 ? [...levels][0] : '';
+  };
+
+  const applyLevel = (level: string) => {
+    setSelectedEducationLevel(level.replace(/_/g, ' ').toLowerCase());
+    setActiveScoringConfig(
+      scoringConfigs.find((c: any) => c.education_level === level && (c.is_default || c.is_active)) || null);
+  };
+
   const handleClassChange = async (classId: string, isEditMode = false) => {
     if (!classId || !currentTeacherId) return;
 
     if (!isEditMode) {
       setFilteredStudents([]);
       setBulkResults([]);
+      applyLevel(levelOfAssignment(teacherAssignments.find(a =>
+        String(a.subject_id) === String(formData.subject) && String(a.section_id) === String(classId))));
     }
 
     try {
@@ -487,39 +512,14 @@ const ResultRecordingForm = ({
       
       if (subjectAssignments.length === 0) return;
 
-      const rawLevel = (subjectAssignments[0].education_level || '').toString().trim();
-      const normalizedLevel = rawLevel.replace(/_/g, ' ').toLowerCase().trim();
-
-      if (normalizedLevel) {
-        setSelectedEducationLevel(normalizedLevel);
-      } else {
-        // education_level is null (grade_level chain not populated in DB).
-        // Infer from classroom name / grade-level name as a fallback.
-        const a = subjectAssignments[0];
-        const inferred = inferLevelFromName(a.classroom_name || '')
-          || inferLevelFromName(a.grade_level_name || '')
-          || inferLevelFromName(a.section_name || '');
-        if (inferred) {
-          // Store in a human-readable form that normalizeEducationLevelForApi can round-trip
-          setSelectedEducationLevel(inferred.replace(/_/g, ' ').toLowerCase());
-        }
-        // If still empty, leave selectedEducationLevel unchanged (might have been
-        // set by a previous valid selection).
-      }
-
-      const upperLevel = (subjectAssignments[0].education_level || '')
-        .toString()
-        .replace(/\s+/g, '_')
-        .toUpperCase();
-      const configForLevel = scoringConfigs.find((c: any) => c.education_level === upperLevel && (c.is_default || c.is_active));
-      setActiveScoringConfig(configForLevel || null);
+      applyLevel(sharedLevel(subjectAssignments));
 
       const classOptions: ClassOption[] = subjectAssignments.map(assignment => ({
         id: assignment.section_id,
         name: assignment.classroom_name,
         section_name: assignment.section_name,
         grade_level_name: assignment.grade_level_name,
-        education_level: normalizedLevel,
+        education_level: levelOfAssignment(assignment),
         student_count: assignment.student_count
       }));
 
@@ -548,18 +548,10 @@ const ResultRecordingForm = ({
 
   const VALID_LEVELS = new Set(['NURSERY', 'PRIMARY', 'JUNIOR_SECONDARY', 'SENIOR_SECONDARY']);
 
-  const fetchExistingResults = async () => {
+  const fetchExistingResults = async (isStale: () => boolean) => {
     if (editResult || !formData.subject || !formData.exam_session) return;
 
-    // Resolve level: state first, then infer from assignment names if state is empty
-    let level = normalizeEducationLevelForApi(selectedEducationLevel);
-    if (!VALID_LEVELS.has(level)) {
-      const a = teacherAssignments.find(x => String(x.subject_id) === String(formData.subject));
-      const inferred = inferLevelFromName(a?.classroom_name || '')
-        || inferLevelFromName(a?.grade_level_name || '')
-        || inferLevelFromName(a?.section_name || '');
-      level = inferred || '';
-    }
+    const level = effectiveLevel;
     if (!VALID_LEVELS.has(level)) return;
     try {
       const results = await ResultService.getSubjectResults(level as any, {
@@ -572,14 +564,16 @@ const ResultRecordingForm = ({
         const sid = String(r.student?.id ?? r.student_id ?? '');
         if (sid) map[sid] = r;
       });
-      setExistingResultsByStudentId(map);
+      if (!isStale()) setExistingResultsByStudentId(map);
     } catch (err) {
       console.error('fetchExistingResults failed:', err);
     }
   };
 
   useEffect(() => {
-    fetchExistingResults();
+    let stale = false;
+    fetchExistingResults(() => stale);
+    return () => { stale = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.exam_session, formData.subject, selectedEducationLevel]);
 
@@ -589,6 +583,10 @@ const ResultRecordingForm = ({
     const level = normalizeEducationLevelForApi(selectedEducationLevel);
     // Never call the API with an invalid level — it will 404 or return empty
     if (!VALID_LEVELS.has(level)) { setAssessmentComponents([]); return; }
+
+    // Moving between classes at two levels: ignore a late answer for the first.
+    let stale = false;
+    const show = (comps: AssessmentComponentInfo[]) => { if (!stale) setAssessmentComponents(comps); };
 
     const sortFn = (comps: AssessmentComponentInfo[]) =>
       comps.filter(c => c.is_active).sort((a, b) => a.display_order - b.display_order);
@@ -605,7 +603,7 @@ const ResultRecordingForm = ({
         const byType = sortFn(
           all.filter(c => c.education_level_detail?.level_type?.toUpperCase() === level)
         );
-        if (byType.length > 0) { setAssessmentComponents(byType); return; }
+        if (byType.length > 0) { show(byType); return; }
 
         // Strategy 2: education_level_detail.name match (e.g. 'Senior Secondary')
         const byName = sortFn(
@@ -613,13 +611,14 @@ const ResultRecordingForm = ({
             c.education_level_detail?.name?.toLowerCase() === humanName.toLowerCase()
           )
         );
-        if (byName.length > 0) { setAssessmentComponents(byName); return; }
+        if (byName.length > 0) { show(byName); return; }
 
         // Strategy 3: backend by_education_level endpoint as last resort
         return ResultService.getAssessmentComponentsByEducationLevel(level)
-          .then(comps => setAssessmentComponents(sortFn(comps)));
+          .then(comps => show(sortFn(comps)));
       })
-      .catch(() => setAssessmentComponents([]));
+      .catch(() => show([]));
+    return () => { stale = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedEducationLevel]);
 
@@ -813,26 +812,19 @@ const ResultRecordingForm = ({
         );
         
         if (subjectAssignments.length > 0) {
-          normalizedLevel = (subjectAssignments[0].education_level || '')
-            .toString()
-            .replace(/_/g, ' ')
-            .toLowerCase()
-            .trim();
-          setSelectedEducationLevel(normalizedLevel);
-          
-          const upperLevel = (subjectAssignments[0].education_level || '')
-            .toString()
-            .replace(/\s+/g, '_')
-            .toUpperCase();
-          const configForLevel = scoringConfigs.find((c: any) => c.education_level === upperLevel && (c.is_default || c.is_active));
-          setActiveScoringConfig(configForLevel || null);
-          
+          // The result's own level wins: the teacher's first class for this
+          // subject may be at another level.
+          const known = normalizeEducationLevelForApi(normalizedLevel);
+          const level = VALID_LEVELS.has(known) ? known : sharedLevel(subjectAssignments);
+          normalizedLevel = level.replace(/_/g, ' ').toLowerCase();
+          applyLevel(level);
+
           const classOptions = subjectAssignments.map(assignment => ({
             id: assignment.section_id,
             name: assignment.classroom_name,
             section_name: assignment.section_name,
             grade_level_name: assignment.grade_level_name,
-            education_level: normalizedLevel,
+            education_level: levelOfAssignment(assignment),
             student_count: assignment.student_count
           }));
           
@@ -1100,20 +1092,7 @@ const ResultRecordingForm = ({
     try {
       setSaving(true);
 
-      // ── Resolve education level (same multi-source logic as bulk single-score) ──
-      const levelFromState = normalizeEducationLevelForApi(selectedEducationLevel);
-      const subjectAssignment = teacherAssignments.find(a => String(a.subject_id) === String(formData.subject));
-      const levelFromAssignment = normalizeEducationLevelForApi(subjectAssignment?.education_level || '');
-      const levelFromName = inferLevelFromName(subjectAssignment?.classroom_name || '')
-        || inferLevelFromName(subjectAssignment?.grade_level_name || '')
-        || inferLevelFromName(subjectAssignment?.section_name || '')
-        || inferLevelFromName(availableClasses[0]?.name || '');
-      const level = (
-        VALID_LEVELS.has(levelFromState)      ? levelFromState
-        : VALID_LEVELS.has(levelFromAssignment) ? levelFromAssignment
-        : VALID_LEVELS.has(levelFromName)       ? levelFromName
-        : ''
-      ) as any;
+      const level = effectiveLevel as any;
 
       if (!level) {
         toast.error('Could not determine education level. Please ensure the classroom has an education level configured.');
@@ -1314,27 +1293,7 @@ const ResultRecordingForm = ({
 
       // ── Single-score mode (teacher chose single mode or no components exist) ──
       if (scoringMode === 'single') {
-        // Resolve education level from multiple fallback sources in priority order.
-        // selectedEducationLevel can be empty when the Nursery classroom's
-        // grade_level.education_level is null in the DB (assignment returns null).
-        const levelFromState = normalizeEducationLevelForApi(selectedEducationLevel);
-
-        const subjectAssignment = teacherAssignments.find(a => String(a.subject_id) === String(formData.subject));
-        const levelFromAssignment = normalizeEducationLevelForApi(subjectAssignment?.education_level || '');
-
-        // Name-based inference as final fallback
-        const levelFromName = inferLevelFromName(subjectAssignment?.classroom_name || '')
-          || inferLevelFromName(subjectAssignment?.grade_level_name || '')
-          || inferLevelFromName(subjectAssignment?.section_name || '')
-          || inferLevelFromName(availableClasses[0]?.name || '')
-          || inferLevelFromName(availableClasses[0]?.grade_level_name || '');
-
-        const level = (
-          VALID_LEVELS.has(levelFromState)    ? levelFromState
-          : VALID_LEVELS.has(levelFromAssignment) ? levelFromAssignment
-          : VALID_LEVELS.has(levelFromName)   ? levelFromName
-          : ''
-        ) as any;
+        const level = effectiveLevel as any;
 
         if (!level) {
           toast.error('Could not determine education level. Please ensure the classroom has an education level configured.');
@@ -1404,7 +1363,7 @@ const ResultRecordingForm = ({
         } catch { /* no grading system — backend will use default */ }
       }
 
-      const level = normalizeEducationLevelForApi(selectedEducationLevel);
+      const level = effectiveLevel;
 
       const entries: BulkComponentScoreEntry[] = validResults.map(r => ({
         student: String(r.student_id),
@@ -1643,11 +1602,9 @@ const ResultRecordingForm = ({
   const effectiveLevel = (() => {
     const fromState = normalizeEducationLevelForApi(selectedEducationLevel);
     if (VALID_LEVELS.has(fromState)) return fromState;
-    const a = teacherAssignments.find(x => String(x.subject_id) === String(formData.subject));
-    return inferLevelFromName(a?.classroom_name || '')
-      || inferLevelFromName(a?.grade_level_name || '')
-      || inferLevelFromName(a?.section_name || '')
-      || inferLevelFromName(availableClasses[0]?.name || '');
+    return sharedLevel(teacherAssignments.filter(a =>
+      String(a.subject_id) === String(formData.subject)
+      && (!selectedClass || String(a.section_id) === String(selectedClass))));
   })();
 
   const _createModeResult = !editResult && formData.student
