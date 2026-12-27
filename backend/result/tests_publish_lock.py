@@ -1,5 +1,6 @@
 """
-Published report cards are locked for teachers until an admin unpublishes them.
+Approved scores and published report cards are locked for teachers until an
+admin returns them to draft.
 
 A teacher could rewrite or delete a published report card, and saving a whole
 class's scores overwrote results parents had already seen.
@@ -62,7 +63,7 @@ class PublishLockTest(Fixture):
                 for method in ("patch", "put", "delete"):
                     response = self.call(self.teacher.user, method, url, {"times_present": 3})
                     self.assertEqual(response.status_code, 403)
-                    self.assertIn("unpublish", response.json()["detail"])
+                    self.assertIn("return it to draft", response.json()["detail"])
                 self.assertEqual(self.remark(level, report), 403)
                 self.assertEqual(self.sign(level, report), 0)
                 self.assertEqual(self.rate(path, report), 403)
@@ -77,6 +78,34 @@ class PublishLockTest(Fixture):
                     self.assertEqual(self.remark(level, report), 200)
                     self.assertEqual(self.sign(level, report), 1)
                     self.assertNotEqual(self.rate(path, report), 403)
+
+    def test_a_teacher_cannot_change_approved_scores_by_any_route(self):
+        user = self.teacher.user
+        for level, (_, _, Result, path) in LEVELS.items():
+            with self.subTest(level=level):
+                result = self.results[level]["APPROVED"]
+                url = f"{path}/results/{result.pk}/"
+                body = self.body(level, "APPROVED")
+                for method, where, data in (
+                    ("patch", url, body), ("delete", url, None),
+                    ("post", f"{url}component-scores/", {"scores": body["scores"]}),
+                    ("post", f"{path}/results/bulk-record-scores/", {"results": [body]}),
+                ):
+                    response = self.call(user, method, where, data)
+                    self.assertEqual(response.status_code, 403, where)
+                    self.assertIn("approved", response.json()["detail"])
+                self.call(user, "post", f"{path}/results/bulk-delete/", {"result_ids": [str(result.pk)]})
+                self.assertTrue(Result.objects.filter(pk=result.pk).exists())
+                self.assertFalse(ComponentScore.objects.filter(score=7).exists())
+                # A subject nobody has recorded yet can still be added.
+                self.assertEqual(self.call(user, "post", f"{path}/results/bulk-record-scores/", {
+                    "results": [self.body(level, "APPROVED", self.subject2, "8")]}).status_code, 200)
+                # The admin corrects it, or hands it back.
+                self.assertEqual(self.call(self.admin, "post", f"{path}/results/bulk-record-scores/", {
+                    "results": [self.body(level, "APPROVED", score="9")]}).status_code, 200)
+                self.assertEqual(self.call(self.admin, "post", f"{url}unpublish/").status_code, 200)
+                self.assertEqual(self.call(user, "post", f"{path}/results/bulk-record-scores/", {
+                    "results": [self.body(level, "APPROVED", score="6")]}).status_code, 200)
 
     def test_a_teacher_cannot_change_published_scores_by_any_route(self):
         user = self.teacher.user
@@ -119,10 +148,10 @@ class PublishLockTest(Fixture):
         for level, (*_, path) in LEVELS.items():
             with self.subTest(level=level):
                 response = self.call(self.teacher.user, "post", f"{path}/results/bulk-record-scores/", {
-                    "results": [self.body(level, "DRAFT"), self.body(level, "PUBLISHED")]})
+                    "results": [self.body(level, s) for s in STATUSES]})
                 self.assertEqual(response.status_code, 200, response.content)
                 self.assertEqual(response.json()["count"], 1)
-                self.assertEqual(response.json()["skipped_published"],
+                self.assertEqual(response.json()["skipped_locked"],
                                  [self.people[level][0].full_name])
                 self.assertFalse(ComponentScore.objects.filter(
                     score=7, **{f"{path.split('-')[0]}_result": self.results[level]["PUBLISHED"]}).exists())
@@ -173,7 +202,11 @@ class PublishLockTest(Fixture):
             tenant=self.school, student=student, subject=self.subject,
             exam_session=self.exams["PUBLISHED"], grading_system=self.grading, status="PUBLISHED")
         StudentResult.objects.filter(pk=old.pk).update(status="PUBLISHED")
-        for path, row in (("student-term-results", term), ("student-results", old)):
+        approved = StudentResult.objects.create(
+            tenant=self.school, student=student, subject=self.subject2,
+            exam_session=self.exams["PUBLISHED"], grading_system=self.grading, status="APPROVED")
+        for path, row in (("student-term-results", term), ("student-results", old),
+                          ("student-results", approved)):
             for method in ("patch", "delete"):
                 response = self.call(user, method, f"{path}/{row.pk}/", {})
                 self.assertIn(response.status_code, (403, 404))

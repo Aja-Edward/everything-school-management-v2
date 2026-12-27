@@ -1393,12 +1393,12 @@ const ResultRecordingForm = ({
           .filter(s => s.score > 0),
       }));
 
-      const { skipped_published: skipped = [] } =
+      const { skipped_locked: skipped = [] } =
         await ResultService.bulkRecordComponentScores(level as any, entries);
 
       toast.success(`${validResults.length - skipped.length} result(s) recorded successfully!`);
       if (skipped.length) {
-        toast.error(`Not changed, already published: ${skipped.join(', ')}`, { autoClose: 10000 });
+        toast.error(`Not changed, already approved or published: ${skipped.join(', ')}`, { autoClose: 10000 });
       }
       onResultCreated();
       onClose();

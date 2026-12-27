@@ -78,7 +78,8 @@ from .models import (
 )
 from .permissions import IsResultsAdmin, IsResultsStaff, ResultsReadOrStaffWrite
 from .publish_lock import (
-    LOCKED, PublishedLockMixin, ResultLockMixin, is_locked_for, locked_results,
+    LOCKED, SCORE_LOCKS, SCORES_LOCKED, PublishedLockMixin, ResultLockMixin,
+    is_locked_for, locked_results,
 )
 from .report_generation import get_report_generator
 from .serializers import (
@@ -1798,15 +1799,15 @@ class BaseResultViewSetMixin(ResultLockMixin):
 
         tenant = getattr(request, "tenant", None)
 
-        # A teacher saves a whole class at once: pupils whose result or
-        # report card is published are left as they are, and named, so the
+        # A teacher saves a whole class at once: pupils whose result is
+        # approved or published are left as they are, and named, so the
         # rest of the class can still be saved.
         locked = locked_results(
             request.user, ModelClass, tenant, [v[:3] for v in validated])
         skipped = []
         if locked:
             if len(locked) == len(validated):
-                return Response({"detail": LOCKED}, status=403)
+                return Response({"detail": SCORES_LOCKED}, status=403)
             skipped = [s.full_name for s in Student.objects.filter(
                 tenant=tenant, pk__in={validated[i][0] for i in locked}
             ).select_related("user")]
@@ -1968,7 +1969,7 @@ class BaseResultViewSetMixin(ResultLockMixin):
             return Response(
                 {"message":
                     f"Scores recorded for {count} result(s)", "count": count,
-                 "skipped_published": skipped}
+                 "skipped_locked": skipped}
             )
         except Exception as exc:
             logger.error("bulk_record_component_scores failed: %s",
@@ -2152,7 +2153,7 @@ class BaseResultViewSetMixin(ResultLockMixin):
                 (inst.student_id, inst.subject_id, inst.exam_session_id)
                 for inst, _ in validated_instances
             ])):
-                errors.append({"index": i, "errors": LOCKED})
+                errors.append({"index": i, "errors": SCORES_LOCKED})
 
         if errors:
             return _error_response("Validation failed. No results were saved.", errors)
@@ -4491,6 +4492,7 @@ class StudentResultViewSet(
     # published other schools' rows by id.
     queryset = StudentResult.objects.all()
     serializer_class = StudentResultSerializer
+    LOCKED_STATUSES, LOCKED_MESSAGE = SCORE_LOCKS, SCORES_LOCKED
     permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = [
@@ -4843,6 +4845,7 @@ class AssessmentScoreViewSet(
     # published other schools' rows by id.
     queryset = AssessmentScore.objects.all()
     serializer_class = AssessmentScoreSerializer
+    LOCKED_STATUSES, LOCKED_MESSAGE = SCORE_LOCKS, SCORES_LOCKED
     permission_classes = [ResultsReadOrStaffWrite]
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["student_result", "assessment_type"]
@@ -4853,12 +4856,13 @@ class AssessmentScoreViewSet(
         )
 
     def is_locked(self, request, record):
-        if record is not None and is_locked_for(request.user, record.student_result):
+        if record is not None and is_locked_for(
+                request.user, record.student_result, self.LOCKED_STATUSES):
             return True
         data = request.data if hasattr(request.data, "get") else {}
         target = str(data.get("student_result") or "")
         return StudentResult.objects.filter(
-            tenant=request.tenant, status=PUBLISHED,
+            tenant=request.tenant, status__in=self.LOCKED_STATUSES,
             pk__in=[target] if target.isdigit() else []).exists()
 
 

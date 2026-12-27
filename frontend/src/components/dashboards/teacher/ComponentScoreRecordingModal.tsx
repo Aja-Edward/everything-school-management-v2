@@ -300,11 +300,11 @@ const ComponentScoreRecordingModal: React.FC<Props> = ({ open, onClose, assignme
         setSaveMsg({ ok: false, text: 'No scores entered yet.' });
         return;
       }
-      const { skipped_published: skipped = [] } =
+      const { skipped_locked: skipped = [] } =
         await ResultService.bulkRecordComponentScores(educationLevel, entries);
       const saved = `Scores saved for ${entries.length - skipped.length} student(s).`;
       setSaveMsg(skipped.length
-        ? { ok: false, text: `${saved} Not changed, already published: ${skipped.join(', ')}.` }
+        ? { ok: false, text: `${saved} Not changed, already approved or published: ${skipped.join(', ')}.` }
         : { ok: true, text: saved });
       await loadStudentsAndScores();
     } catch (e: any) {
